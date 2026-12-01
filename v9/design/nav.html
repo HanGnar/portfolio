@@ -2324,16 +2324,18 @@ function cxInit(cf,O){O=O||{};
   var addB=tns.filter(function(b){return b.hasAttribute('data-add')});addB.forEach(function(b){OPT[b.dataset.tn]=false});
   /* 4판: 목적에 맞는 넣을 내용 알약만 보임(안 고르면 채용 · 면접). 숨는 알약은 꺼짐. 목적 값은 CD.pv(번역돼도 원래 값) */
   var addSet=function(){var b=cur(),pu=b?CD.pv[pbs.indexOf(b)]:'';return CD.tadd[pu]||CD.tadd['채용 · 면접']};
-  var addSync=function(){var set=addSet();addB.forEach(function(b){var k=b.dataset.tn,on=set.indexOf(k)>=0;b.hidden=!on||has(k,ta.value);if(!on)OPT[k]=false});
+  var addSync=function(){var set=addSet();addB.forEach(function(b){var k=b.dataset.tn,on=set.indexOf(k)>=0;b.hidden=!on;if(!on)OPT[k]=false});
     var order=set.map(function(k){return addB.filter(function(b){return b.dataset.tn===k})[0]});order.forEach(function(b){b.parentNode.appendChild(b)});
     order.concat(tns.filter(function(b){return !b.hasAttribute('data-add')}),[undoB]).forEach(function(b,i){b.style.setProperty('--k',i)})};
   /* 5판(12-02 사용자 "체크 버튼보다는 다른 인터렉션이 맞지 않아? 뜬 거 입력 할 수도 있고 다시 입력할 수도 있잖아"): 넣을 내용 알약은 켜고 끄기가 아니라 한 번 넣기.
-     누르면 맺음말 앞에 문장을 넣고 그 문장을 선택해 둠(바로 고쳐 씀). 글에 그 문장이 있으면 알약은 숨고, 지우면 다시 나옴. 다시 쓰기 · 목적 바꿈 때도 글에 남은 넣은 문장은 따라감 */
+     누르면 맺음말 앞에 문장을 넣고 그 문장을 선택해 둠(바로 고쳐 씀). 알약은 늘 보이고, 그 문장이 이미 있으면 다시 누를 때 그 문장을 선택함(12-02 사용자 "아니 버튼이 사라지면 안되지 나둬야지"). 다시 쓰기 · 목적 바꿈 때도 글에 남은 넣은 문장은 따라감 */
   var ADDV=function(k){var o=[];[K.add,K.en&&K.en.add].forEach(function(A){if(A&&A[k])A[k].forEach(function(p){o=o.concat(p)})});return o};
   var has=function(k,t){t=t||'';return ADDV(k).some(function(x){return x&&t.indexOf(x)>=0})};
-  var addVis=function(){var set=addSet();addB.forEach(function(b){var k=b.dataset.tn;b.hidden=set.indexOf(k)<0||has(k,ta.value)})};
+  var addVis=function(){var set=addSet();addB.forEach(function(b){var k=b.dataset.tn;b.hidden=set.indexOf(k)<0})};   /* 12-02 사용자 "아니 버튼이 사라지면 안되지 나둬야지": 알약은 늘 보임 */
   var BYE=/(회신 부탁|회신 기다리|답장 부탁|답장 기다리|^\s*감사합니다|^\s*고맙습니다|^\s*고마워요|thank you|thanks|regards|look forward|hearing from|talk soon)/i;   /* 맺음말 문장만(본문 속 회신 주시면은 아님) */
-  var insAdd=function(k,b){var v=ta.value,s=pk((modeOf(v)==='en'?K.en:K).add[k]),re=/[^.!?\n]+[.!?]*[ \t]*\n?/g,m,sp=[];while((m=re.exec(v))){if(m[0].trim())sp.push([m.index,m[0]])}
+  var insAdd=function(k,b){var v0=ta.value,hit=ADDV(k).filter(function(x){return x&&v0.indexOf(x)>=0})[0];   /* 이미 있으면 같은 문장을 또 넣지 않고 그 문장을 선택(바로 고쳐 씀) */
+    if(hit){var i0=v0.indexOf(hit);ta.focus({preventScroll:true});ta.setSelectionRange(i0,i0+hit.length);say(b.textContent+' 문장이 이미 있어요');return}
+    var v=ta.value,s=pk((modeOf(v)==='en'?K.en:K).add[k]),re=/[^.!?\n]+[.!?]*[ \t]*\n?/g,m,sp=[];while((m=re.exec(v))){if(m[0].trim())sp.push([m.index,m[0]])}
     var pos=v.length;for(var i=sp.length-1;i>=1;i--){if(BYE.test(sp[i][1]))pos=sp[i][0];else break}   /* 맺음말(회신 부탁 · 감사) 앞, 없으면 끝 */
     var a=v.slice(0,pos),z=v.slice(pos).replace(/^\s+/,''),nl=/\n\s*$/.test(a);a=a.replace(/\s+$/,'');var pre=a?' ':'',st=a.length+pre.length,nv=a+pre+s+(z?(nl?'\n':' ')+z:'');
     var wasD=drafted!==null&&v===drafted;ta.value=nv;if(wasD)drafted=nv;grow();addVis();
