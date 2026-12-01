@@ -8087,6 +8087,15 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 .hgb .thread .hs-kw-g h5 { padding-top: 0; }
 .hgb .thread .hs-kw-tl { padding: 8px 14px 10px; gap: 12px; }
 /* }HG-SIDE7 */
+/* HG-SIDE8{ · 12-02 사용자 "실제 포폴 웹에 반영하라고"(대화 영역 시트 폰 화면): 첫 화면 질문창을 창 아래 칸으로 옮겨 씀 — 첨부 · 마이크 · 목소리 · 보내기/멈추기 그대로. 높이 56 · 왼쪽 18(폰 화면 값) */
+.hgb .askbox { --bar: 56px; width: 100%; max-width: none; margin: 0; padding-left: 18px; background: var(--hgb-fill); box-shadow: var(--hgb-ask-sh); }
+.hgb .askbox:focus-within { box-shadow: var(--hgb-ask-sh-f); }
+.hgb .askbox input { font-size: 17px; letter-spacing: -.012em; }
+.hgb .vmenu { top: auto; bottom: calc(100% + 10px); right: -8px; max-height: 360px; }
+.hgb .att { margin: 0 0 10px; }
+.hgb .att[hidden] { display: none; }
+.hgb-ft > .hgb-f[hidden] { display: none; }
+/* }HG-SIDE8 */
 /* 프로젝트 상세(화면을 덮는 판)를 보는 동안에도 허기 버튼으로 이어서 물을 수 있게 내비를 상세 위로. 모바일은 상세의 "← 프로젝트 목록"과 겹치지 않게 메뉴 · 허기만 오른쪽에 */
 html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메뉴 판(46) 뒤로 숨어 X를 못 누름 → 홈과 같은 50 */
 @media (max-width: 640px) { .dbar .back { width: 40px; height: 40px; margin-left: -8px; justify-content: center; gap: 0; font-size: 0; border-radius: 50%; } .dbar .back .ms { font-size: 22px; } .dbar .t { display: none; } }   /* 11-18: 폰 상세도 내비 버튼 그대로(홈 · 소리 숨김 없앰) → 뒤로는 화살표 원(이름은 화면 읽기용으로 남음) */
@@ -8138,9 +8147,22 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   var thHome = null;   /* HG-SIDE7: 첫 화면 대화(#thread)를 창 안으로 옮김(기능 · 답 부품 그대로), 닫으면 제자리 */
   function dock() { var T = thread(); if (!T) return null; if (T.parentNode !== el) { thHome = { p: T.parentNode, n: T.nextSibling }; el.insertBefore(T, el.querySelector('.hgb-ft')); } return T; }
   function undock() { var T = thread(); if (T && thHome && T.parentNode === el) { thHome.p.insertBefore(T, thHome.n && thHome.n.parentNode === thHome.p ? thHome.n : null); T.hidden = false; } thHome = null; log.hidden = false; }
+  var askHome = null, ft = el.querySelector('.hgb-ft');   /* HG-SIDE8: 첫 화면 질문창을 창 아래 칸으로 옮김(기능 그대로), 닫히면 제자리 */
+  function back(x, h) { if (x && h) h.p.insertBefore(x, h.n && h.n.parentNode === h.p ? h.n : null); }
+  function dockAsk() { var F = document.getElementById('ask-form'), A = document.getElementById('att'); if (!F || !ft || F.parentNode === ft) return;
+    askHome = { f: { p: F.parentNode, n: F.nextSibling }, a: A ? { p: A.parentNode, n: A.nextSibling } : null };
+    if (A) ft.insertBefore(A, form); ft.insertBefore(F, form); form.hidden = true; }
+  function undockAsk() { if (!askHome) return; var F = document.getElementById('ask-form'), A = document.getElementById('att'); back(F, askHome.f); back(A, askHome.a); askHome = null; form.hidden = false; }
+  var stT = 0, wasB = false, spoke = false;
+  function stLoop() { clearInterval(stT); wasB = false; stT = setInterval(function () {   /* HG-SIDE8: 어디서 물어도 머리 상태 줄 · 추천 줄이 답 진행을 따라감 */
+    var M = window.HG_MAIN; if (!M || !open) { clearInterval(stT); return; } var b = M.busy(), T = thread();
+    if (b && !wasB) { spoke = false; mood('thinking'); chipsBox.textContent = ''; cw(); }
+    if (b && !spoke && T) { var q = Array.prototype.slice.call(T.querySelectorAll(':scope > .msg-q')).pop(), n = q && q.nextElementSibling; while (n && !n.classList.contains('ans')) n = n.nextElementSibling; if (n && textOf(bodyOf(n))) { spoke = true; mood('speaking'); } }
+    if (!b && wasB) { mood('idle'); chips(); }
+    wasB = b; }, 150); }
   function hasTalk(T) { return !!(T && T.querySelector(':scope > .msg-q, :scope > .ans')); }
   function fill() {   // 첫 화면 대화를 창 안으로 옮겨 그대로 보여 줌. 대화가 없으면 인사 + 바로 가기
-    log.textContent = ''; var T = dock(), items = [];
+    log.textContent = ''; var T = dock(), items = []; dockAsk();
     if (hasTalk(T)) { T.hidden = false; log.hidden = true; requestAnimationFrame(function () { T.scrollTop = T.scrollHeight; }); return; }
     if (T) T.hidden = true; log.hidden = false;
     if (T) Array.prototype.forEach.call(T.children, function (n) {
@@ -8160,10 +8182,10 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (on) {
       if (!busy) fill();
       chips(); el.style.visibility = ''; el.hidden = false; makeFace(); void el.offsetWidth; fly(true, instant); el.classList.add('on'); log.scrollTop = log.scrollHeight; var T1 = thread(); if (T1 && T1.parentNode === el) T1.scrollTop = T1.scrollHeight;
-      setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      stLoop(); setTimeout(function () { try { (askHome ? document.getElementById('ask-input') : inp).focus({ preventScroll: true }); } catch (e) {} }, 60);
     } else {
       var had = el.contains(document.activeElement);
-      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); }, RM || instant ? 0 : 200);
+      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); undockAsk(); }, RM || instant ? 0 : 200); clearInterval(stT);
       if (had) try { btn.focus({ preventScroll: true }); } catch (e) {}
     }
   }
@@ -8207,7 +8229,9 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     })();
   });
   inp.addEventListener('input', function () { el.classList.toggle('has', !!inp.value.trim()); if (!busy && inp.value) { orb('typing'); mood('typing'); } });
-  log.addEventListener('click', function (e) { var b = e.target.closest('.hgb-qk button'); if (!b || busy) return; inp.value = b.dataset.q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });   /* HG-SIDE6: 바로 가기 */
+  function sendQ(q) { var F = askHome && document.getElementById('ask-form'), I = document.getElementById('ask-input'); if (F && I) { if (window.HG_MAIN && window.HG_MAIN.busy()) return; I.value = q; if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { cancelable: true })); return; } inp.value = q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); }   /* HG-SIDE8 */
+  log.addEventListener('click', function (e) { var b = e.target.closest('.hgb-qk button'); if (!b || busy) return; sendQ(b.dataset.q); });   /* HG-SIDE6: 바로 가기 */
+  el.addEventListener('submit', function (e) { if (!e.target || e.target.id !== 'ask-form') return; var T = dock(); if (T) { T.hidden = false; log.hidden = true; } openChatQuiet(); chipsBox.textContent = ''; cw(); }, true);   /* HG-SIDE8 */
   log.addEventListener('scroll', function () { el.classList.toggle('scrolled', log.scrollTop > 2); }, { passive: true });
   el.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'thread') el.classList.toggle('scrolled', e.target.scrollTop > 2); }, { passive: true, capture: true });
   el.addEventListener('wheel', function (e) {   /* HG-SIDE6: 머리 · 아래 칸 위에서 굴려도 대화 칸만 움직이고 뒤 화면은 그대로(대화 칸 안은 브라우저 기본) */
@@ -8216,7 +8240,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (S !== log && S.contains(t)) { var sc = t; while (sc && sc !== S) { if (sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY)) return; sc = sc.parentElement; } }
     var can = dy < 0 ? S.scrollTop > 0 : S.scrollTop + S.clientHeight < S.scrollHeight - 1; if (S.contains(t) && can) return; if (e.cancelable) e.preventDefault(); if (can) S.scrollTop += dy;
   }, { passive: false });
-  chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; inp.value = c.textContent; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });
+  chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; sendQ(c.textContent); });
   el.querySelector('.hgb-x').addEventListener('click', function () { show(false); });
   document.addEventListener('hg-panel-land', function () { if (open && !busy) mood('wave'); });
   document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') show(false); }, true);
