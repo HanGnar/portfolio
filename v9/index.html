@@ -1753,35 +1753,224 @@ html.hg-intro-t .intro-typed { display: flex; }
     </div>
   </section>
 
-  <section class="sec" id="about" aria-labelledby="ab-title">
-    <div class="wrap">
-      <h2 id="ab-title">소개</h2>
-      <div class="about">
-        <div>
-          <div class="imgbox">증명사진 3:4</div>
-          <p class="name">한정민</p>
-        </div>
-        <div>
-          <p class="intro" id="about-intro"><span class="fx">[더미] 자기소개가 들어갈 자리예요. 어떤 문제를 좋아하고, 어떻게 일하는 기획자인지 세 문장 안팎으로 적어요.</span></p>
-          <div class="caps" id="caps"></div>
-        </div>
-      </div>
-      <div class="lists">
-        <div><h3>이력</h3><ul id="hist"></ul></div>
-        <div id="tools"><h3>사용 툴</h3><p class="line"></p></div>
-        <div id="methods"><h3>기획 방법론</h3><p class="line"></p></div>
-      </div>
-    </div>
+<style>/* HG-ABOUT-BEGIN · 2026-12-02 사용자 "자기소개 시트 웹에 반영해줘": 디자인시스템/시트/about(2판) 구성 · 값을 #about · #contact에. 색은 사이트 --ui- 토큰을 그대로 받음. 클래스는 모두 ab- */
+.hjab { --surface: var(--ui-surface); --bg-2: var(--ui-bg-2); --label: var(--ui-label); --label-2: var(--ui-label-2); --label-3: var(--ui-label-3); --sep: var(--ui-sep);
+  --ink: var(--ui-send-bg); --on-ink: var(--ui-send-fg); --glass: var(--ui-glass); --glass-edge: var(--ui-glass-edge); --glass-line: var(--ui-glass-line); --shadow: var(--ui-glass-sh); --shadow-hi: var(--ui-glass-sh-hi);
+  --card-sh: var(--ui-card-sh); --card-sh-hi: var(--ui-card-sh-hi); --ease-out: var(--ui-ease-out); --spring: var(--ui-spring); --d1: var(--ui-d1); --d2: var(--ui-d2); --d3: var(--ui-d3);
+  --r-card: 20px; --r-box: 16px; --logo-tile: #FFFFFF; --ab-w: 960px; --gut: 40px; --sec: 120px; --font: var(--ui-font);
+  --t-display: 700 56px/1.15 var(--font); --ls-display: -.032em; --t-title1: 700 40px/1.2 var(--font); --ls-title1: -.028em; --t-title2: 600 28px/1.3 var(--font); --ls-title2: -.022em;
+  --t-title3: 600 22px/1.4 var(--font); --ls-title3: -.018em; --t-headline: 600 17px/1.5 var(--font); --ls-headline: -.012em; --t-callout: 500 15px/1.45 var(--font); --ls-callout: -.008em;
+  --t-label: 600 15px/1.4 var(--font); --ls-label: -.008em; --t-subhead: 400 15px/1.6 var(--font); --ls-subhead: -.008em; --t-footnote: 400 13px/1.5 var(--font); --ls-footnote: -.004em;
+  --t-caption: 500 12px/1.4 var(--font); --ls-caption: 0; --t-caption2: 600 11px/1.3 var(--font); --ls-caption2: .01em;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px; --s-9: 56px;
+  color: var(--label); font: 400 17px/1.7 var(--font); letter-spacing: -.012em; }
+@media (min-width: 641px) and (max-width: 1080px) { .hjab { --gut: var(--ui-gutter-t); --sec: calc(var(--s-9) + var(--s-8)); } }
+@media (max-width: 640px) { .hjab { --gut: var(--ui-gutter-m); --sec: calc(var(--s-9) + var(--s-6));
+  --t-display: 700 40px/1.2 var(--font); --t-title1: 700 32px/1.25 var(--font); --t-title2: 600 24px/1.35 var(--font); --t-title3: 600 20px/1.4 var(--font); } }
+#about.hjab { padding-block: 0; background: radial-gradient(min(52vw, 760px) min(46vh, 420px) at 54% 400px, var(--glow) 0%, transparent 100%) no-repeat; }
+#contact.hjab { padding: 0; }
+.hjab h2, .hjab h3, .hjab p, .hjab dl, .hjab dd, .hjab dt, .hjab figure, .hjab ul, .hjab ol { margin: 0; }
+.hjab ul, .hjab ol { padding: 0; list-style: none; }
+.hjab a { color: inherit; text-decoration: none; font: inherit; }
+.hjab svg.ab-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.hjab .ab-wrap { max-width: calc(var(--ab-w) + 2 * var(--gut)); margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+.hjab .ab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hjab .ab-glass{background:var(--glass);-webkit-backdrop-filter:var(--ui-glass-blur);backdrop-filter:var(--ui-glass-blur);box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 1px var(--glass-line),var(--shadow)}
+.hjab .ab-press{cursor:pointer;border:0;transition:transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out),opacity var(--d2) var(--ease-out)}
+.hjab .ab-press:active{transform:var(--ui-press);transition-duration:var(--d1);transition-timing-function:var(--ease-out)}
+.hjab .ab-press:focus-visible{outline:2px solid var(--label-3);outline-offset:2px}
+@media (hover:hover){
+.hjab .ab-glass.ab-press:hover{transform:var(--ui-lift);box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 1px var(--glass-line),var(--shadow-hi)}
+}
+.hjab .ab-sh{display:flex;flex-direction:column;gap:var(--s-2);margin-bottom:var(--s-8)}
+.hjab .ab-sh .ab-k{font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-3)}
+.hjab .ab-sh h2{font:var(--t-title1);letter-spacing:var(--ls-title1);text-wrap:balance}
+.hjab .ab-hd{padding-top:var(--s-9);display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:var(--s-9);align-items:center}
+.hjab .ab-ph{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:var(--r-card);overflow:hidden;background:var(--bg-2);box-shadow:var(--card-sh)}
+.hjab .ab-ph img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.2s var(--ease-out)}
+.hjab .ab-ph.ab-on img{transform:none}
+.hjab .ab-hd .ab-tx{min-width:0;display:flex;flex-direction:column;gap:var(--s-5)}
+.hjab .ab-hd .ab-role{font:var(--t-headline);letter-spacing:var(--ls-headline);color:var(--label-2)}
+.hjab .ab-hd h2{font:var(--t-display);letter-spacing:var(--ls-display);text-wrap:balance}
+.hjab .ab-hd .ab-cc{font:var(--t-title2);letter-spacing:var(--ls-title2);color:var(--label-2);white-space:pre-line;text-wrap:balance;margin-top:calc(var(--s-3) - var(--s-5))}
+.hjab .ab-facts{display:grid;gap:var(--s-2);padding-top:var(--s-2)}
+.hjab .ab-facts div{display:flex;gap:var(--s-4);font:var(--t-subhead);letter-spacing:var(--ls-subhead)}
+.hjab .ab-facts dt{flex:none;width:56px;color:var(--label-3)}
+.hjab .ab-facts dd{color:var(--label);min-width:0}
+.hjab .ab-go{display:flex;flex-wrap:wrap;gap:var(--s-2);padding-top:var(--s-3)}
+.hjab .ab-btn{height:44px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:var(--s-2);font:var(--t-callout);letter-spacing:var(--ls-callout);white-space:nowrap}
+.hjab .ab-btn svg.ab-i{width:17px;height:17px}
+.hjab .ab-btn.ab-fill{background:var(--ink);color:var(--on-ink)}
+@media (hover:hover){
+.hjab .ab-btn.ab-fill:hover{transform:var(--ui-lift)}
+}
+.hjab .ab-intro, .hjab .ab-sk, .hjab .ab-cv, .hjab .ab-ct{padding-top:var(--sec)}
+.hjab .ab-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5)}
+.hjab .ab-card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-sh);padding:var(--s-7) var(--s-6);display:flex;flex-direction:column;gap:var(--s-3); transition:transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out)}
+@media (hover:hover){
+.hjab .ab-card:hover{transform:translateY(-3px);box-shadow:var(--card-sh-hi)}
+}
+.hjab .ab-card .ab-no{font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-3)}
+.hjab .ab-card h3{font:var(--t-title3);letter-spacing:var(--ls-title3);text-wrap:balance}
+.hjab .ab-card p{font:var(--t-subhead);letter-spacing:var(--ls-subhead);color:var(--label-2);text-wrap:pretty}
+.hjab .ab-card q{display:block;margin-top:auto;padding-top:var(--s-3);font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3);quotes:"“" "”"}
+.hjab .ab-sk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-5);flex-wrap:wrap;margin-bottom:var(--s-6)}
+.hjab .ab-sk-top .ab-sh{margin-bottom:0}
+.hjab .ab-sg{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--sep);isolation:isolate}
+.hjab .ab-sg button{position:relative;z-index:1;height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;cursor:pointer;font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-2);white-space:nowrap; transition:color var(--d2) var(--ease-out),transform var(--d3) var(--spring)}
+.hjab .ab-sg button[aria-selected="true"]{color:var(--label)}
+.hjab .ab-sg button:active{transform:var(--ui-press);transition-duration:var(--d1);transition-timing-function:var(--ease-out)}
+.hjab .ab-sg button:focus-visible{outline:2px solid var(--label-3);outline-offset:-2px}
+@media (hover:hover){
+.hjab .ab-sg button:hover{color:var(--label)}
+}
+.hjab .ab-sg-ink{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--glass-line),var(--shadow);transition:transform .5s var(--ease-out),width .5s var(--ease-out)}
+.hjab .ab-box{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-sh);overflow:hidden;transition:height .42s var(--ease-out)}
+.hjab .ab-pane{padding:var(--s-7) var(--s-7) var(--s-6)}
+.hjab .ab-grp{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s-5);padding:var(--s-4) 0;border-top:1px solid var(--sep)}
+.hjab .ab-grp:first-child{border-top:0;padding-top:0}
+.hjab .ab-grp:last-child{padding-bottom:0}
+.hjab .ab-grp h3{font:var(--t-label);letter-spacing:var(--ls-label)}
+.hjab .ab-grp p{font:var(--t-subhead);letter-spacing:var(--ls-subhead);color:var(--label-2)}
+.hjab .ab-grp p .ab-d{color:var(--label-3)}
+.hjab .ab-grp p .ab-w{display:inline}
+.hjab .ab-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5) var(--s-6)}
+.hjab .ab-tools li{display:flex;align-items:center;gap:var(--s-3);min-width:0}
+.hjab .ab-tools .ab-lg{flex:none;display:flex;gap:4px}
+.hjab .ab-tools .ab-lg i{width:40px;height:40px;border-radius:10px;background:var(--logo-tile);box-shadow:inset 0 0 0 1px var(--sep);display:grid;place-items:center}
+.hjab .ab-tools .ab-lg img{width:26px;height:26px;object-fit:contain;display:block}
+.hjab .ab-tools .ab-lg i.ab-fit{background:none;box-shadow:none;overflow:hidden}
+.hjab .ab-tools .ab-lg i.ab-fit img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.hjab .ab-tools .ab-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hjab .ab-tools b{font:var(--t-label);letter-spacing:var(--ls-label)}
+.hjab .ab-tools span{font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-2)}
+.hjab .ab-pane.ab-in .ab-w, .hjab .ab-pane.ab-in .ab-d, .hjab .ab-pane.ab-in li{animation:abWIn .5s var(--ease-out) both;animation-delay:calc(var(--k,0) * 14ms)}
+@keyframes abWIn{from{opacity:.001;filter:blur(4px);translate:0 4px}}
+.hjab .ab-cv-g{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s-6);padding:var(--s-6) 0;border-top:1px solid var(--sep)}
+.hjab .ab-cv-g:first-of-type{border-top:0;padding-top:0}
+.hjab .ab-cv-g h3{font:var(--t-headline);letter-spacing:var(--ls-headline)}
+.hjab .ab-cv-g ol{display:grid;gap:var(--s-4)}
+.hjab .ab-cv-g li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s-4)}
+.hjab .ab-cv-g time{font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3);padding-top:1px;font-variant-numeric:tabular-nums}
+.hjab .ab-cv-g b{display:block;font:var(--t-label);letter-spacing:var(--ls-label)}
+.hjab .ab-cv-g span{display:block;font:var(--t-subhead);letter-spacing:var(--ls-subhead);color:var(--label-2)}
+.hjab .ab-ct{text-align:center;padding-bottom:var(--sec)}
+.hjab .ab-ct .ab-sh{align-items:center}
+.hjab .ab-mail{display:inline-flex;align-items:center;gap:var(--s-3);height:56px;padding:0 var(--s-4) 0 var(--s-6);border-radius:999px;font:var(--t-title3);letter-spacing:var(--ls-title3);max-width:100%}
+.hjab .ab-mail .ab-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hjab .ab-mail .ab-cp{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--bg-2);color:var(--label-2);flex:none;transition:background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out)}
+.hjab .ab-mail.ab-ok .ab-cp{background:var(--ink);color:var(--on-ink)}
+.hjab .ab-mail .ab-cp svg{width:17px;height:17px}
+.hjab .ab-mail .ab-cp .ab-ok{display:none}
+.hjab .ab-mail.ab-ok .ab-cp .ab-ok{display:block}
+.hjab .ab-mail.ab-ok .ab-cp .ab-cpy{display:none}
+.hjab .ab-toast{display:block;height:20px;margin-top:var(--s-2);font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3);opacity:0;transform:translateY(-4px);transition:opacity var(--d2) var(--ease-out),transform var(--d3) var(--spring)}
+.hjab .ab-toast.ab-on{opacity:1;transform:none}
+.hjab .ab-files{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-5)}
+.hjab .ab-file{display:flex;align-items:center;gap:var(--s-3);width:260px;max-width:100%;padding:var(--s-3) var(--s-3) var(--s-3) var(--s-3);border-radius:var(--r-box);background:var(--surface);box-shadow:var(--card-sh);text-align:left}
+@media (hover:hover){
+.hjab .ab-file:hover{transform:translateY(-2px);box-shadow:var(--card-sh-hi)}
+}
+.hjab .ab-file .ab-ty{width:30px;height:36px;border-radius:6px;background:var(--bg-2);display:grid;place-items:end center;padding-bottom:5px;font:var(--t-caption2);letter-spacing:var(--ls-caption2);color:var(--label-2);flex:none;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%)}
+.hjab .ab-file .ab-n{flex:1;min-width:0;font:var(--t-label);letter-spacing:var(--ls-label)}
+.hjab .ab-file .ab-dl{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--label-3);flex:none}
+.hjab .ab-closing{margin-top:var(--s-9);font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3)}
+.hjab.ab-rv-js .ab-rv:not(.ab-in){opacity:0;filter:blur(4px);translate:0 8px}
+.hjab.ab-rv-js .ab-rv.ab-in{transition:opacity var(--d3) var(--ease-out),filter var(--d3) var(--ease-out),translate var(--d3) var(--ease-out),transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out); transition-delay:calc(var(--k,0) * 40ms),calc(var(--k,0) * 40ms),calc(var(--k,0) * 40ms),0s,0s}
+.hjab.ab-rv-js .ab-rv.ab-in.ab-done{transition-delay:0s}
+@media (max-width:1080px){
+.hjab .ab-hd{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:var(--s-8)}
+.hjab .ab-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hjab .ab-cards .ab-card:last-child{grid-column:1/-1}
+.hjab .ab-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hjab .ab-cv-g{grid-template-columns:160px minmax(0,1fr)}
+}
+@media (max-width:640px){
+.hjab .ab-hd{grid-template-columns:1fr;gap:var(--s-7);padding-top:var(--s-6)}
+.hjab .ab-ph{max-width:240px;aspect-ratio:3/4}
+.hjab .ab-cards{grid-template-columns:1fr}
+.hjab .ab-cards .ab-card:last-child{grid-column:auto}
+.hjab .ab-card{padding:var(--s-6) var(--s-5)}
+.hjab .ab-pane{padding:var(--s-6) var(--s-5) var(--s-5)}
+.hjab .ab-grp{grid-template-columns:1fr;gap:var(--s-1)}
+.hjab .ab-tools{grid-template-columns:1fr;gap:var(--s-3)}
+.hjab .ab-cv-g{grid-template-columns:1fr;gap:var(--s-4)}
+.hjab .ab-cv-g li{grid-template-columns:1fr;gap:2px}
+.hjab .ab-mail{height:52px;font:var(--t-headline);letter-spacing:var(--ls-headline);padding-left:var(--s-5)}
+.hjab .ab-file{width:100%}
+.hjab .ab-sk-top{align-items:flex-start}
+}
+.hjab .ab-hd { padding-top: calc(64px + var(--s-9)); }
+@media (max-width: 640px) { .hjab .ab-hd { padding-top: calc(64px + var(--s-6)); } }
+@media (any-pointer: coarse) { .hjab .ab-sg button, .hjab .ab-file .ab-dl { position: relative; } .hjab .ab-sg button::after { content: ""; position: absolute; inset: -7px 0; } }
+@media (prefers-reduced-motion: reduce) { .hjab *, .hjab *::before, .hjab *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; transition-delay: 0s !important; } .hjab .ab-ph img { transform: none; } }
+html[data-motion="less"] .hjab * { animation-duration: 1ms !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+html[data-motion="less"] .hjab .ab-ph img { transform: none; }
+/* HG-ABOUT-END */</style>
+  <section class="sec hjab" id="about" aria-labelledby="ab-title">
+<div class="ab-wrap ab-hd">
+  <figure class="ab-ph ab-rv"><img src="files/profile.jpg" alt="한정민 사진" width="720" height="960" loading="lazy" decoding="async"></figure>
+  <div class="ab-tx">
+    <p class="ab-role ab-rv" style="--k:1">UI/UX 서비스 기획자</p>
+    <h2 id="ab-title" class="ab-rv" style="--k:2">헝그리한정민</h2>
+    <p class="ab-cc ab-rv" style="--k:3">더 나은 결과를 찾는
+배부르지 않은 기획자</p>
+    <dl class="ab-facts ab-rv" style="--k:4"><div><dt>학교</dt><dd>계원예술대학교 디지털미디어디자인과 · 기획 세부전공</dd></div><div><dt>졸업</dt><dd>2027년 2월 졸업 예정</dd></div><div><dt>거주</dt><dd>성남시 분당구</dd></div></dl>
+    <div class="ab-go ab-rv" style="--k:5"><button class="ab-btn ab-fill ab-press" type="button" data-scroll="contact"><svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>연락하기</button><button class="ab-btn ab-glass ab-press" type="button" data-scroll="ab-skills">역량 보기<svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></button></div>
+  </div>
+</div>
+<section class="ab-intro ab-wrap" id="about-intro" aria-labelledby="ab-in-t"><div class="ab-sh ab-rv"><h2 id="ab-in-t">이렇게 기획해요</h2></div><div class="ab-cards"><article class="ab-card ab-rv" id="cap-observe" style="--k:0"><p class="ab-no">01 · 기획관</p><h3>화면보다 먼저, 이유를 고민합니다</h3><p>좋은 서비스는 화려한 화면보다 사용자가 원하는 목적을 쉽고 자연스럽게 달성할 수 있는 구조에서 시작한다고 생각합니다. 해결안을 먼저 정하기보다 상황을 살피고, 문제를 구체화한 뒤 근거를 바탕으로 방향을 정합니다.</p><q>형태는 기능을 따른다</q></article><article class="ab-card ab-rv" id="cap-ai" style="--k:1"><p class="ab-no">02 · 통합 기획 역량</p><h3>사용자 맥락을 읽고, AI로 경험을 구체화합니다</h3><p>표면적인 요청 뒤에 있는 문제를 찾고, 조사에서 구조 설계, 표현과 검증으로 이어지는 흐름을 중요하게 생각합니다. AI는 결과물을 대신 만드는 도구가 아니라 서비스 가설을 빠르게 구현하고 경험으로 확인하게 돕는 기획과 검증의 도구입니다.</p></article><article class="ab-card ab-rv" id="ab-card-3" style="--k:2"><p class="ab-no">03 · 협업과 성장</p><h3>더 나은 근거를 찾는 기획자</h3><p>개인의 취향보다 사용자 목표와 프로젝트 목적을 판단 기준으로 삼습니다. 제게 ‘배고픔’은 무조건 더 많이 하는 욕심이 아니라, 지금의 답에 안주하지 않고 근거를 다시 살피며 더 나은 결과를 찾는 태도입니다.</p></article></div></section>
+<section class="ab-sk ab-wrap" id="ab-skills" aria-labelledby="ab-sk-t"><div class="ab-sk-top ab-rv" id="cap-doc"><div class="ab-sh"><h2 id="ab-sk-t">역량</h2></div><div class="ab-sg" role="tablist" aria-label="역량 고르기"><button type="button" role="tab" id="ab-tab-0" aria-controls="ab-pane-0" aria-selected="true" tabindex="0">기획 역량</button><button type="button" role="tab" id="ab-tab-1" aria-controls="ab-pane-1" aria-selected="false" tabindex="-1">AI 역량</button><button type="button" role="tab" id="ab-tab-2" aria-controls="tools" aria-selected="false" tabindex="-1">툴</button></div></div><div class="ab-box ab-rv" style="--k:1"><div class="ab-pane" role="tabpanel" id="ab-pane-0" aria-labelledby="ab-tab-0"><div class="ab-grp"><h3>정의 · 기획</h3><p><span class="ab-w">프리뷰(한 줄 소개, 문제정의, 매체, 사용자)</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">프로젝트 브리프</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">문제정의</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">내 역할</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">핵심가치</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">유저 정의</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">요구분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">RFP 분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">스코프 In/Out</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">Value Proposition Canvas</span></p></div><div class="ab-grp"><h3>조사 · 분석</h3><p><span class="ab-w">데스크리서치(통계, 논문, 뉴스, 소셜매트릭스)</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">필드리서치(1차, 2차)</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">사용자 인터뷰(1차, 2차)</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">심층 인터뷰</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">에스노그라피</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">타운워칭</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">벤치마킹</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">SWOT 분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">3Cs</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">트렌드 분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">조사보고서 작성</span></p></div><div class="ab-grp"><h3>발상 · 전략</h3><p><span class="ab-w">페르소나 분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">사용자 니즈·원츠 도출</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">유저저니맵</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">포지셔닝</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">마인드매핑</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">브레인스토밍</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">브레인라이팅</span></p></div><div class="ab-grp"><h3>설계 · 검증</h3><p><span class="ab-w">요구사항 정의서</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">기능 정의서</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">정보구조도</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">레이블링</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">카드소팅</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">사용 시나리오</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">플로우차트</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">와이어프레임</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">스토리보드</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">프로토타이핑</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">사용성평가(1차, 2차)</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">사용성테스트</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">아이트래킹</span></p></div><div class="ab-grp"><h3>협업 · 관리</h3><p><span class="ab-w">스테이크홀더맵</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">WBS</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">R&amp;R</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">Decision Log</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">운영정의서</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">팀규칙</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">회의록</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">프레젠테이션</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">경청</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">공감</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">커뮤니케이션</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">SNS, 유튜브, 블로그 등 운영</span></p></div></div><div class="ab-pane" role="tabpanel" id="ab-pane-1" aria-labelledby="ab-tab-1" hidden><div class="ab-grp"><h3>만들기</h3><p><span class="ab-w">바이브 코딩</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">백엔드 바이브 코딩</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">웹 제작</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">프로토타입</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">디자인 시스템</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">인터랙션</span></p></div><div class="ab-grp"><h3>콘텐츠</h3><p><span class="ab-w">장표 제작</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">이미지 생성</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">영상</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">모션그래픽</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">3D모델링</span></p></div><div class="ab-grp"><h3>리서치 · 문서</h3><p><span class="ab-w">딥리서치</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">데이터 분석</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">정보 문서화</span></p></div><div class="ab-grp"><h3>자동화 · 검수</h3><p><span class="ab-w">업무 자동화</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">병렬 에이전트 작업</span> <span class="ab-d" aria-hidden="true">·</span> <span class="ab-w">QA</span></p></div></div><div class="ab-pane" role="tabpanel" id="tools" aria-labelledby="ab-tab-2" hidden><ul class="ab-tools"><li><span class="ab-lg"><i><img src="files/tools/v2/chatgpt.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>ChatGPT</b><span>리서치 · 아이디어 정리</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/claude.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Claude</b><span>바이브 코딩 · 논리 고도화</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/gemini.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Gemini</b><span>자료 조사</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/notebooklm.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>NotebookLM</b><span>자료 종합 · 근거 기반 인사이트</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/midjourney.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Midjourney</b><span>이미지 시안</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/figma.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Figma</b><span>와이어프레임 · 화면 설계</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/notion.png" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Notion</b><span>문서 · 일정 · 회의록</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/powerpoint.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>PowerPoint</b><span>기획서 · 발표자료</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/excel.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Excel</b><span>데이터 정리</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/word.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Word</b><span>문서 · 회의록</span></span></li><li><span class="ab-lg"><i class="ab-fit"><img src="files/tools/v2/hangul.png" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>한글</b><span>문서 · 회의록</span></span></li><li><span class="ab-lg"><i><img src="files/tools/v2/vscode.svg" alt="" width="26" height="26" loading="lazy" decoding="async"></i></span><span class="ab-tt"><b>Visual Studio Code</b><span>코드 작성 · 프로토타이핑</span></span></li></ul></div></div></section>
+<section class="ab-cv ab-wrap" aria-labelledby="ab-cv-t"><div class="ab-sh ab-rv"><h2 id="ab-cv-t">이력</h2></div><div class="ab-cv-g ab-rv"><h3>수상</h3><ol><li><time>2026.07</time><div><b>제32회 커뮤니케이션 디자인 국제 어워드 회장상 · 기획 부문</b><span>플로레터(Flo-Letter) · 과천의 꽃으로 마음을 전하는 공무원 대상 분재 선물 플랫폼 앱 서비스 기획</span></div></li><li><time>2026.07</time><div><b>제32회 커뮤니케이션 디자인 국제 어워드 입선 · 디자인 부문</b><span>유지(Uuji) · 목표 실천을 지속하기 어려운 자기계발 사용자를 위한 AI 기반 목표 관리 앱 서비스 기획</span></div></li><li><time>2026.06</time><div><b>학과 연합 PT 우수작 선정 · 발표</b><span>플로레터(Flo-Letter)</span></div></li></ol></div><div class="ab-cv-g ab-rv"><h3>교내 활동</h3><ol><li><time>2026.09 – 12</time><div><b>툴 멘토링 · 멘토</b><span>바이브 코딩 및 기획, Figma 활용 멘토링</span></div></li><li><time>2026.09 – 12</time><div><b>AI 동아리 AIM · AI 교육팀 팀장</b><span>바이브 코딩 기반 웹 앱 제작 교육</span></div></li><li><time>2026.06 – 09</time><div><b>ESG 거버넌스 · 영상팀 팀장</b><span>책임감 있는 AI 사용을 주제로 영상 제작</span></div></li><li><time>2026.03 – 12</time><div><b>기획동아리 초안 · 카드뉴스팀 팀장</b><span>학과 생활 팁 카드뉴스 제작</span></div></li></ol></div><div class="ab-cv-g ab-rv"><h3>학력</h3><ol><li><time>2027.02</time><div><b>계원예술대학교 디지털미디어디자인과</b><span>기획 세부전공 졸업 예정</span></div></li><li><time>2026.03</time><div><b>계원예술대학교 디지털미디어디자인과</b><span>기획 세부전공 선택</span></div></li><li><time>2023.03</time><div><b>계원예술대학교 디지털미디어디자인과</b><span>입학</span></div></li><li><time>2022.01</time><div><b>야탑고등학교</b><span>졸업</span></div></li></ol></div><div class="ab-cv-g ab-rv"><h3>경력</h3><ol><li><time>2026.02 – 현재</time><div><b>바이칼 휘트니스 · 파트타이머</b><span>사내 인수인계 시스템 제작, 사무 업무, 고객 응대, 인포데스크 관리</span></div></li><li><time>2025.05 – 2026.01</time><div><b>카페 선데이마켓 · 파트타이머</b><span>브런치 및 커피 제조, 고객 응대 (2023.04 – 09에도 근무)</span></div></li><li><time>2023.06 – 07</time><div><b>희창냉장 · 파트타이머</b><span>물류 상하차와 현장 업무</span></div></li><li><time>2022.03 – 06</time><div><b>하나로마트 · 파트타이머</b><span>매장 보안 업무와 물류 관리</span></div></li></ol></div><div class="ab-cv-g ab-rv"><h3>병역 · 자격</h3><ol><li><time></time><div><b>육군 제22보병사단 제55보병여단 제2대대 · 소총수</b><span>병장 만기 전역</span></div></li><li><time></time><div><b>1종 보통 운전면허 · 2종 소형 운전면허</b></div></li></ol></div></section>
+<div class="ab-sr" id="ab-live" aria-live="polite"></div>
   </section>
 </main>
 
-<footer class="contact" id="contact" aria-labelledby="ct-title">
-  <div class="wrap">
-    <h2 class="sr" id="ct-title">연락처</h2>
-    <p class="closing">더 나은 결과를 찾는<br>배부르지 않은 기획자</p>
-    <div class="mail"><button class="link" type="button" id="email" data-copy="jungmin2209@naver.com">jungmin2209@naver.com</button><span class="meta" id="email-sub">누르면 복사돼요</span></div>
+<footer class="hjab" id="contact" aria-labelledby="ct-title">
+  <div class="ab-wrap ab-ct">
+    <div class="ab-sh ab-rv"><p class="ab-k">연락</p><h2 id="ct-title">함께 이야기해요</h2></div>
+    <div class="ab-rv" style="--k:1"><button class="ab-mail ab-glass ab-press" type="button" id="email" data-copy="jungmin2209@naver.com" aria-label="메일 주소 복사 jungmin2209@naver.com"><span class="ab-t">jungmin2209@naver.com</span><span class="ab-cp"><svg class="ab-i ab-cpy" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><svg class="ab-i ab-ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></button><span class="ab-toast" id="email-sub" aria-live="polite"></span></div>
+    <div class="ab-files ab-rv" style="--k:2"><a class="ab-file ab-press" href="files/hanjungmin_resume.pdf" download><span class="ab-ty">PDF</span><span class="ab-n">이력서</span><span class="ab-dl"><svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v11m0 0-4.5-4.5M12 15.5l4.5-4.5M5 19.5h14"/></svg></span></a><a class="ab-file ab-press" href="files/hanjungmin_cover_letter.pdf" download><span class="ab-ty">PDF</span><span class="ab-n">자기소개서</span><span class="ab-dl"><svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v11m0 0-4.5-4.5M12 15.5l4.5-4.5M5 19.5h14"/></svg></span></a></div>
+    <p class="ab-closing ab-rv" style="--k:3">더 나은 결과를 향한 배고픔으로, 질문하고 검증하며 끝까지 만들어가겠습니다.</p>
   </div>
 </footer>
+<script>/* HG-ABOUT-BEGIN · 소개 · 연락(시트/about 인터랙션): 나타남 · 사진 · 역량 고르기 알약 */
+(function () {
+  var A = document.getElementById('about'), F = document.getElementById('contact');
+  if (!A || !F) return;
+  var R = document.documentElement, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function calm() { return RM || R.getAttribute('data-motion') === 'less'; }
+  function $$(s, r) { return [].slice.call(r.querySelectorAll(s)); }
+  var ph = A.querySelector('.ab-ph');
+  if ('IntersectionObserver' in window && !calm()) {
+    A.classList.add('ab-rv-js'); F.classList.add('ab-rv-js');
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (!en.isIntersecting) return; var el = en.target; io.unobserve(el); el.classList.add('ab-in'); if (el === ph) el.classList.add('ab-on'); setTimeout(function () { el.classList.add('ab-done'); }, 420 + (+getComputedStyle(el).getPropertyValue('--k') || 0) * 40); }); }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.ab-rv', A).concat($$('.ab-rv', F)).forEach(function (el) { io.observe(el); });
+  } else if (ph) ph.classList.add('ab-on');
+  var sg = A.querySelector('.ab-sg'), box = A.querySelector('.ab-box'), live = document.getElementById('ab-live');
+  var ink = document.createElement('i'); ink.className = 'ab-sg-ink'; ink.setAttribute('aria-hidden', 'true'); sg.insertBefore(ink, sg.firstChild);
+  var tabs = $$('button', sg), panes = $$('.ab-pane', box), hT = 0;
+  function cur() { for (var i = 0; i < tabs.length; i++) if (tabs[i].getAttribute('aria-selected') === 'true') return i; return 0; }
+  function place(instant) { var b = tabs[cur()]; if (!b.offsetWidth) return; if (instant) ink.style.transition = 'none'; var rb = b.getBoundingClientRect(), rs = sg.getBoundingClientRect(); ink.style.width = rb.width + 'px'; ink.style.transform = 'translateX(' + (rb.left - rs.left) + 'px)'; if (instant) { void ink.offsetWidth; ink.style.transition = ''; } }
+  function stag(p) { var k = 0; $$('.ab-w, .ab-d, li', p).forEach(function (x) { if (!x.classList.contains('ab-d')) k++; x.style.setProperty('--k', Math.min(k, 40)); }); }
+  function pick(i, focus, instant) {
+    if (i === cur()) return;
+    var h0 = box.offsetHeight; tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
+    panes.forEach(function (p, k) { p.hidden = k !== i; p.classList.remove('ab-in'); });
+    var p = panes[i]; clearTimeout(hT); box.style.height = '';
+    if (!calm() && !instant && h0) { stag(p); var h1 = box.offsetHeight; box.style.height = h0 + 'px'; void box.offsetWidth; box.style.height = h1 + 'px'; hT = setTimeout(function () { box.style.height = ''; }, 440); void p.offsetWidth; p.classList.add('ab-in'); }
+    place(instant); if (focus) tabs[i].focus(); live.textContent = tabs[i].textContent + ' 보기';
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(i); });
+    b.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); });
+  });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { place(true); }).observe(sg);   /* 숨어 있다 보이면 알약 자리를 잼 */
+  addEventListener('resize', function () { place(true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
+  window.HG_ABOUT = { focus: function (id) { if (id === 'tools') pick(tabs.length - 1, false, true); else if (id === 'cap-doc') pick(0, false, true); } };   /* 허기 답 근거가 가리키는 탭을 먼저 연다 */
+})();
+/* HG-ABOUT-END */</script>
 
 <template id="plx-tpl"><div class="plx" data-mode="sum">
 <div id="imgstore" hidden>
@@ -2915,10 +3104,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var IMG = {}; (K.images || []).forEach(function (i) { IMG[i.id] = i; });   // AI가 답에 붙일 수 있는 실제 그림
 
   var FILTERS = [{ id: 'all', label: '전체' }, { id: 'featured', label: '대표' }, { id: 'collab', label: '협업' }, { id: 'plan', label: '기획' }];
-  var CAPS = [{ id: 'cap-observe', t: '사용자 관찰과 문제 정의' }, { id: 'cap-doc', t: '화면설계서' }, { id: 'cap-ai', t: 'AI 기획과 프로토타이핑' }];
-  var HIST = [['0000.00', '[더미] 학력 · 교육'], ['0000.00', '[더미] 수상 · 발표'], ['0000.00', '[더미] 활동']];
-  var TOOLS = ['ChatGPT', 'Claude', 'Gemini', 'NotebookLM', 'Figma'];
-  var METHODS = ['요구분석', '벤치마킹', '정보구조도', '유저 플로우', '사용성 평가'];
 
   // 방문자 팀별로 먼저 보여 줄 순서 (한정민이 정하는 판단 규칙. 지금은 자리값)
   var TEAMS = {
@@ -3087,12 +3272,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var n = $('#fit'); n.hidden = false;
     n.innerHTML = esc(t.label) + ' 팀 기준 순서로 보여 드리고 있어요. <button class="link" type="button" id="fit-reset">원래 순서로</button>';
   }
-  $('#caps').innerHTML = CAPS.map(function (c) {
-    return '<div class="cap" id="' + c.id + '"><h3>' + c.t + '</h3><p><span class="fx">' + esc(CARD[c.id].text) + '</span></p></div>';
-  }).join('');
-  $('#hist').innerHTML = HIST.map(function (h) { return '<li><span class="meta">' + h[0] + '</span><span>' + esc(h[1]) + '</span></li>'; }).join('');
-  $('#tools .line').textContent = TOOLS.join(' · ');
-  $('#methods .line').textContent = METHODS.join(' · ');
   renderFilter(); renderWorks();
 
   /* ── 상세 ─────────────────────────────────────────── */
@@ -3453,6 +3632,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var c = CARD[id]; if (!c) return;
     if (c.at.indexOf('/') > -1) { var a = c.at.split('/'); openDetail(a[0], a[1]); return; }
     closeDetail();
+    if (window.HG_ABOUT) window.HG_ABOUT.focus(c.at);   // 12-02 소개: 근거가 있는 역량 탭을 먼저 연다
     var el = document.getElementById(c.at); if (!el) return;
     if (window.HG_PAGE) window.HG_PAGE.show(el);   // 11-18 히어로 분리: 아래 화면 안 근거면 그 화면을 먼저 연다
     el.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
@@ -6183,7 +6363,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (t.id === 'fit-reset') { ORDER = P.map(function (p) { return p.id; }); renderWorks(); $('#fit').hidden = true; }
     else if (t.id === 'email') {
       var sub = $('#email-sub');
-      var done = function (ok) { if (ok) hgEvent('copyOk'); sub.textContent = ok ? '복사했어요' : '주소를 길게 눌러 복사해 주세요'; setTimeout(function () { sub.textContent = '누르면 복사돼요'; }, 1600); };
+      var done = function (ok) { if (ok) hgEvent('copyOk'); t.classList.toggle('ab-ok', ok); sub.textContent = ok ? '메일 주소를 복사했어요' : t.dataset.copy; sub.classList.add('ab-on'); clearTimeout(t._abT); t._abT = setTimeout(function () { t.classList.remove('ab-ok'); sub.classList.remove('ab-on'); }, 1600); };
       try { navigator.clipboard.writeText(t.dataset.copy).then(function () { done(true); }, function () { done(false); }); } catch (err) { done(false); }
     }
   });
