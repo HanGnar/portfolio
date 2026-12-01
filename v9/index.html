@@ -9358,6 +9358,12 @@ html.hg-hero-in #hero { animation: hgHeroIn .28s var(--ui-ease-out, cubic-bezier
   } catch (e) {}
 })();
 /* HG-PAGE-END */</script>
+<style>/* HG-NAVFIX · 12-02 사용자 "스크롤 할 때 내비게이션 버튼 올라가는 오류 있는데 내비게이션 버튼은 절대 움직이지 않게 해줘"(HPP3).
+   맥 트랙패드 · 아이폰은 페이지 끝에서 더 밀면 화면 전체가 튕기고(고무줄 스크롤), 그때 상단에 붙은(sticky) 내비 줄 .hdr과 상세 위 바 .dbar도 같이 끌려 올라갔다 내려옴.
+   → 문서 스크롤(소개 · 아래 화면, html.hg-page)과 상세(.detail) 스크롤에서 튕김을 끔. 스크롤 자체 · 관성은 그대로 */
+html.hg-page, html.hg-page body { overscroll-behavior-y: none; }
+.detail { overscroll-behavior-y: none; }
+/* HG-NAVFIX-END */</style>
 <style>/* HG-HEROFIX-BEGIN · 11-18 사용자 "히어로 영역 자체는 제일 큰 배경은 이제 스크롤이 되지 않아서 고정 … 채팅 부분만 스크롤 … 스크롤바 우측에 있는 거 영역도 제일 오른쪽으로 … 반응형 … 스크롤바 두께 좀 얇게 … 색상도 조금만 더 연하게"
    ① 첫 화면(아래 화면을 안 볼 때)은 페이지 자체가 스크롤되지 않음 — 대화 목록(#thread)만 스크롤. 높이 500 미만(가로 폰)은 질문창이 잘리지 않게 예전처럼 페이지 스크롤 허용
    ② 대화 목록을 화면 폭 끝까지 넓히고 안쪽 여백으로 글 기둥(720 − 좌우 20)은 그대로 → 스크롤바가 화면 맨 오른쪽에. 폰(≤640)은 원래도 화면 끝이라 값이 같음
