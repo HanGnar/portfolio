@@ -2095,12 +2095,32 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 .hs-cxsaid .hs-cxw-w{display:inline-block;animation:cxWIn .5s var(--ui-ease-out) backwards;animation-delay:var(--d,0ms)}
 @media (prefers-reduced-motion:reduce){.hs-cxw.hs-cxin,.hs-cxsaid .hs-cxw-w{animation:none}}
 html[data-motion="less"] .hs-cxw.hs-cxin,html[data-motion="less"] .hs-cxsaid .hs-cxw-w{animation:none}
-/* HG-CXSEL: 연락 목적 고르기 칸 — 이름 · 메일 칸(.cx-fi)과 같은 바탕 · 높이 · 글, 오른쪽 아래 화살표 */
-.cx-selw{position:relative}
-.cx-sel{appearance:none;-webkit-appearance:none;width:100%;padding-right:44px;cursor:pointer;text-overflow:ellipsis}
-.cx-sel.cx-ph{color:var(--label-3)}
-.cx-sel option{color:var(--label)}
-.cx-selw>svg.ab-i{position:absolute;right:var(--s-4);top:50%;width:18px;height:18px;translate:0 -50%;color:var(--label-3);pointer-events:none}
+/* HG-CXDD: 연락 목적 펼침 목록 — 닫힘은 이름 · 메일 칸과 같음(bg-2 · 52 · Body), 펼치면 칸이 아래로 늘어나며(0.42초 ease-out) 흰 바탕 + 그림자(칸 들어감과 같음).
+   목록 줄 44 · 모서리 12 · 올리면 bg-2, 차례로 나타남(30ms), 고른 줄 굵게 + ✓. 선 없음 */
+.cx-pk{position:relative;border-radius:var(--r-box);background:var(--fd-bg);transition:box-shadow var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out)}
+.cx-pk:focus-within,.cx-pk.cx-open{background:var(--fd-bg-on);box-shadow:var(--fd-sh)}
+.cx-pkb{display:flex;align-items:center;gap:var(--s-2);width:100%;height:52px;margin:0;padding:0 var(--s-4);border:0;border-radius:var(--r-box);background:transparent;color:var(--label);font:var(--t-body);letter-spacing:var(--ls-body);text-align:left;cursor:pointer}
+.cx-pkb:focus-visible{outline:none}
+.cx-pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-pk.cx-ph .cx-pkv{color:var(--label-3)}
+.cx-pkb svg.cx-pkc{width:18px;height:18px;color:var(--label-3);transition:rotate var(--d3) var(--ease-out)}
+.cx-pk.cx-open .cx-pkb svg.cx-pkc{rotate:180deg}
+.cx-pkl{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d3) var(--ease-out)}
+.cx-pk.cx-open .cx-pkl{grid-template-rows:1fr}
+.cx-pkl>div{min-height:0;overflow:hidden}
+.cx-pkl ul{margin:0;padding:0 var(--s-2) var(--s-2);list-style:none}
+.cx-pko{display:flex;align-items:center;gap:var(--s-2);height:44px;padding:0 var(--s-3) 0 var(--s-2);margin:0;border-radius:12px;font:var(--t-body);letter-spacing:var(--ls-body);color:var(--label-2);cursor:pointer;opacity:0;translate:0 -4px;transition:opacity var(--d2) var(--ease-out),translate var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out)}
+.cx-pko>span{flex:1;min-width:0;padding-left:var(--s-2)}
+.cx-pk.cx-open .cx-pko{opacity:1;translate:0 0;transition-delay:calc(60ms + var(--k) * 30ms),calc(60ms + var(--k) * 30ms),0s,0s}
+.cx-pko.cx-hl{background:var(--fd-bg);color:var(--label)}
+.cx-pko[aria-selected="true"]{font:var(--t-headline);letter-spacing:var(--ls-headline);color:var(--label)}
+.cx-pko>svg.ab-i{width:18px;height:18px;opacity:0;scale:.6;transition:opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
+.cx-pko[aria-selected="true"]>svg.ab-i{opacity:1;scale:1}
+.cx-pko:active{transform:var(--ui-press);transition-duration:var(--d1)}
+@media (prefers-reduced-motion:reduce){.cx-pk,.cx-pkl,.cx-pko,.cx-pkb svg.cx-pkc,.cx-pko>svg.ab-i{transition:none!important}}
+html[data-motion="less"] .cx-pk,html[data-motion="less"] .cx-pkl,html[data-motion="less"] .cx-pko,html[data-motion="less"] .cx-pkb svg.cx-pkc,html[data-motion="less"] .cx-pko>svg.ab-i{transition:none!important}
+/* 첨부 안내 줄 뺌(사용자 "이것도 지워줘"). 넘침 안내(.cx-aerr)는 그대로 */
+.cx-atth{display:none}
 /* 12-02 사용자 "이런 기존에 없는 UI 만들지 말고 다듬어 다시. 그리고 이 밑에 위에 없는 이야기나 인사처럼 범례 같은 거 다 빼": 목적 설명 줄 없앰(모든 연락 창) */
 .cx-pdesc{display:none}
 /* 좁은 대화 창(사이드 창 폭 360): 줄 끝에 홀로 남던 구분선 숨김, 못 보냄 글이 세 줄로 접히던 것 → 글 위 · 버튼 아래 */
@@ -2230,21 +2250,39 @@ function cxInit(cf,O){O=O||{};
     if(still){void pink.offsetWidth;pink.style.transition=''}pp.classList.add('cx-has')};   /* 처음 고를 때는 그 자리에서 톡(scale .8 → 1 spring), 그다음부터 미끄러짐 */
   var pd=$('.cx-pdesc',cf),pdT=$('.cx-pdesc>span>span',cf);
   var onPick=null;   /* 4판: 목적이 바뀌면 넣을 내용 알약 · 초안을 따라 바꿈 */
-  var pick=function(i,focus){var was=cur();if(sel){sel.value=i<0?'':String(i);sel.classList.toggle('cx-ph',i<0)}if(i>=0)pdT.textContent=CD.pdesc[i];pd.classList.toggle('cx-on',i>=0);pbs.forEach(function(b,k){b.setAttribute('aria-checked',k===i?'true':'false');b.tabIndex=(k===i||(i<0&&k===0))?0:-1});
-    place(false);if(focus&&pbs[i])pbs[i].focus();if(i>=0)say(pbs[i].textContent+' 고름');if(onPick&&cur()!==was)onPick()};
+  var pick=function(i,focus){var was=cur();if(i>=0)pdT.textContent=CD.pdesc[i];pd.classList.toggle('cx-on',i>=0);pbs.forEach(function(b,k){b.setAttribute('aria-checked',k===i?'true':'false');b.tabIndex=(k===i||(i<0&&k===0))?0:-1});
+    place(false);if(ddSync)ddSync();if(focus&&pbs[i])pbs[i].focus();if(i>=0)say(pbs[i].textContent+' 고름');if(onPick&&cur()!==was)onPick()};
   pbs.forEach(function(b,i){b.addEventListener('click',function(){pick(i)});
     b.addEventListener('keydown',function(e){var d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;if(!d)return;e.preventDefault();pick((i+d+pbs.length)%pbs.length,true)})});
   addEventListener('resize',function(){place(true)});
-  /* 12-02 HG-CXSEL: 연락 목적은 이름 · 메일 칸과 같은 모양의 고르기 칸(사용자 "알약 버튼 클릭 형식 아니더라도 더 좋은 방식 … 더 나은 걸로 개선해").
-     알약은 숨기고 고르기 칸 값이 pick(i)로 이어짐(목적 값 · 초안은 전과 같음). 목록 글은 알약 글(번역 포함)을 따름 */
-  var sel=document.createElement('select'),selw=document.createElement('div');sel.className='cx-fi cx-sel';sel.name='purpose';
-  var ppl=pp.getAttribute('aria-labelledby');if(ppl)sel.setAttribute('aria-labelledby',ppl);
-  var selFill=function(){var v=sel.value;sel.textContent='';var o=document.createElement('option');o.value='';o.textContent=(window.HG_I18N&&HG_I18N.t?HG_I18N.t('목적을 골라 주세요'):'목적을 골라 주세요');o.disabled=true;sel.appendChild(o);
-    pbs.forEach(function(b,i){var x=document.createElement('option');x.value=String(i);x.textContent=b.textContent;sel.appendChild(x)});sel.value=v};
-  selFill();sel.classList.add('cx-ph');addEventListener('hg-lang',function(){setTimeout(selFill,0)});
-  selw.className='cx-selw';selw.innerHTML='<svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>';selw.insertBefore(sel,selw.firstChild);
-  pp.parentNode.insertBefore(selw,pp);pp.hidden=true;
-  sel.addEventListener('change',function(){var i=+sel.value;pick(i);if(drafted!==null&&ta.value===drafted&&!drafting)later(function(){typeIn(pieces(),'목적에 맞게 초안을 고쳤어요',true)},120)});
+  /* 12-02 HG-CXDD: 연락 목적 = 칸을 누르면 칸이 아래로 늘어나며 목록이 펼쳐지고 아래 내용도 같이 내려감(사용자 "눌렀을 때 자연스럽게 같이 밑으로 내려오게 해줘 … UI 다듬어줘").
+     브라우저 기본 목록(select) 대신 직접 그림: 이름 · 메일 칸과 같은 바탕 · 높이, 펼치면 흰 바탕 + 그림자(칸 들어감과 같음), 목록 줄은 차례로 나타남, 고른 줄 ✓.
+     알약(.cx-pp)은 숨긴 채 고르기 로직(pick · cur · CD.pv)을 그대로 씀. ↑↓ · Enter · Esc · 바깥 누름 */
+  var dd=document.createElement('div'),ddb=document.createElement('button'),ddv=document.createElement('span'),ddl=document.createElement('div'),ddi=document.createElement('div'),ddu=document.createElement('ul'),ddo=[],ddOn=false,ddK=-1;
+  var ppl=pp.getAttribute('aria-labelledby'),lid=(cf.id||'cf')+'-dd',PH0='목적을 골라 주세요';
+  var tr=function(t){try{return window.HG_I18N&&HG_I18N.t?HG_I18N.t(t):t}catch(e){return t}};
+  dd.className='cx-pk';ddb.type='button';ddb.className='cx-pkb';ddb.setAttribute('aria-haspopup','listbox');ddb.setAttribute('aria-expanded','false');ddb.setAttribute('aria-controls',lid);
+  ddv.className='cx-pkv';ddv.id=lid+'-v';if(ppl)ddb.setAttribute('aria-labelledby',ppl+' '+ddv.id);
+  ddb.appendChild(ddv);ddb.insertAdjacentHTML('beforeend','<svg class="ab-i cx-pkc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>');
+  ddu.id=lid;ddu.setAttribute('role','listbox');if(ppl)ddu.setAttribute('aria-labelledby',ppl);
+  ddl.className='cx-pkl';ddi.appendChild(ddu);ddl.appendChild(ddi);dd.appendChild(ddb);dd.appendChild(ddl);
+  var ddSync=function(){var c=cur(),i=c?pbs.indexOf(c):-1;ddv.textContent=i>=0?pbs[i].textContent:tr(PH0);dd.classList.toggle('cx-ph',i<0);ddo.forEach(function(li,k){li.setAttribute('aria-selected',k===i?'true':'false')})};
+  var hl=function(k){ddK=k;ddo.forEach(function(li,j){li.classList.toggle('cx-hl',j===k)});if(k>=0)ddb.setAttribute('aria-activedescendant',ddo[k].id);else ddb.removeAttribute('aria-activedescendant')};
+  var ddOpen=function(on){if(on===ddOn)return;ddOn=on;dd.classList.toggle('cx-open',on);ddb.setAttribute('aria-expanded',on?'true':'false');if(on){var c=cur();hl(c?pbs.indexOf(c):-1)}else hl(-1)};
+  var choose=function(i){pick(i);ddOpen(false);ddb.focus({preventScroll:true})};   /* 초안 다시 쓰기는 pick 안 onPick(4판)이 함 */
+  var ddFill=function(){ddu.textContent='';ddo=pbs.map(function(b,i){var li=document.createElement('li');li.setAttribute('role','option');li.id=lid+'-'+i;li.className='cx-pko';li.style.setProperty('--k',i);
+      li.innerHTML='<span></span><svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg>';li.firstChild.textContent=b.textContent;
+      li.addEventListener('click',function(){choose(i)});li.addEventListener('pointermove',function(){if(ddK!==i)hl(i)});ddu.appendChild(li);return li});ddSync()};
+  ddb.addEventListener('click',function(){ddOpen(!ddOn)});
+  ddb.addEventListener('keydown',function(e){var k=e.key,n=ddo.length;
+    if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();if(!ddOn){ddOpen(true);if(ddK<0)hl(k==='ArrowDown'?0:n-1);return}hl(ddK<0?(k==='ArrowDown'?0:n-1):(ddK+(k==='ArrowDown'?1:-1)+n)%n)}
+    else if((k==='Enter'||k===' ')&&ddOn&&ddK>=0){e.preventDefault();choose(ddK)}
+    else if(k==='Tab')ddOpen(false)});
+  document.addEventListener('pointerdown',function(e){if(ddOn&&!dd.contains(e.target))ddOpen(false)},true);
+  /* Esc: 목록만 닫음(대화 창 · 메뉴의 Esc 닫기보다 먼저 받음 — window 캡처) */
+  addEventListener('keydown',function(e){if(ddOn&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ddOpen(false);ddb.focus({preventScroll:true})}},true);
+  ddFill();addEventListener('hg-lang',function(){setTimeout(ddFill,0)});
+  pp.parentNode.insertBefore(dd,pp);pp.hidden=true;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place(true)});
 
   /* 빈 칸: 안내 한 줄(높이 d3 · 투명도 d2) + 상자 좌우 4px 두 번(0.36초) — 누를 때 한 번. 첫 빈 칸으로 들어감 */
