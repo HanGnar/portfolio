@@ -6536,12 +6536,23 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     return flyPhys({ A: o.A, x0: T0.x, y0: T0.y, x1: T1.x, y1: T1.y, vx: vx2, vy: -Math.sqrt(2 * g2 * Hh), g: g2, T: T2, rampIn: ri2, rampOut: ro, kick: 6, crouch: .8, crouchOp: 1, hold: o.fade, holdSq: 0,
       scale: function (ph, tf) { var u = Math.min(1, tf / T2); return ph === 'crouch' ? o.s0 : o.s0 + (o.s1 - o.s0) * (1 - Math.pow(1 - u, 2.2)); } });   // 일찍 작아져야 꼭대기에서 머리가 안 잘림
   }
+  /* 12-02 사용자 "허기버튼 나갈 때 허기 남는 오류": 메뉴 · 대화 창 중 한쪽의 마무리(늦게 도는 타이머 · 이동 끝)가 다른 쪽이 허기를 가져간 뒤 버튼 허기를 다시 켜던 것 */
+  var panOn = false;   // 대화 창이 허기를 갖고 있는 동안 true
+  function panStop() {   // 대화 창 → 버튼으로 돌아가던 이동을 멈추고, 지금 보이는 자리를 돌려줌(메뉴가 거기서 이어 감)
+    panT.forEach(clearTimeout); panT = []; if (!panAn) return null;
+    var el = $('#hugi-panel'), slot = document.querySelector('#hgb .hgb-av'), r = null;
+    try { var q = (el.querySelector('.hugi-char') || el).getBoundingClientRect(); if (q.width) r = q; } catch (e) {}
+    try { panAn.onfinish = null; panAn.cancel(); } catch (e) {} panAn = null;
+    if (el && slot) { if (el.parentNode !== slot) slot.appendChild(el); el.style.cssText = ''; }
+    return r;
+  }
   function sideFly(open) {
     var el = $('#hugi-menu'), btn = $('#g-ai'), R2 = document.documentElement; if (!el) return;
     hmMake(); clearTimeout(goneT); clearTimeout(launchT);
     if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); }
     var chA = el.querySelector('.hugi-char') || el, cur0 = null;   // 날아가는 중에 반대로 누르면 지금 보이는 자리에서 이어 간다(제자리로 튕겨 가지 않게)
     if (flyAn) { try { var cr0 = chA.getBoundingClientRect(); if (cr0.width) cur0 = cr0; } catch (e) {} try { flyAn.onfinish = null; flyAn.cancel(); } catch (e) {} flyAn = null; var sl0 = $('#side .mhugi'); if (sl0 && el.parentNode !== sl0) { sl0.appendChild(el); el.style.cssText = ''; } }
+    if (open && panAn) cur0 = panStop() || cur0;
     if (R2.classList.contains('hg-intro')) { introSideFly(open, el, cur0); return; }
     if (RM || !btn || !el.animate) { R2.classList.toggle('m-hugi-out', open); R2.classList.toggle('m-hugi-gone', open); R2.classList.toggle('m-shift', open); if (open && HM) try { HM.set('wave'); } catch (e) {} return; }
     var aEnd = null;
@@ -6585,16 +6596,18 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       R2.classList.add('m-hugi-morph'); btnRound(true);   // 숨어 있는 동안 버튼 그림을 둥글게 준비
       var hd = sim2.hand, P1 = btnPill();
       atAnim(flyAn, hd ? hd.t * 1000 : sim2.dur - 60, function () {   // 도착하는 순간: 같은 크기의 둥근 버튼 그림이 이어받고(0.08초 겹침) 눌렸다가 가운데부터 쭉 늘어나 알약
-        R2.classList.remove('m-hugi-out'); btnKick(1.2, -2.2);
+        if (!panOn) { R2.classList.remove('m-hugi-out'); btnKick(1.2, -2.2); }
         if (P1) btnWidth(P1.h, P1.W, 480, true, function () { R2.classList.remove('m-hugi-morph'); }); else R2.classList.remove('m-hugi-morph');
       });
-      flyAn.onfinish = function () { var f = flyAn; flyAn = null; R2.classList.remove('m-hugi-out'); dock(); try { f.cancel(); } catch (e) {} R2.classList.remove('m-calm'); };
+      flyAn.onfinish = function () { var f = flyAn; flyAn = null; if (!panOn) R2.classList.remove('m-hugi-out'); dock(); try { f.cancel(); } catch (e) {} R2.classList.remove('m-calm'); };
     }
   }
   /* 12-02 허기 버튼 ↔ 오른쪽 대화 창: 메뉴(sideFly)와 같은 이동 dockFly를 씀. el = 대화 창의 허기, panel = 대화 창. 버튼 자리는 접지 않고 그림만 비움 */
   var panAn = null, panT = [];
   window.HG_PANELFLY = function (open, el, panel, instant) {
     var btn = $('#g-ai'), R2 = document.documentElement, slot = panel.querySelector('.hgb-av'); if (!btn || !slot) return;
+    panOn = !!open;
+    if (open && flyAn) { try { flyAn.onfinish = null; flyAn.cancel(); } catch (e) {} flyAn = null; var hm = $('#hugi-menu'), ms = $('#side .mhugi'); if (hm && ms) { if (hm.parentNode !== ms) ms.appendChild(hm); hm.style.cssText = ''; } }
     var home = function () { if (el.parentNode !== slot) slot.appendChild(el); el.style.cssText = ''; };
     var cur = null, chA = el.querySelector('.hugi-char') || el;
     panT.forEach(clearTimeout); panT = [];
@@ -6831,7 +6844,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       document.documentElement.classList.remove('m-open', 'm-shift');   // 버튼 줄은 바로 제자리로(허기가 돌아오기 전에 도착)
       sd.classList.remove('on'); sc.classList.remove('on'); sd.classList.add('out'); sc.classList.add('out');
       sideFly(false);
-      sideT = setTimeout(function () { sd.hidden = sc.hidden = true; sd.classList.remove('out'); sc.classList.remove('out'); document.documentElement.classList.remove('m-calm'); if (!document.documentElement.classList.contains('hg-intro')) document.documentElement.classList.remove('m-hugi-out', 'm-hugi-gone'); Array.prototype.forEach.call(document.querySelectorAll('#side details[open]'), function (d) { d.open = false; }); }, RM ? 0 : 1000);
+      sideT = setTimeout(function () { sd.hidden = sc.hidden = true; sd.classList.remove('out'); sc.classList.remove('out'); document.documentElement.classList.remove('m-calm'); if (!document.documentElement.classList.contains('hg-intro')) { document.documentElement.classList.remove('m-hugi-gone'); if (!panOn) document.documentElement.classList.remove('m-hugi-out'); } Array.prototype.forEach.call(document.querySelectorAll('#side details[open]'), function (d) { d.open = false; }); }, RM ? 0 : 1000);
       if (sideBack && sideBack.focus) sideBack.focus({ preventScroll: true });   // QA 11-17: 메뉴 버튼으로 열었어도 닫으면 초점이 메뉴 버튼으로 돌아옴
     }
   }
