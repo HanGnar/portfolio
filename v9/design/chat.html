@@ -1037,12 +1037,69 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
   transition:transform var(--d3) var(--spring),width var(--d3) var(--spring),height var(--d3) var(--spring),opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
 .cf-ink.on{opacity:1;scale:1}
 
-/* 허기에게 초안 부탁하기: 글자 버튼(Callout · label-2 · 반짝 아이콘 16). 올리면 bg-2 바탕 · label */
-.cf-draft{display:inline-flex;align-items:center;gap:6px;height:32px;margin-right:calc(-1 * var(--s-3));padding:0 var(--s-3);border-radius:999px;background:transparent;color:var(--label-2);font:var(--t-callout);letter-spacing:var(--ls-callout);white-space:nowrap}
-.cf-draft svg.i{width:16px;height:16px}
-@media (hover:hover){.cf-draft:hover{background:var(--bg-2);color:var(--label)}}
+/* 허기 초안(12-02 2판, 소개 시트 .draft와 같은 값): 사용자 "허기에게 초안 부탁하기를 강화" → 글자 버튼 대신 유리 알약 + 허기 얼굴 22.
+   쓰는 중엔 "허기가 쓰는 중" + 점 세 개(보내기 점과 같은 결), 얼굴은 살짝 끄덕임 */
+.cf-draft{position:relative;display:inline-flex;align-items:center;gap:var(--s-2);height:36px;padding:0 var(--s-4) 0 7px;border-radius:999px;color:var(--label);font:var(--t-callout);letter-spacing:var(--ls-callout);white-space:nowrap;transition:transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out)}
+.cf-dface{width:22px;height:22px;border-radius:50%;flex:none;transition:scale var(--d3) var(--spring)}
+.cf-dl1,.cf-dl2{transition:opacity var(--d2) var(--ease-out)}
+.cf-dl2{position:absolute;left:36px;top:50%;translate:0 -50%;display:inline-flex;align-items:center;gap:6px;opacity:0;color:var(--label-2)}
+.cf-dd{display:inline-flex;gap:3px}.cf-dd i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.3}
+.cf-draft.busy{pointer-events:none}
+.cf-draft.busy .cf-dl1{opacity:0}.cf-draft.busy .cf-dl2{opacity:1}
+.cf-draft.busy .cf-dd i{animation:dot 1.2s var(--ease-out) infinite}.cf-dd i:nth-child(2){animation-delay:.15s}.cf-dd i:nth-child(3){animation-delay:.3s}
+.cf-draft.busy .cf-dface{animation:cfNod 1.2s var(--ease-out) infinite}
+@keyframes cfNod{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -2px;rotate:-6deg}60%{translate:0 0;rotate:4deg}}
+@media (hover:hover){.cf-draft:hover .cf-dface{scale:1.1}}
+.cf-draft[aria-disabled="true"]:not(.busy){opacity:.4;pointer-events:none}
 
-/* 아래: (못 보냄 줄) → 보내기(채움 · 높이 52 · 한 줄 다) → 안내 한 줄(가운데) */
+/* 3판 한 줄 안내(소개 시트 .dnote와 같은 값): 내용 칸 아래 위 8 · Footnote 13 `--label-2` · 반짝 아이콘 14 `--label-3`. 쓴 글을 보면 할 일, 초안을 넣은 뒤엔 한 일(글 `--label`). 높이 0 → 줄(d3) */
+.cf-dnote{display:grid;grid-template-rows:0fr;opacity:0;margin:0;transition:grid-template-rows var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out)}
+.cf-dnote.on{grid-template-rows:1fr;opacity:1}
+.cf-dnote>span{min-height:0;overflow:hidden}
+.cf-dnote>span>span{display:flex;align-items:center;gap:6px;padding-top:var(--s-2);font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-2)}
+.cf-dnote svg.i{width:14px;height:14px;color:var(--label-3);flex:none}
+.cf-dnote b{font-weight:inherit}
+.cf-dnote.done b{color:var(--label)}
+
+/* 다듬기 알약(3판: 바탕 bg-2 → --fd-bg, 어두운 화면에서 상자와 구분되게 — 소개 시트와 같이 고침): 내용 칸 아래(높이 0 → 줄, d3). 이 시트는 처음부터 초안이 들어가 있으므로 처음부터 펼쳐 둠.
+   켜고 끄는 셋(짧게 · 정중하게 · 일정)은 켜지면 ink 채움, 다시 쓰기 · 되돌리기는 한 번 누름 */
+.cf-tune{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out)}
+.cf-tune.on{grid-template-rows:1fr;opacity:1}
+.cf-tune>div{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:var(--s-2);padding-top:var(--s-3)}
+.cf-tn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--s-3);border:0;border-radius:999px;background:var(--fd-bg);color:var(--label-2);cursor:pointer;
+  font:var(--t-footnote);letter-spacing:var(--ls-footnote);white-space:nowrap;transition:background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out),transform var(--d3) var(--spring)}
+.cf-tn svg.i{width:14px;height:14px}
+.cf-tn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+@media (hover:hover){.cf-tn:not([aria-pressed="true"]):hover{color:var(--label);background:color-mix(in srgb,var(--fd-bg) 88%,var(--label) 12%)}}
+.cf-tn:focus-visible{outline:2px solid var(--label-3);outline-offset:2px}
+.cf-tune.on .cf-tn{animation:cfTnIn var(--d3) var(--spring) both;animation-delay:calc(var(--k,0) * 40ms)}
+@keyframes cfTnIn{from{opacity:0;scale:.9}}
+
+/* 파일 첨부: 유리 작은 알약 + 오른쪽 안내(Footnote · label-3). 첨부한 파일은 아래 줄(종류 표 · 이름 · 크기 · 빼기). 끌어다 놓으면 내용 칸이 밝아지고 가운데 안내 */
+.cf-att{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-2) var(--s-3);margin-top:var(--s-3)}
+.cf-attb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--s-3) 0 10px;border-radius:999px;color:var(--label);font:var(--t-footnote);letter-spacing:var(--ls-footnote);white-space:nowrap}
+.cf-attb svg.i{width:16px;height:16px}
+.cf-atth{font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3)}
+.cf-afs{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.cf-afs:not(:empty){margin-top:var(--s-3)}
+.cf-af{display:flex;align-items:center;gap:var(--s-2);max-width:100%;height:44px;padding:0 var(--s-1) 0 var(--s-2);border-radius:var(--r-box);background:var(--fd-bg);animation:cfAfIn var(--d3) var(--spring) both}
+.cf-af.out{animation:cfAfOut var(--d2) var(--ease-out) both}
+@keyframes cfAfIn{from{opacity:0;scale:.9}}@keyframes cfAfOut{to{opacity:0;scale:.9}}
+/* 종류 표: 소개 시트와 같은 모양(접힌 모서리 · surface 바탕). 글자는 이 시트 글자 기준 Caption 2(11) 그대로 — 9px는 기준에 없어 쓰지 않고, 그만큼 표를 28×32로 */
+.cf-ty{width:28px;height:32px;border-radius:5px;background:var(--surface);display:grid;place-items:end center;padding-bottom:3px;font:var(--t-caption2);letter-spacing:var(--ls-caption2);line-height:1;color:var(--label-2);flex:none;clip-path:polygon(0 0,70% 0,100% 24%,100% 100%,0 100%)}
+.cf-n{min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label)}
+.cf-z{font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-3);white-space:nowrap}
+.cf-rm{width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:var(--label-3);display:grid;place-items:center;cursor:pointer;flex:none;transition:background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out),transform var(--d3) var(--spring)}
+.cf-rm svg.i{width:16px;height:16px}
+@media (hover:hover){.cf-rm:hover{background:var(--surface);color:var(--label)}}
+.cf-rm:active{transform:var(--ui-press);transition-duration:var(--d1)}
+.cf-hint.cf-aerr.on{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.cf-drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:var(--s-2);border-radius:var(--r-box);background:var(--fd-bg-on);box-shadow:var(--fd-sh);
+  font:var(--t-callout);letter-spacing:var(--ls-callout);color:var(--label-2);opacity:0;scale:.98;pointer-events:none;transition:opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
+.cf-drop svg.i{width:18px;height:18px}
+.cf.drag .cf-drop{opacity:1;scale:1}
+
+/* 아래: (못 보냄 줄) → 보내기(채움 · 높이 52 · 한 줄 다). 12-02 2판: 아래 안내 한 줄("보낸 내용은 …") 없앰 — 사용자 "이 내용도 지워줘" */
 .cf-ft{display:flex;flex-direction:column}
 .cf-send{position:relative;width:100%;height:52px;padding:0 20px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--on-ink);font:var(--t-callout);letter-spacing:var(--ls-callout)}
 @media (hover:hover){.cf-send:hover{background:color-mix(in srgb,var(--ink) 86%,var(--surface))}}
@@ -1054,7 +1111,6 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 .cf-send.ing .cf-dots{opacity:1}
 .cf-send.ing .cf-dots i{animation:dot 1.2s var(--ease-out) infinite}
 .cf-dots i:nth-child(2){animation-delay:.15s}.cf-dots i:nth-child(3){animation-delay:.3s}
-.cf-note{margin:var(--s-3) 0 0;text-align:center;font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-2)}
 
 /* 못 보냄: 회색 아이콘 + 한 줄 + 다시 보내기(유리 알약 36). 높이 0 → 줄 높이(0.42초 ease-out). 빨강 없음, 쓴 내용 그대로 */
 .cf-fail{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out),visibility 0s linear var(--d3)}
@@ -1090,8 +1146,9 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
   .cf-ctl-p{bottom:auto;top:calc(100% + 8px);right:auto;left:0;transform-origin:0 0;transform:translateY(-8px) scale(.96)}   /* 모바일 도구 줄은 위쪽 가로줄이고 이 버튼이 맨 왼쪽 → 판은 아래 · 왼쪽 맞춤 */
 }
 @media (pointer:coarse){
-  .cf-draft,.cf-retry{position:relative}
-  .cf-pp button::after,.cf-draft::after,.cf-retry::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ui-tap));height:max(100%,var(--ui-tap));translate:-50% -50%;border-radius:999px}
+  .cf-draft,.cf-retry,.cf-tn,.cf-attb,.cf-rm{position:relative}   /* 2판: 다듬기 · 첨부 · 빼기 알약(32)도 손가락 44 */
+  .cf-tune>div{padding-bottom:6px}   /* 펼침 상자(overflow:hidden)가 다듬기 알약 44 누름 영역 아래 6을 자르지 않게 */
+  .cf-pp button::after,.cf-draft::after,.cf-retry::after,.cf-tn::after,.cf-attb::after,.cf-rm::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ui-tap));height:max(100%,var(--ui-tap));translate:-50% -50%;border-radius:999px}
 }
 
 /* HBTN-CSS-BEGIN */
@@ -1601,9 +1658,14 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 
     <!-- ══ 2026-12-02 추가(18판): 연락 창(기준/연락_기능.md §2–§5). 방문자가 연락하려는 말을 하면 허기 답 아래 대화 폭 안에 연락 창.
        소개 시트(about) 연락 창과 같은 부품(칸 · 고르기 알약 · 초안 버튼 · 한 줄 다 보내기 · 보냄 · 못 보냄). 상태 바꿔 보기는 시트 도구(.ctl "연락 창 상태")에 — contact.js가 붙임
-       사용자 "일단 이것도 디자인 시트 만들어보자 LLM 대화영역이랑 헝그리한정민 연락하기 버튼에서 나오기 맨 밑에 두 번째 사진 영역에 있었으면 좋겠거든 시트 각각에 맞게 만들어줘 대화영역은 대화영역시트에 만들어야겠지 우리 기존의 디자인 시스템들 잘 사용해주고" · "인터렉션도 잘 신경써줘" ══ -->
+       사용자 "일단 이것도 디자인 시트 만들어보자 LLM 대화영역이랑 헝그리한정민 연락하기 버튼에서 나오기 맨 밑에 두 번째 사진 영역에 있었으면 좋겠거든 시트 각각에 맞게 만들어줘 대화영역은 대화영역시트에 만들어야겠지 우리 기존의 디자인 시스템들 잘 사용해주고" · "인터렉션도 잘 신경써줘"
+       12-02 2판(소개 시트 연락 창 2판과 같게): 사용자 "연락시트 조금만 수정하자 허기에게 초안 부탁하기를 강화 했으면 좋겠고 파일도 첨부할 수 있게 했으면 좋겠어" · "(보낸 내용은 한정민 님만 확인해요.) 이 내용도 지워줘"
+       12-02 3판(소개 시트 3판과 같게): 사용자 "허기에게 초안 부탁하기는 이 사람이 쓰는 걸 도와줘야하잖아 그런 다양한 상황에 대응해서 적을 수 있으면 좋겠는데"
+       → 내용 칸 아래 한 줄 안내(.cf-dnote, 반짝 아이콘 14): 쓴 글을 보고 할 일을 알려 주고, 초안을 넣은 뒤엔 무엇을 했는지 알려 줌
+       2판 → 초안 버튼 = 유리 알약 + 허기 얼굴 22(쓰는 중 점 세 개) · 내용 칸 아래 다듬기 알약 · 파일 첨부(3개 · 10MB) · 안내 한 줄 없앰. 첨부 · 빼기 아이콘은 이 시트 틀의 i-clip · i-x ══ -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4.5 13.6 9a2 2 0 0 0 1.4 1.4l4.5 1.6-4.5 1.6a2 2 0 0 0-1.4 1.4L12 19.5l-1.6-4.5A2 2 0 0 0 9 13.6L4.5 12 9 10.4A2 2 0 0 0 10.4 9z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.9M12 16.2h.01"/></symbol>
   </svg>
   <section class="turn" id="t-contact">
@@ -1639,18 +1701,23 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
             <div class="cf-f">
               <div class="cf-lr">
                 <label class="cf-l" for="cf-msg">내용</label>
-                <button class="cf-draft press" type="button"><svg class="i"><use href="#i-spark"/></svg>허기에게 초안 부탁하기</button>
+                <button class="cf-draft glass press" type="button" aria-disabled="false"><img class="cf-dface" src="data:image/png;base64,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" alt="" width="22" height="22"><span class="cf-dl1">허기에게 초안 부탁하기</span><span class="cf-dl2" aria-hidden="true">허기가 쓰는 중<span class="cf-dd"><i></i><i></i><i></i></span></span></button>
               </div>
               <div class="cf-ta">
                 <textarea class="cf-in" id="cf-msg" rows="5" placeholder="전하고 싶은 내용을 적어 주세요" spellcheck="false"></textarea>
                 <div class="cf-ghost" aria-hidden="true"></div>
+                <div class="cf-drop" aria-hidden="true"><svg class="i"><use href="#i-clip"/></svg>여기에 놓으면 첨부돼요</div>
               </div>
+              <p class="cf-dnote" aria-live="polite"><span><span><svg class="i"><use href="#i-spark"/></svg><b></b></span></span></p>
+              <div class="cf-tune" role="group" aria-label="허기 초안 다듬기" hidden><div><button class="cf-tn press" type="button" data-tn="short" aria-pressed="false">더 짧게</button><button class="cf-tn press" type="button" data-tn="formal" aria-pressed="false">더 정중하게</button><button class="cf-tn press" type="button" data-tn="sched" aria-pressed="false">일정 제안 넣기</button><button class="cf-tn press" type="button" data-tn="again">다시 쓰기</button><button class="cf-tn cf-undo press" type="button" hidden><svg class="i"><use href="#i-undo"/></svg>되돌리기</button></div></div>
+              <div class="cf-att"><button class="cf-attb glass press" type="button"><svg class="i"><use href="#i-clip"/></svg>파일 첨부</button><span class="cf-atth">PDF · 이미지 · 문서, 3개까지 · 하나에 10MB</span>
+                <input class="cf-atti" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.hwp,.hwpx,.txt" tabindex="-1" aria-hidden="true"></div>
+              <ul class="cf-afs" aria-label="첨부한 파일"></ul>
+              <div class="cf-hint cf-aerr" role="status" aria-hidden="true"><span><span></span></span></div>
             </div>
             <div class="cf-ft">
               <div class="cf-fail" role="status" aria-hidden="true"><div><div class="cf-fail-b"><svg class="i"><use href="#i-alert"/></svg><p>제가 전달하지 못했어요. 잠깐 뒤에 다시 보내 볼게요.</p><button class="cf-retry glass press" type="button" tabindex="-1">다시 보내기</button></div></div></div>
-              <button class="cf-send press" type="submit"><span class="cf-st">보내기</span><span class="cf-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
-              <p class="cf-note">보낸 내용은 한정민 님만 확인해요.</p>
-            </div>
+              <button class="cf-send press" type="submit"><span class="cf-st">보내기</span><span class="cf-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>            </div>
           </form>
           <div class="cf-done" role="status" hidden>
             <img class="cf-face" src="data:image/png;base64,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" alt="" width="56" height="56">
@@ -2716,7 +2783,8 @@ var ov=document.createElement('div');ov.className='drop';ov.setAttribute('role',
 ov.innerHTML='<div class="dp-s"></div><div class="dp-b glass"><span class="dp-i"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></span><p class="dp-t">여기에 놓으면 붙어요</p><p class="dp-d">PDF · 이미지 · 문서 · 100MB까지</p></div>';
 document.body.appendChild(ov);
 var cnt=0,inner=false,WD=0;
-function hasFiles(e){var t=e.dataTransfer&&e.dataTransfer.types;if(!t)return false;return Array.prototype.indexOf.call(t,'Files')>=0||(t.contains&&t.contains('Files'))}
+function hasFiles(e){var t=e.dataTransfer&&e.dataTransfer.types;if(!t)return false;if(e.target&&e.target.closest&&e.target.closest('#t-contact .cf'))return false;   /* 12-02 연락 창 2판: 연락 창 상자 안에서는 연락 창이 파일을 받음(contact.js) → 창 전체 덮개 · 질문창 붙이기 안 함 */
+  return Array.prototype.indexOf.call(t,'Files')>=0||(t.contains&&t.contains('Files'))}
 function show(){clearTimeout(WD);WD=setTimeout(hide,1200);if(ov.classList.contains('on'))return;ov.classList.add('on');ov.setAttribute('aria-hidden','false')}
 function hide(){clearTimeout(WD);cnt=0;if(!ov.classList.contains('on'))return;ov.classList.remove('on');ov.setAttribute('aria-hidden','true')}
 /* 화면 안 그림 · 글자를 끌 때(크롬은 그림 끌기에도 Files가 붙음)는 무시 */
@@ -2807,12 +2875,22 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
 
 <script>
 /* ══ 2026-12-02 18판: 연락 창 동작(기준/연락_기능.md §3 · §4). 기존 스크립트와 따로 돈다 — 허기 버튼 엔진은 부르기만(window.__chatHB = 틀의 HB, set · typing · speak)
-   ① 화면에 들어오면 허기 답 글이 낱말마다 흐림 → 또렷 → 연락 창이 올라오고 → 내용 칸 초안이 같은 방식으로 차례로 나타남(한 번)
+   ① 화면에 들어오면 허기 답 글이 낱말마다 흐림 → 또렷 → 연락 창이 올라오고 → 내용 칸 초안이 같은 방식으로 차례로 나타남(한 번) → 다듬기 알약이 펼쳐짐
    ② 목적 알약: 채움 바탕이 고른 알약으로 0.42초 spring · 화살표 · Home · End
    ③ 보내기: 빈 필수 칸(이름 · 이메일) → 칸 아래 한 줄 + 상자 좌우 4px 흔들림(0.36초, 한 번) + 첫 빈 칸으로 초점
       다 채움 → 보내는 중(점 세 개, 1.2초, 서버 없음 · 흉내) → 보냄(높이 0.42초 ease-out · 내용 엇갈려 바뀜 · 허기 얼굴 spring) → 허기가 새 답으로 한 줄
       허기 버튼: 보내는 중 생각 중 → 새 답 말하는 중 → 끝나면 대기. 칸에 쓰면 듣는 중
-   ④ 시트에만: 오른쪽 아래 도구 줄(.ctl)의 "연락 창 상태" → 위로 열리는 판(처음 · 쓰는 중 · 빈 칸 있음 · 보내는 중 · 보냄 · 못 보냄, 소개 시트와 같은 도구) ══ */
+   ④ 시트에만: 오른쪽 아래 도구 줄(.ctl)의 "연락 창 상태" → 위로 열리는 판(처음 · 쓰는 중 · 빈 칸 초안 · 메모만 적음 · 직접 쓴 글 · 쓰다 만 글 · 영어로 씀 · 파일 첨부 · 빈 칸 있음 · 보내는 중 · 보냄 · 못 보냄, 소개 시트와 같은 도구)
+   ⑤ 12-02 2판(소개 시트 연락 창 2판과 같은 움직임 · 같은 값): 사용자 "허기에게 초안 부탁하기를 강화 했으면 좋겠고 파일도 첨부할 수 있게 했으면 좋겠어"
+      - 초안 부탁: 0.7초 "허기가 쓰는 중"(얼굴 끄덕임 · 점 세 개, 허기 버튼 생각 중) → 쓴 이름 · 소속 · 목적 · 첨부 파일을 넣은 초안이 낱말마다 나타남(45ms 차례)
+      - 다듬기 알약: 더 짧게 · 더 정중하게 · 일정 제안 넣기(켜고 끔) · 다시 쓰기 · 되돌리기(손으로 쓴 글을 초안이 덮었을 때만 보임). 목적을 바꾸면 초안도 따라 바뀜(손으로 고친 뒤면 안 바꿈)
+      - 파일 첨부: 3개까지 · 하나에 10MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내 3.2초. 내용 칸에 끌어다 놓아도 됨. 시트는 올리지 않음
+      - 시트는 서버 없이 문장 조각(K, 소개 시트 content.json contact.form.kit과 같은 글)으로 지음 — 사이트에서는 허기 서버가 씀
+      - 이 시트 초안은 처음부터 줄 나눔 편지 모양이라, 지은 초안도 인사 / 본문 / 맺음 세 줄로 나눔
+   ⑥ 12-02 3판(소개 시트 3판과 같은 규칙): 사용자 "허기에게 초안 부탁하기는 이 사람이 쓰는 걸 도와줘야하잖아 그런 다양한 상황에 대응해서 적을 수 있으면 좋겠는데"
+      - 내용 칸에 쓴 글을 보고 할 일을 정함: 빈 칸 · 처음 초안 그대로 → 새 초안 / 메모 → 문장으로 풀기(날짜 · 시간 · 장소 그대로) / 다 쓴 글 → 내용 그대로 다듬기 /
+        쓰다 만 글 → 이어서 마무리 / 영어 → 영어로 다듬기. 쓰는 동안 버튼 글 · 한 줄 안내가 바뀌고(hintNow), 넣은 뒤엔 한 일을 알려 줌(didText)
+      - 이 시트는 처음부터 초안이 들어가 있어 처음은 BASE.mode='new'. 방문자가 초안을 고치면 그 글이 바탕이 됨 ══ */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, EO = 'cubic-bezier(.22,1,.36,1)', SP = 'cubic-bezier(.34,1.56,.64,1)';
@@ -2820,12 +2898,15 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   var art = $('.cf-a', turn), card = $('.cf', turn), vw = $('.cf-vw', card), form = $('.cf-form', card), done = $('.cf-done', card);
   var nm = $('#cf-name'), em = $('#cf-mail'), msg = $('#cf-msg'), ghost = $('.cf-ghost', card), send = $('.cf-send', card), retry = $('.cf-retry', card), more = $('.cf-more', card), dr = $('.cf-draft', card);
   var pp = $('.cf-pp', card), pbs = $$('button', pp), ink = $('.cf-ink', pp), tpl = document.getElementById('cf-reply');
+  var tune = $('.cf-tune', card), tns = $$('.cf-tn[data-tn]', card), undoB = $('.cf-undo', card);
+  var afs = $('.cf-afs', card), ati = $('.cf-atti', card), atb = $('.cf-attb', card), aerr = $('.cf-aerr', card);
   var body = $('.body', art), bodySrc = body.innerHTML;
+  function say(t) { var l = document.getElementById('sr-live'); if (!l) return; l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
   /* 시트 도구: 도구 줄(.ctl) 맨 위에 "연락 창 상태" 버튼 + 판. 대화 흐름 안에는 두지 않음(실제 사이트처럼 읽히게) */
   var ctlBar = document.querySelector('.ctl'), cw = document.createElement('div');
   cw.className = 'cf-ctl';
   cw.innerHTML = '<div class="cf-ctl-p glass" id="cf-ctl-p" role="group" aria-label="연락 창 상태(시트 전용)"><p class="h">연락 창 상태</p>' +
-    [['first', '처음'], ['typing', '쓰는 중'], ['empty', '빈 칸 있음'], ['sending', '보내는 중'], ['sent', '보냄'], ['fail', '못 보냄']].map(function (x) { return '<button class="press" type="button" data-cf="' + x[0] + '" aria-pressed="' + (x[0] === 'first') + '">' + x[1] + '</button>'; }).join('') +
+    [['first', '처음'], ['typing', '쓰는 중'], ['draft', '빈 칸 초안'], ['memo', '메모만 적음'], ['polish', '직접 쓴 글'], ['cont', '쓰다 만 글'], ['en', '영어로 씀'], ['files', '파일 첨부'], ['empty', '빈 칸 있음'], ['sending', '보내는 중'], ['sent', '보냄'], ['fail', '못 보냄']].map(function (x) { return '<button class="press" type="button" data-cf="' + x[0] + '" aria-pressed="' + (x[0] === 'first') + '">' + x[1] + '</button>'; }).join('') +
     '</div><button class="glass press cf-ctl-b" type="button" aria-expanded="false" aria-controls="cf-ctl-p">연락 창 상태</button>';
   if (ctlBar) ctlBar.insertBefore(cw, ctlBar.firstChild);
   var sbs = $$('[data-cf]', cw), cb = $('.cf-ctl-b', cw);
@@ -2852,17 +2933,20 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
 
   /* 내용 칸 높이는 글에 맞춤(스크롤바 없음) */
   function fit() { if (!msg.offsetParent) return; msg.style.height = 'auto'; msg.style.height = msg.scrollHeight + 'px'; }
-  /* 초안 채우기: 칸에는 글을 바로 넣고, 그 위에 같은 글자 · 같은 자리의 덮개에서 낱말이 차례로 나타남 → 끝나면 덮개를 걷음 */
-  function endDraft() { clearTimeout(DT); card.classList.remove('drafting'); ghost.textContent = ''; }
-  function fillDraft(base, talk) {
-    endDraft(); msg.value = DRAFT; fit();
-    if (RM) return 0;
-    ghost.textContent = DRAFT; var n = words(ghost, base, 45); card.classList.add('drafting');
-    var end = base + n * 45 + 520; DT = setTimeout(endDraft, end);
+  /* 글 채우기: 칸에는 글을 바로 넣고, 그 위에 같은 글자 · 같은 자리의 덮개에서 낱말이 차례로 나타남 → 끝나면 덮개를 걷음 */
+  var busyD = false;
+  function stopGhost() { clearTimeout(DT); card.classList.remove('drafting'); ghost.textContent = ''; msg.readOnly = false; busyD = false; }
+  function endDraft() { stopGhost(); dr.classList.remove('busy'); dr.setAttribute('aria-disabled', 'false'); }
+  function showText(txt, base, talk, after) {
+    stopGhost(); msg.value = txt; fit();
+    if (RM) { endDraft(); if (after) after(); return 0; }
+    ghost.textContent = txt; var n = words(ghost, base, 45); card.classList.add('drafting'); busyD = true; msg.readOnly = true;
+    var end = base + n * 45 + 520; DT = setTimeout(function () { endDraft(); if (after) after(); }, end);
     var hb = HB(); if (talk && hb) { hb.speak('calm'); T.push(setTimeout(function () { if (card.dataset.state !== 'sending') hb.set('idle'); }, end)); }
     return end;
   }
-  msg.addEventListener('focus', endDraft);
+  function fillDraft(base, talk) { var e = showText(DRAFT, base, talk); drafted = DRAFT; return e; }
+  msg.addEventListener('focus', function () { if (!dr.classList.contains('busy')) endDraft(); });
   addEventListener('resize', function () { if (msg.offsetWidth) fit(); place(true); });
 
   /* ② 목적 알약 */
@@ -2892,10 +2976,144 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   pick(pbs[0]); place(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); fit(); });
 
+  /* ⑤ 허기 초안(2판): 문장 조각으로 짓기 · 다듬기 · 되돌리기 */
+  var K = {"hi":[["안녕하세요, 한정민 님.","안녕하세요, 한정민 님."],["안녕하세요, 한정민 님.","한정민 님, 안녕하세요."]],"me":[["{org} {name}이에요.","{org} {name}입니다."],["저는 {org}에서 일하는 {name}이에요.","저는 {org}의 {name}입니다."]],"me1":[["{name}이에요.","{name}입니다."],["저는 {name}이라고 해요.","저는 {name}이라고 합니다."]],"why":[["포트폴리오를 보고 연락드려요.","포트폴리오를 보고 연락드립니다."],["포트폴리오를 인상 깊게 보고 연락드려요.","포트폴리오를 인상 깊게 보고 연락드립니다."]],"body":{"면접 제안":[["기획 직무 면접을 제안드리고 싶어요.","기획 직무 면접을 제안드리고자 합니다."],["저희 팀 기획 직무 면접에 모시고 싶어요.","저희 팀 기획 직무 면접에 모시고자 합니다."]],"채용 문의":[["채용과 관련해 몇 가지 여쭤보고 싶어요.","채용과 관련하여 몇 가지 여쭙고자 합니다."],["채용 이야기를 나눠 보고 싶어요.","채용과 관련한 말씀을 나누고자 합니다."]],"협업":[["함께해 보고 싶은 프로젝트가 있어요.","함께하고 싶은 프로젝트가 있어 연락드렸습니다."],["같이 만들어 보고 싶은 일이 있어요.","협업을 제안드리고자 합니다."]],"":[["나누고 싶은 이야기가 있어요.","나누고 싶은 말씀이 있습니다."],["여쭤보고 싶은 것이 있어요.","여쭙고 싶은 것이 있습니다."]]},"more":{"면접 제안":[["포트폴리오에서 본 기획 과정을 직접 듣고 싶어요.","포트폴리오에서 본 기획 과정을 직접 듣고 싶습니다."],["문제를 찾고 검증한 과정이 궁금해요.","문제를 찾고 검증하신 과정이 궁금합니다."]],"채용 문의":[["지원 시기와 근무 조건도 함께 이야기하면 좋겠어요.","지원 시기와 근무 조건도 함께 말씀 나누면 좋겠습니다."],["가능한 입사 시기를 알려 주시면 좋겠어요.","가능하신 입사 시기를 알려 주시면 감사하겠습니다."]],"협업":[["자세한 내용은 답장 주시면 정리해서 보내 드릴게요.","자세한 내용은 회신 주시면 정리하여 보내 드리겠습니다."],["진행 방식과 일정은 편하게 맞춰 볼게요.","진행 방식과 일정은 편하신 대로 맞추겠습니다."]],"":[["짧게라도 이야기 나눌 수 있으면 좋겠어요.","잠시라도 말씀 나눌 수 있으면 좋겠습니다."],["편한 방법으로 답해 주셔도 괜찮아요.","편하신 방법으로 회신 주셔도 괜찮습니다."]]},"file":[["첨부한 {files}도 함께 봐 주세요.","첨부한 {files}도 함께 확인 부탁드립니다."],["{files}을 첨부했어요.","{files}을 첨부하였습니다."]],"sched":[["다음 주 중 편한 시간을 알려 주시면 일정을 맞춰 볼게요.","다음 주 중 편하신 시간을 알려 주시면 일정을 맞추겠습니다."],["가능한 날짜와 시간을 두세 개 알려 주세요.","가능하신 날짜와 시간을 두세 개 알려 주시면 감사하겠습니다."]],"bye":[["편한 때에 답장 부탁드려요.","회신 부탁드립니다. 감사합니다."],["답장 기다릴게요. 고마워요.","회신 기다리겠습니다. 감사합니다."]],"cont":[["함께해 주실 수 있을지 여쭤보고 싶어요.","함께해 주실 수 있을지 여쭙고자 합니다."],["한정민 님과 이야기 나눠 보고 싶어요.","한정민 님과 말씀 나누고자 합니다."]],"when":[["{when} 뵙고 싶어요.","{when} 뵙고자 합니다."],["{when} 괜찮으실지 여쭤봐요.","{when} 괜찮으실지 여쭙습니다."]],"note":[["참고로 {x} 예정이에요.","참고로 {x} 예정입니다."],["{x}도 함께 알려 드려요.","{x}도 함께 안내드립니다."]],"role":{"면접 제안":[["{role} 면접을 제안드리고 싶어요.","{role} 면접을 제안드리고자 합니다."],["{role} 면접에 모시고 싶어요.","{role} 면접에 모시고자 합니다."]],"":[["{role} 건으로 연락드려요.","{role} 건으로 연락드립니다."],["{role}와 관련해 연락드려요.","{role}와 관련하여 연락드립니다."]]},"en":{"hi":[["Hi Jungmin,","Dear Jungmin,"],["Hello Jungmin,","Dear Jungmin,"]],"me":[["This is {name} from {org}.","My name is {name}, and I am with {org}."],["I'm {name} at {org}.","I am {name} from {org}."]],"me1":[["This is {name}.","My name is {name}."],["I'm {name}.","I am {name}."]],"file":[["I've attached {files} for reference.","Please find {files} attached."],["{files} is attached.","I have attached {files} for your review."]],"sched":[["Let me know a few times that work for you next week.","Please let me know your availability next week."],["Could you share a couple of dates that work?","Kindly share a few dates and times that suit you."]],"bye":[["Looking forward to hearing from you!","I look forward to your reply. Thank you."],["Thanks, and talk soon!","Thank you for your time. Best regards."]]}};
+  var OPT = { short: false, formal: false, sched: false }, VAR = 0, undoV = null, drafted = null;
+  tns.concat([undoB]).forEach(function (b, i) { b.style.setProperty('--k', i); });
+  var bat = function (w) { var c = (w || '').trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };   /* 받침 있음 */
+  var jo = function (t) { return t.replace(/(\S+?)(이에요|이라고|을)(?=[\s.,]|$)/g, function (m, w, j) { if (!/[가-힣]$/.test(w)) return m; var b = bat(w);
+      return w + ({ '이에요': b ? '이에요' : '예요', '이라고': b ? '이라고' : '라고', '을': b ? '을' : '를' })[j]; }); };
+  var pk = function (a) { return a[VAR % a.length][OPT.formal ? 1 : 0]; };
+  var who = function () { var v = nm.value.trim(); if (!v) return null; var p = v.split(/\s*[·,\/|]\s*/); return p.length > 1 ? { name: p[0], org: p.slice(1).join(' ') } : { name: p[0] }; };
+  var FILES = [];
+  function compose() {
+    var pu = cur ? cur.textContent : '', w = who(), fs = FILES.map(function (f) { return f.name; }), mid = [];
+    if (w) mid.push(jo((w.org ? pk(K.me) : pk(K.me1)).replace('{org}', w.org || '').replace('{name}', w.name)));
+    if (!OPT.short) mid.push(pk(K.why));
+    mid.push(pk(K.body[pu] || K.body['']));
+    if (!OPT.short) mid.push(pk(K.more[pu] || K.more['']));
+    if (fs.length) mid.push(jo(pk(K.file).replace('{files}', fs.length > 1 ? fs[0] + ' 외 ' + (fs.length - 1) + '개 파일' : fs[0])));
+    if (OPT.sched) mid.push(pk(K.sched));
+    return pk(K.hi) + '\n' + mid.join(' ') + '\n' + pk(K.bye);
+  }
+  /* ⑥ 3판: 쓴 글을 보고 할 일 정하기(소개 시트와 같은 규칙 · 같은 글) */
+  var MODES = {"new":["허기에게 초안 부탁하기","이름 · 소속 · 목적을 넣어 초안을 써 드려요"],"memo":["허기에게 다듬기 부탁하기","메모를 문장으로 풀어 드려요 · 날짜 · 시간 · 장소는 그대로"],"polish":["허기에게 다듬기 부탁하기","쓴 내용은 그대로 두고 매끄럽게 다듬어요"],"cont":["허기에게 다듬기 부탁하기","쓰다 만 글을 이어서 마무리해요"],"en":["허기에게 다듬기 부탁하기","영어로 쓴 글은 영어로 다듬어요"]}, DID = {"new":"이름 · 소속 · 목적을 넣어 초안을 썼어요","memo":"메모 {n}개를 문장으로 풀었어요 · 날짜 · 시간 · 장소는 그대로 두었어요","polish":"쓴 내용은 그대로 두고 인사 · 띄어쓰기 · 마무리만 다듬었어요","cont":"쓰다 만 글을 이어서 마무리했어요","en":"영어 그대로 다듬었어요"}, CASES = {"memo":"UX기획 인턴 면접, 다음 주 화요일 오후 2시, 판교 사옥, 포트폴리오 PT 15분","polish":"포트폴리오 잘 봤습니다 코레일톡 프로젝트 인상깊었어요 저희 회사 UX팀에서 같이 일해보고 싶은데 연락주세요","cont":"저희 팀에서 이번에 새로 시작하는 서비스 기획 프로젝트가 있는데","en":"hi i saw your portfolio. we are hiring a ux planner and want to talk"}, BASE = { mode: 'new', src: '' };
+  function modeOf(v) { v = (v || '').trim(); if (!v) return 'new';
+    var lat = (v.match(/[A-Za-z]/g) || []).length, han = (v.match(/[가-힣]/g) || []).length; if (lat > han * 2) return 'en';
+    var parts = v.split(/\s*[,\n\/·]\s*/).filter(Boolean), ends = /(요|다|까|죠)[.!?~]*$|[.!?]$/;
+    if (parts.length >= 2 && parts.every(function (x) { return x.length <= 24 && !ends.test(x); })) return 'memo';
+    if (/(는데|은데|인데|고|며|서|면|지만|해서|하는|이라|라서)$/.test(v) || (!ends.test(v) && v.length < 40 && !/\s(요|다)\s/.test(v))) return 'cont';
+    return 'polish'; }
+  var FORM = { '해요': '합니다', '이에요': '입니다', '예요': '입니다', '드려요': '드립니다', '싶어요': '싶습니다', '있어요': '있습니다', '없어요': '없습니다', '좋겠어요': '좋겠습니다', '볼게요': '보겠습니다', '드릴게요': '드리겠습니다', '할게요': '하겠습니다', '봤어요': '보았습니다', '했어요': '했습니다', '깊었어요': '깊었습니다', '주세요': '주십시오' };
+  function formal(t) { return t.replace(/(해요|이에요|예요|드려요|싶어요|있어요|없어요|좋겠어요|볼게요|드릴게요|할게요|봤어요|했어요|깊었어요|주세요)([.!?])/g, function (m, a, b) { return FORM[a] + b; }); }
+  var CASUAL = [[/주세요$/, '주세요'], [/줘$/, '주세요'], [/해$/, '해요'], [/했어$/, '했어요'], [/봤어$/, '봤어요'], [/싶어$/, '싶어요'], [/있어$/, '있어요'], [/이야$/, '이에요'], [/야$/, '예요']];
+  function tidy(x) { x = x.replace(/\s+/g, ' ').trim(); if (!x) return x; CASUAL.some(function (r) { if (r[0].test(x)) { x = x.replace(r[0], r[1]); return true; } });
+    x = x.replace(/일해보고/g, '일해 보고').replace(/인상깊었/g, '인상 깊었').replace(/연락주세요/g, '연락 주세요').replace(/잘봤/g, '잘 봤');
+    if (!/[.!?]$/.test(x)) x += '.'; return x; }
+  function splitS(v) { return v.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+|(?<=(?:요|다|죠|까))\s+(?=[가-힣A-Za-z0-9])/).map(tidy).filter(Boolean); }
+  function tagOf(x) { if (/(다음\s?주|이번\s?주|내일|모레|[월화수목금토일]요일|\d{1,2}월\s?\d{1,2}일|\d{1,2}\/\d{1,2})/.test(x) && /(오전|오후|\d{1,2}시|\d{1,2}:\d{2})/.test(x)) return 'dt';
+    if (/(다음\s?주|이번\s?주|내일|모레|[월화수목금토일]요일|\d{1,2}월\s?\d{1,2}일)/.test(x)) return 'd'; if (/^(오전|오후)?\s?\d{1,2}(시|:\d{2})/.test(x)) return 't';
+    if (/(사옥|본사|사무실|오피스|역|센터|카페|회의실|온라인|화상|줌|zoom|구글\s?밋|판교|강남|성수|여의도|서울|부산)/i.test(x)) return 'p';
+    if (/(인턴|신입|경력|기획자?|디자이너|UX|UI|PM|PO|직무|포지션|채용)/i.test(x) && !/(PT|발표|분)$/.test(x)) return 'r'; return 'x'; }
+  function line(a, v) { return pk(a).replace(/\{(\w+)\}/g, function (m, k) { return v[k] || ''; }); }
+  /* 편지 세 줄: 인사 / 본문 / 맺음(이 시트 처음 초안과 같은 모양) */
+  function letter(hi, mid, bye) { return [hi].concat(mid.length ? [mid.join(' ')] : []).concat(bye ? [bye] : []).join('\n'); }
+  function pieces() {
+    var pu = cur ? cur.textContent : '', w = who(), fs = FILES.map(function (f) { return f.name; }), fl = fs.length > 1 ? fs[0] + ' 외 ' + (fs.length - 1) + '개 파일' : fs[0], m = BASE.mode, src = BASE.src, o = [];
+    var hi = pk(K.hi), me = w ? jo((w.org ? pk(K.me) : pk(K.me1)).replace('{org}', w.org || '').replace('{name}', w.name)) : null, bye = pk(K.bye), out;
+    if (m === 'new') return compose();
+    if (m === 'en') {
+      var E2 = K.en, ss = src.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).map(function (x) { x = x.replace(/^hi[,!]?\s*/i, '').replace(/\bi\b/g, 'I').replace(/\bux\b/gi, 'UX'); x = x.charAt(0).toUpperCase() + x.slice(1); return /[.!?]$/.test(x) ? x : x + '.'; }).filter(function (x) { return x.length > 1; });
+      if (w) o.push((w.org ? pk(E2.me) : pk(E2.me1)).replace('{org}', w.org || '').replace('{name}', w.name)); o = o.concat(ss);
+      if (fs.length) o.push(pk(E2.file).replace('{files}', fl)); if (OPT.sched) o.push(pk(E2.sched));
+      return letter(pk(E2.hi), o, pk(E2.bye));
+    }
+    if (m === 'memo') {
+      var ps = src.split(/\s*[,\n\/·]\s*/).filter(Boolean), TG = {}; ps.forEach(function (x) { var t = tagOf(x); (TG[t] = TG[t] || []).push(x); });
+      if (me) o.push(me); if (!OPT.short) o.push(pk(K.why));
+      if (TG.r) o.push(jo(line(K.role[pu] || K.role[''], { role: TG.r.join(' ').replace(/\s*(면접|건|관련)$/, '') }))); else o.push(pk(K.body[pu] || K.body['']));
+      var when = [].concat(TG.dt || [], TG.d || [], TG.t || []).join(' '), where = (TG.p || []).join(' ');
+      if (when || where) o.push(line(K.when, { when: (when ? when + (where ? ', ' : '') : '') + (where ? where + '에서' : '') }));
+      if (TG.x) o.push(line(K.note, { x: TG.x.join(', ') }));
+    } else {
+      var us = splitS(src);
+      if (/^(안녕|처음 뵙|반갑)/.test(us[0] || '')) hi = us.shift();          // 쓴 사람 인사는 그대로 첫 줄
+      if (us.length > 1 && /(감사|부탁|기다리|고맙|주세요)/.test(us[us.length - 1] || '') && m !== 'cont') bye = us.pop();   // 쓴 사람 맺음은 그대로 끝 줄
+      if (m === 'cont') { var last = us.pop() || ''; last = last.replace(/\.$/, ''); us.push(/(는데|은데|인데)$/.test(last) ? last + ', ' + pk(K.cont) : last + '. ' + pk(K.cont)); }
+      if (me && !/(입니다|이에요|예요)\.$/.test(us[0] || '')) o.push(me); o = o.concat(us);
+    }
+    if (fs.length) o.push(jo(pk(K.file).replace('{files}', fl))); if (OPT.sched) o.push(pk(K.sched));
+    out = letter(hi, o, bye); return OPT.formal ? formal(out) : out;
+  }
+  var dnote = $('.cf-dnote', card), dnB = $('.cf-dnote b', card), dl1 = $('.cf-dl1', card);
+  function note(t, d) { dnB.textContent = t || ''; dnote.classList.toggle('on', !!t); dnote.classList.toggle('done', !!d); }
+  function hintNow() { if (busyD || dr.classList.contains('busy')) return; var v = msg.value; if (drafted !== null && v === drafted) return; var m = modeOf(v); dl1.textContent = MODES[m][0]; note(v.trim() ? MODES[m][1] : '', false); }
+  function didText() { var m = BASE.mode, t = DID[m]; if (m === 'memo') t = t.replace('{n}', BASE.src.split(/\s*[,\n\/·]\s*/).filter(Boolean).length); return t; }
+  function setUndo(v) { undoV = v; undoB.hidden = v === null; }
+  function showTune(on) { tune.hidden = false; void tune.offsetWidth; tune.classList.toggle('on', on); if (!on) T.push(setTimeout(function () { if (!tune.classList.contains('on')) tune.hidden = true; }, RM ? 0 : 420)); }
+  function typeIn(txt, m) {
+    var prev = msg.value; if (prev.trim() && prev !== drafted) setUndo(prev); else if (!prev.trim()) setUndo(null);
+    drafted = txt;
+    showText(txt, 0, true, function () { msg.focus({ preventScroll: true }); msg.setSelectionRange(msg.value.length, msg.value.length); say(m); });
+  }
+  /* 부탁하면 0.7초 "허기가 쓰는 중"(얼굴 끄덕임 · 점 세 개 · 허기 버튼 생각 중) → 글이 차례로 나타남 → 다듬기 알약이 펼쳐짐 */
+  function draftIn() {
+    if (busyD || dr.classList.contains('busy') || send.classList.contains('ing')) return;
+    dr.classList.add('busy'); dr.setAttribute('aria-disabled', 'true'); say('허기가 쓰는 중');
+    var v = msg.value; if (!(drafted !== null && v === drafted)) BASE = { mode: modeOf(v), src: v }; note('', false);   // 처음 초안 · 지은 초안 그대로면 바탕은 그대로
+    var hb = HB(); if (hb) hb.set('thinking');
+    T.push(setTimeout(function () { typeIn(pieces(), '초안을 넣었어요'); note(didText(), true); showTune(true); }, RM ? 0 : 700));
+  }
+  dr.addEventListener('click', draftIn);
+  function tnSync() { tns.forEach(function (b) { var k = b.dataset.tn; if (k in OPT) b.setAttribute('aria-pressed', OPT[k] ? 'true' : 'false'); }); }
+  tns.forEach(function (b) { b.addEventListener('click', function () { if (busyD || dr.classList.contains('busy')) return; var k = b.dataset.tn; if (k === 'again') VAR++; else OPT[k] = !OPT[k]; tnSync();
+    typeIn(pieces(), b.textContent + (k === 'again' ? '' : OPT[k] ? ' 켬' : ' 끔')); note(didText(), true); }); });
+  undoB.addEventListener('click', function () { if (undoV === null || busyD) return; endDraft(); msg.value = undoV; fit(); drafted = null; setUndo(null); BASE = { mode: 'new', src: '' }; hintNow(); msg.focus({ preventScroll: true }); say('되돌렸어요'); });
+  /* 목적을 바꾸면 초안도 따라 바뀜(손으로 고친 뒤면 안 바꿈) */
+  pp.addEventListener('click', function () { if (drafted !== null && msg.value === drafted && !busyD && !dr.classList.contains('busy')) T.push(setTimeout(function () { typeIn(pieces(), '목적에 맞게 초안을 고쳤어요'); }, 120)); });
+  function resetDraft() { OPT.short = OPT.formal = OPT.sched = false; VAR = 0; tnSync(); setUndo(null); drafted = null; tune.classList.remove('on'); tune.hidden = true; endDraft(); BASE = { mode: 'new', src: '' }; note('', false); dl1.textContent = MODES['new'][0]; }
+  /* 처음부터 초안이 들어간 모습(이 시트의 기본): 다듬기 알약도 펼쳐 둠 */
+  function baseDraft() { msg.value = DRAFT; drafted = DRAFT; fit(); showTune(true); }
+
+  /* ⑤ 파일 첨부: 3개까지 · 하나에 10MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내(3.2초). 내용 칸에 끌어다 놓아도 됨 */
+  var MAX = 3, MB = 10 * 1024 * 1024, OKX = /\.(pdf|png|jpe?g|webp|gif|docx?|pptx?|hwpx?|txt)$/i, aerrT = 0;
+  var AERR = { size: '10MB가 넘는 파일은 첨부할 수 없어요', type: 'PDF · 이미지 · 문서만 첨부할 수 있어요', count: '파일은 3개까지 첨부할 수 있어요' };
+  var AEX = [['채용공고_UX기획.pdf', 1288490], ['회사소개.png', 842752]];
+  var tyOf = function (n) { var e = (n.split('.').pop() || '').toLowerCase(); return /png|jpe?g|webp|gif/.test(e) ? 'IMG' : e === 'pdf' ? 'PDF' : /hwp/.test(e) ? 'HWP' : /ppt/.test(e) ? 'PPT' : /doc/.test(e) ? 'DOC' : 'TXT'; };
+  var sz = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, '') + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; };
+  function aErr(t) { clearTimeout(aerrT); $('span>span', aerr).textContent = t; aerr.classList.add('on'); aerr.setAttribute('aria-hidden', 'false'); say(t);
+    aerrT = setTimeout(function () { aerr.classList.remove('on'); aerr.setAttribute('aria-hidden', 'true'); }, 3200); }
+  function draw(f) {
+    var li = document.createElement('li'); li.className = 'cf-af';
+    li.innerHTML = '<span class="cf-ty"></span><span class="cf-n"></span><span class="cf-z"></span><button class="cf-rm" type="button"><svg class="i"><use href="#i-x"/></svg></button>';
+    $('.cf-ty', li).textContent = tyOf(f.name); $('.cf-n', li).textContent = f.name; $('.cf-n', li).title = f.name; $('.cf-z', li).textContent = sz(f.size); $('.cf-rm', li).setAttribute('aria-label', f.name + ' 빼기');
+    $('.cf-rm', li).addEventListener('click', function () { var i = FILES.indexOf(f); if (i > -1) FILES.splice(i, 1); var nx = li.nextElementSibling || li.previousElementSibling;
+      li.classList.add('out'); setTimeout(function () { if (li.parentNode) li.parentNode.removeChild(li); }, RM ? 0 : 240); say(f.name + ' 뺐어요'); (nx ? $('.cf-rm', nx) : atb).focus({ preventScroll: true }); });
+    afs.appendChild(li);
+  }
+  function addFiles(list) {
+    var bad = null, n = 0;
+    [].slice.call(list).forEach(function (f) { if (FILES.length >= MAX) { bad = bad || 'count'; return; } if (!OKX.test(f.name)) { bad = bad || 'type'; return; } if (f.size > MB) { bad = bad || 'size'; return; }
+      if (FILES.some(function (x) { return x.name === f.name && x.size === f.size; })) return; FILES.push(f); draw(f); n++; });
+    if (bad) aErr(AERR[bad]); else if (n) say(n + '개 첨부했어요');
+    var hb = HB(); if (n && hb) hb.typing();
+  }
+  atb.addEventListener('click', function () { ati.value = ''; ati.click(); });
+  ati.addEventListener('change', function () { addFiles(ati.files); });
+  /* 창 전체 덮개(drop.js)는 이 상자 안에서는 뜨지 않음 → 연락 창이 받음 */
+  var dragN = 0, isFile = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') > -1; };
+  card.addEventListener('dragenter', function (e) { if (!isFile(e) || form.hidden) return; e.preventDefault(); dragN++; card.classList.add('drag'); });
+  card.addEventListener('dragover', function (e) { if (!isFile(e) || form.hidden) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  card.addEventListener('dragleave', function (e) { if (!isFile(e)) return; if (--dragN <= 0) { dragN = 0; card.classList.remove('drag'); } });
+  card.addEventListener('drop', function (e) { if (!isFile(e) || form.hidden) return; e.preventDefault(); dragN = 0; card.classList.remove('drag'); addFiles(e.dataTransfer.files); });
+  function clearFiles() { FILES = []; afs.textContent = ''; clearTimeout(aerrT); aerr.classList.remove('on'); aerr.setAttribute('aria-hidden', 'true'); }
+  function exFiles() { clearFiles(); AEX.forEach(function (x) { var f = { name: x[0], size: x[1] }; FILES.push(f); draw(f); }); }
+  window.__cfFiles = function (list) { addFiles(list); };   /* QA용: 가짜 파일 목록으로 첨부 · 넘침 안내 확인(소개 시트와 같은 이름) */
+
   /* 칸에 쓰면: 안내 줄 걷음 · 허기 버튼 듣는 중(질문창과 같은 호출) */
   [nm, em, msg].forEach(function (f) {
     f.addEventListener('input', function () {
-      if (f === msg) { endDraft(); fit(); }
+      if (f === msg) { endDraft(); fit(); hintNow(); }
       else if (f.value.trim()) hint(f, false);
       var hb = HB(); if (hb) hb.typing();
     });
@@ -2956,7 +3174,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (send.classList.contains('ing')) return;
+    if (send.classList.contains('ing') || dr.classList.contains('busy')) return;   // 허기가 초안을 쓰는 중이면 기다림(소개 시트와 같음)
     endDraft(); clr();
     var miss = check();
     if (miss.length) { mark('empty'); shake(); miss[0].focus({ preventScroll: true }); return; }
@@ -2965,16 +3183,16 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
     T.push(setTimeout(function () { toDone(true); }, 1200));   // 서버 없음: 보내는 중 1.2초 흉내(동작 줄이기여도 같은 시간 — 움직임이 아니라 기다림)
   });
   more.addEventListener('click', function () {
-    clr(); swap(form, true); msg.value = ''; fit(); mark('typing');
+    clr(); clearFiles(); resetDraft(); swap(form, true); msg.value = ''; fit(); mark('typing');
     msg.focus({ preventScroll: true });
   });
-  dr.addEventListener('click', function () { clr(); fillDraft(0, true); });
   retry.addEventListener('click', function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); });
 
-  /* 처음 상태로 + 처음 보이는 모습(답 글 → 연락 창 → 초안) */
+  /* 처음 상태로 + 처음 보이는 모습(답 글 → 연락 창 → 초안 → 다듬기 알약) */
   function reset() {
-    clr(); endDraft(); unsend(); failed(false); swap(form, false);
+    clr(); endDraft(); unsend(); failed(false); swap(form, false); clearFiles(); resetDraft();
     [nm, em].forEach(function (f) { f.value = ''; hint(f, false); });
+    msg.value = ''; fit();
     pick(pbs[0]); place(true);
     var a = $('.cf-after', turn); if (a) a.remove();
     mark('first');
@@ -2982,27 +3200,38 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   function intro() {
     reset(); art.classList.remove('cf-wait');
     body.innerHTML = bodySrc;
-    if (RM) { fillDraft(0); return; }
+    if (RM) { fillDraft(0); showTune(true); return; }
     var n = words(body, 0, 45), d = n * 45 + 120;
     card.classList.remove('rise'); void card.offsetWidth; card.style.setProperty('--d', d + 'ms'); card.classList.add('rise');
     fillDraft(d + 320);
+    T.push(setTimeout(function () { showTune(true); }, d + 320));
   }
-  function samples() { nm.value = SAMPLE.n; em.value = SAMPLE.m; hint(nm, false); hint(em, false); if (!msg.value) { msg.value = DRAFT; } fit(); }
+  function samples() { nm.value = SAMPLE.n; em.value = SAMPLE.m; hint(nm, false); hint(em, false); if (!msg.value) baseDraft(); fit(); }
 
+  /* 3판 예시: 방문자가 내용 칸에 먼저 쓴 모습 → 0.9초 뒤 허기에게 부탁(소개 시트와 같은 예시 글) */
+  function writeCase(k, n, m, p) { reset(); nm.value = n; em.value = m; pick(pbs[p]); msg.value = CASES[k]; fit(); hintNow(); mark(k); T.push(setTimeout(draftIn, RM ? 0 : 900)); }
   /* ④ 시트에만: 상태 바꿔 보기 */
   var VIEW = {
     first: function () { intro(); },
     typing: function () {
-      reset(); msg.value = DRAFT; fit(); nm.value = SAMPLE.n; em.focus({ preventScroll: true }); mark('typing');
+      reset(); baseDraft(); nm.value = SAMPLE.n; em.focus({ preventScroll: true }); mark('typing');
       var t = SAMPLE.m; for (var i = 1; i <= t.length; i++) (function (i) { T.push(setTimeout(function () { em.value = t.slice(0, i); var hb = HB(); if (hb) hb.typing(); }, (RM ? 0 : 160) + i * 55)); })(i);
     },
-    empty: function () { reset(); msg.value = DRAFT; fit(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); },
+    draft: function () { reset(); nm.value = SAMPLE.n; em.value = SAMPLE.m; pick(pbs[0]); mark('draft'); T.push(setTimeout(draftIn, RM ? 0 : 300)); },
+    memo: function () { writeCase('memo', SAMPLE.n, SAMPLE.m, 0); },
+    polish: function () { writeCase('polish', SAMPLE.n, SAMPLE.m, 1); },
+    cont: function () { writeCase('cont', SAMPLE.n, SAMPLE.m, 2); },
+    en: function () { writeCase('en', 'Jane Kim · Acme UX', 'jane@acme.com', 1); },
+    files: function () { reset(); nm.value = SAMPLE.n; em.value = SAMPLE.m; pick(pbs[1]); exFiles(); mark('files'); T.push(setTimeout(draftIn, RM ? 0 : 300)); },
+    empty: function () { reset(); baseDraft(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); },
     sending: function () { reset(); samples(); sending(); mark('sending'); },
     sent: function () { clr(); endDraft(); unsend(); failed(false); samples(); swap(done, true); mark('sent'); },
     fail: function () { clr(); endDraft(); unsend(); swap(form, true); samples(); failed(true); mark('fail'); var a = $('.cf-after', turn); if (a) a.remove(); }
   };
   var io = null;
-  sbs.forEach(function (b) { b.addEventListener('click', function () { if (io) { io.disconnect(); io = null; } art.classList.remove('cf-wait'); card.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); VIEW[b.dataset.cf](); }); });
+  function goView(s) { if (io) { io.disconnect(); io = null; } art.classList.remove('cf-wait'); card.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); VIEW[s](); }
+  sbs.forEach(function (b) { b.addEventListener('click', function () { goView(b.dataset.cf); }); });
+  window.__cfChat = { set: goView };   /* QA · 캡처용(소개 시트 window.__cf.set과 같은 쓰임) */
 
   /* ① 처음 보일 때 한 번 */
   if ('IntersectionObserver' in window) {
