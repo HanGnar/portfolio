@@ -6612,31 +6612,42 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   /* 12-02 허기 버튼 ↔ 오른쪽 대화 창: 메뉴(sideFly)와 같은 이동 dockFly를 씀. el = 대화 창의 허기, panel = 대화 창. 버튼 자리는 접지 않고 그림만 비움 */
   var panAn = null, panT = [];
-  /* HG-PANARC{ · 12-02 사용자 "허기 이동하는 인터렉션 더 자연스럽게 다듬어주고 지금 너무 부자연스러워": 버튼 ↔ 대화 창 전용 길.
-     전(dockFly 물리 홉): 높이 차가 작아 가로가 덜 간 채 착지 → 마지막 한 프레임에 63px 순간 이동, 처음 0.1초 안 보임, 크게 늘어남(1.25 × 1.47).
-     지금: 한 번에 이어지는 곡선(버튼에서 옆으로 떠나 → 끝에서 대화 창 자리로 내려앉음, 닫을 땐 같은 길 거꾸로) · 천천히 출발 · 천천히 도착 · 가는 쪽으로 살짝 기울기 · 착지 때 한 번 눌렸다 출렁.
-     o: dir 'out'(버튼 → 창) / 'in', btn · seat = 버튼 · 창 자리 몸 중심, c0 = 출발 몸 중심(중간에 되돌릴 때), s0 · s1 크기, O 발밑, oc 발밑 → 몸 중심, pre 웅크림(초) */
+  /* HG-PANARC{ · 12-02 사용자 "허기 이동하는 인터렉션 더 자연스럽게 다듬어주고 지금 너무 부자연스러워" · 2판 "상단 내비 버튼 줄도 같이 밀려나게 … 허기 갈 때 올 때 속도 다른 것도 해결해 아주아주 자연스럽게 … 네비게이션 버튼도 허기 빠질 때 채워질 때 이동하는 거 같이 밀려나는 거 다 고려해서":
+     버튼 ↔ 대화 창 전용 길. 전(dockFly 물리 홉)은 높이 차가 작아 마지막 한 프레임에 63px 순간 이동했음.
+     열기 · 닫기가 같은 박자를 거울처럼 씀(PAN_T): 준비 0.14초(버튼 그림이 둥글게 모임 / 창 자리에서 웅크림) → 이동 0.52초(사인 곡선, 같은 길) → 마무리 0.34초(창 자리에서 눌렸다 출렁 / 버튼 그림이 알약으로 펴짐).
+     이동 0.52초 동안 함께 움직이는 것도 같은 시간 · 같은 곡선(--hgb-ease): 내비 줄 이동 · 허기 버튼 자리 접기/펴기 · 본문 밀기 → 허기가 닿는 순간 버튼 자리도 딱 도착.
+     o: dir 'out'(버튼 → 창) / 'in', btn · seat = 버튼 · 창 자리 몸 중심, c0 = 출발 몸 중심(중간에 되돌릴 때), s0 · s1 크기, O 발밑, oc 발밑 → 몸 중심 */
+  var PAN_T = { pre: .14, fly: .52, post: .34 };
   function panArc(o) {
-    var out = o.dir === 'out', B = o.btn, S = o.seat, pre = o.pre || 0, fly = o.fly || .46, land = out ? .3 : .07, D = pre + fly + land;
+    var out = o.dir === 'out', B = o.btn, S = o.seat, pre = o.c0 ? 0 : PAN_T.pre, fly = PAN_T.fly, land = out ? PAN_T.post : .06, D = pre + fly + land;
     var P0 = o.c0 || (out ? B : S), P3 = out ? S : B;
-    var k1 = { x: B.x + (S.x - B.x) * .55, y: B.y }, k2 = { x: S.x, y: B.y + (S.y - B.y) * .35 };   // 버튼 쪽은 옆으로, 창 쪽은 아래로 드나듦
+    var k1 = { x: B.x + (S.x - B.x) * .55, y: B.y }, k2 = { x: S.x, y: B.y + (S.y - B.y) * .35 };   // 버튼 쪽은 옆으로, 창 쪽은 위아래로 드나듦(열기 · 닫기 같은 길)
     var C1 = out ? k1 : k2, C2 = out ? k2 : k1;
-    if (o.c0) C1 = { x: P0.x + (C1.x - P0.x) * .5, y: P0.y + (C1.y - P0.y) * .5 };   // 중간에서 이어 갈 땐 지금 자리에서 부드럽게 꺾음
+    if (o.c0) C1 = { x: P0.x + (C1.x - P0.x) * .5, y: P0.y + (C1.y - P0.y) * .5 };   // 중간에서 되돌릴 땐 지금 자리에서 부드럽게 꺾음
     var bz = function (t, a, b, c, d) { var m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d; };
-    var ease = function (t) { return (1 - Math.cos(Math.PI * t)) / 2; };   // 사인 곡선: 가운데 최고 속도를 낮춰(3차 곡선은 한 프레임 36px) 고르게
+    var ease = function (t) { return (1 - Math.cos(Math.PI * t)) / 2; };   // 사인 곡선 = CSS cubic-bezier(.37, 0, .63, 1)
     var sgn = P3.x < P0.x ? -1 : 1, N = Math.max(2, Math.round(D * 60)), kf = [];
     for (var i = 0; i <= N; i++) {
       var t = D * i / N, c, s, sx = 1, sy = 1, r = 0, op = 1;
-      if (t < pre) { var q = Math.sin(Math.PI * t / pre); c = P0; s = o.s0; sx = 1 + q * .05; sy = 1 - q * .07; }   // 웅크렸다 펴며 출발
+      if (t < pre) { var q = Math.sin(Math.PI * t / pre); c = P0; s = o.s0;
+        if (out) op = 0; else { sx = 1 + q * .05; sy = 1 - q * .08; } }   // 열기: 버튼 그림이 둥글게 모이는 동안 숨어 있음 / 닫기: 창 자리에서 웅크림
       else if (t < pre + fly) { var l = (t - pre) / fly, u = ease(l), w = Math.sin(Math.PI * l);
-        c = { x: bz(u, P0.x, C1.x, C2.x, P3.x), y: bz(u, P0.y, C1.y, C2.y, P3.y) }; s = o.s0 + (o.s1 - o.s0) * u; sx = 1 - w * .03; sy = 1 + w * .05; r = sgn * 7 * w; }
+        c = { x: bz(u, P0.x, C1.x, C2.x, P3.x), y: bz(u, P0.y, C1.y, C2.y, P3.y) }; s = o.s0 + (o.s1 - o.s0) * u; sx = 1 - w * .03; sy = 1 + w * .04; r = sgn * 6 * w; }
       else { var e = t - pre - fly; c = P3; s = o.s1;
-        if (out) { var k = Math.exp(-e / .075) * Math.cos(2 * Math.PI * e / .17); sx = 1 + k * .06; sy = 1 - k * .08; r = -sgn * 2.5 * Math.exp(-e / .09) * Math.sin(2 * Math.PI * e / .2); }   // 앉으며 눌렸다 출렁
+        if (out) { var k = Math.exp(-e / .08) * Math.cos(2 * Math.PI * e / .18); sx = 1 + k * .06; sy = 1 - k * .08; r = -sgn * 2 * Math.exp(-e / .09) * Math.sin(2 * Math.PI * e / .2); }   // 앉으며 눌렸다 출렁
         else op = Math.max(0, 1 - e / land); }   // 버튼 그림에 겹쳐 넘김
       var x = c.x - o.O.x - s * o.oc.x, y = c.y - o.O.y - s * o.oc.y;
       kf.push({ offset: i === N ? 1 : t / D, opacity: op, transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + (s * sx).toFixed(3) + ',' + (s * sy).toFixed(3) + ')' });
     }
-    return { dur: D * 1000, hand: { t: pre + fly - .02 }, kf: kf };
+    return { dur: D * 1000, pre: pre, hand: pre + fly, kf: kf };
+  }
+  /* 본문 밀기 · 내비 줄 이동 · 허기 버튼 자리 접기(HG-PUSH CSS). quiet = 움직임 없이 바로 */
+  var panHome = null;
+  function panPush(on, quiet) {
+    var R2 = document.documentElement, btn = $('#g-ai'), wr = document.querySelector('.hdr .wrap');
+    if (quiet) { [btn, wr].forEach(function (x) { if (x) x.style.transition = 'none'; }); }
+    R2.classList.toggle('hgb-push', on); R2.classList.toggle('hgb-gone', on);
+    if (quiet) { void (btn || R2).offsetWidth; [btn, wr].forEach(function (x) { if (x) x.style.transition = ''; }); }
   }
   /* }HG-PANARC */
   window.HG_PANELFLY = function (open, el, panel, instant) {
@@ -6648,39 +6659,44 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     panT.forEach(clearTimeout); panT = [];
     if (panAn) { try { var r0 = chA.getBoundingClientRect(); if (r0.width) cur = r0; } catch (e) {} try { panAn.onfinish = null; panAn.cancel(); } catch (e) {} panAn = null; }
     home(); var less = R2.getAttribute('data-motion') === 'less';
-    if (instant || RM || less || !el.animate) { if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); } R2.classList.toggle('m-hugi-out', open); return; }
+    var vb = btn.querySelector('svg') || btn;
+    if (open && !cur && !R2.classList.contains('hgb-gone')) { R2.style.setProperty('--gai-w', btn.getBoundingClientRect().width + 'px'); panHome = { r: vb.getBoundingClientRect(), w: innerWidth }; }   // 닫을 때 돌아갈 버튼 자리(내비 줄 · 버튼 자리가 제자리일 때)
+    var quick = function () { if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); } R2.classList.remove('hgb-fly'); R2.classList.toggle('m-hugi-out', open); panPush(open, true); };
+    if (instant || RM || less || !el.animate) { quick(); return; }
     var tr = panel.style.transition, tf = panel.style.transform;   // 대화 창이 다 나온 자리에서 허기 칸을 잰다
     panel.style.transition = 'none'; panel.style.transform = 'none'; var sr = slot.getBoundingClientRect(); panel.style.transform = tf; void panel.offsetWidth; panel.style.transition = tr;
-    var vb = btn.querySelector('svg') || btn, a = vb.getBoundingClientRect();
+    var a;
+    if (open) a = vb.getBoundingClientRect();
+    else if (panHome && panHome.w === innerWidth) a = panHome.r;   // 닫기: 내비 줄 · 버튼 자리가 다 돌아온 뒤의 버튼 자리로 날아감
+    else { panPush(false, true); a = vb.getBoundingClientRect(); panPush(true, true); }
     document.body.appendChild(el);
     el.style.cssText = 'position:fixed;inset:auto;z-index:60;will-change:transform;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;';
     var ch = el.querySelector('.hugi-char') || el, b = ch.getBoundingClientRect(), c = el.getBoundingClientRect();
-    if (!b.width || !a.width) { home(); R2.classList.remove('m-hugi-morph'); R2.classList.toggle('m-hugi-out', open); return; }
+    if (!b.width || !a.width) { home(); quick(); return; }
     var Pb = btnPill(), Rh = Pb ? Pb.h : 42, spill = Rh / (b.width * 462 / 760);
     var bodyC = function (r) { return { x: r.left + r.width * .5013, y: r.top + r.height * .5864 }; };
     var pc = { x: a.left + a.width / 2, y: a.top + a.height * 245 / 520 }, mc = bodyC(b), O = { x: b.left + b.width / 2, y: b.bottom }, oc = { x: mc.x - O.x, y: mc.y - O.y };
     el.style.transformOrigin = (O.x - c.left) + 'px ' + (O.y - c.top) + 'px';
-    var arc = Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), st = cur ? { c: bodyC(cur), s: cur.width / b.width } : null;
+    var st = cur ? { c: bodyC(cur), s: cur.width / b.width } : null;
     var tick = function (an, ms, fn) { var f = function () { if (panAn !== an) return; if ((an.currentTime || 0) >= ms - 4) fn(); else requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    R2.classList.add('hgb-fly');   // 이 동안 버튼 자리 · 내비 줄 · 본문이 허기와 같은 시간 · 곡선으로 움직임
+    var sim = panArc({ dir: open ? 'out' : 'in', btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : (open ? spill : 1), s1: open ? 1 : spill, O: O, oc: oc });
+    var an = panAn = el.animate(sim.kf, { duration: sim.dur, easing: 'linear', fill: 'forwards' });
     if (open) {
-      var A = st ? 0 : .07;   /* HG-PANARC: 버튼 그림과 같은 자리 · 크기에서 바로 보이며 웅크렸다 출발 */
-      var sim = panArc({ dir: 'out', btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : spill, s1: 1, O: O, oc: oc, pre: A, fly: .5 });
-      if (!st) { R2.classList.add('m-hugi-morph'); var P0 = btnPill(); if (P0) btnWidth(P0.W, P0.h, 160, false); btnKick(.6, -1.2); }
-      R2.classList.add('m-hugi-out');
-      panT.push(setTimeout(function () { btnRound(false); R2.classList.remove('m-hugi-morph'); }, A * 1000 + 90));
-      panAn = el.animate(sim.kf, { duration: sim.dur, easing: 'linear' });
-      panAn.onfinish = function () { panAn = null; home(); try { el.dispatchEvent(new CustomEvent('hg-panel-land', { bubbles: true })); } catch (e) {} };
-    } else {
-      var A2 = st ? 0 : .08;
-      var sim2 = panArc({ dir: 'in', btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : 1, s1: spill, O: O, oc: oc, pre: A2, fly: .48 });   /* HG-PANARC */
-      panAn = el.animate(sim2.kf, { duration: sim2.dur, easing: 'linear', fill: 'forwards' });
-      R2.classList.add('m-hugi-out', 'm-hugi-morph'); btnRound(true);
-      var hd = sim2.hand, P1 = btnPill();
-      tick(panAn, hd ? hd.t * 1000 : sim2.dur - 60, function () {
-        R2.classList.remove('m-hugi-out'); btnKick(1.2, -2.2);
-        if (P1) btnWidth(P1.h, P1.W, 480, true, function () { R2.classList.remove('m-hugi-morph'); }); else R2.classList.remove('m-hugi-morph');
+      if (!st) { R2.classList.add('m-hugi-morph'); var P0 = btnPill(); if (P0) btnWidth(P0.W, P0.h, sim.pre * 1000, false); btnKick(.6, -1.2); }   // 준비: 버튼 그림이 둥글게 모임
+      tick(an, sim.pre * 1000, function () {   // 떠나는 순간: 같은 크기 · 자리의 허기로 바꿔 끼우고, 버튼 자리 접기 · 내비 줄 · 본문이 함께 움직이기 시작
+        R2.classList.add('m-hugi-out'); btnRound(false); R2.classList.remove('m-hugi-morph'); panPush(true);
       });
-      var an2 = panAn; panAn.onfinish = function () { panAn = null; R2.classList.remove('m-hugi-out'); home(); try { an2.cancel(); } catch (e) {} };
+      an.onfinish = function () { panAn = null; R2.classList.remove('hgb-fly'); home(); try { an.cancel(); } catch (e) {} try { el.dispatchEvent(new CustomEvent('hg-panel-land', { bubbles: true })); } catch (e) {} };
+    } else {
+      R2.classList.add('m-hugi-out', 'm-hugi-morph'); btnRound(true);   // 숨어 있는 버튼 그림을 둥글게 준비. 버튼 자리 폭은 그림이 아니라 알약 폭(--gai-w)으로 펴지게(그림 폭을 따라가면 닿은 뒤 0.5초 더 내비 줄이 밀렸음)
+      tick(an, sim.pre * 1000, function () { panPush(false); });   // 웅크렸다 떠나는 순간 내비 줄 · 버튼 자리 · 본문이 제자리로 함께 출발
+      var P1 = btnPill();
+      tick(an, sim.hand * 1000, function () {   // 닿는 순간: 같은 크기의 둥근 버튼 그림이 이어받아 눌렸다가 알약으로 펴짐(마무리 0.34초)
+        R2.classList.remove('m-hugi-out'); btnKick(1.2, -2.2);
+        if (P1) btnWidth(P1.h, P1.W, PAN_T.post * 1000, true, function () { R2.classList.remove('m-hugi-morph'); }); else R2.classList.remove('m-hugi-morph');
+      });
+      an.onfinish = function () { panAn = null; R2.classList.remove('hgb-fly'); if (!panOn) R2.classList.remove('m-hugi-out'); home(); try { an.cancel(); } catch (e) {} };
     }
   };
   /* 11-14 인트로: 첫인사 타이핑 · 건너뛰기 · 첫 질문 때 허기가 AI 버튼으로(dockFly 'in' — 메뉴 닫기와 같은 길 · 도착 교체 · 알약 늘어남) */
@@ -8845,12 +8861,18 @@ const b=HUGI_MAKE(document.getElementById('hugi-orb'),{prefix:'ho',hello:false,b
 .hgb > .thread, .hgb .hgb-log { padding-top: 72px; padding-bottom: 28px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 44px, #000 76px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, transparent 44px, #000 76px, #000 calc(100% - 20px), transparent 100%); }
 .hgb .hgb-ft { border-top: 0; box-shadow: none; background: transparent; padding: 4px 16px 16px; }
 /* }HG-SIDE9 */
-/* HG-PUSH{ · 12-02 사용자 "사이드 채팅 나오면 메인 영역도 반응형으로 밀려나게 해줘": 창이 열리면 본문(main · 연락 · 프로젝트 상세)의 오른쪽에 창 폭(400 + 오른쪽 16 + 사이 16)만큼 자리를 비워
-   본문이 남은 폭에 맞춰 다시 배치됨. 위 내비 버튼 줄은 그대로(허기가 버튼으로 돌아갈 자리가 움직이지 않게). 창보다 본문이 너무 좁아지는 화면(1100 미만)은 예전처럼 위에 덮음 */
-#top, #contact, .detail { transition: padding-right .42s var(--ui-ease-out, cubic-bezier(.22, 1, .36, 1)); }
-@media (min-width: 1100px) { html.hgb-push #top, html.hgb-push #contact.hjab, html.hgb-push .detail { padding-right: 432px; } }
-@media (prefers-reduced-motion: reduce) { #top, #contact, .detail { transition: none; } }
-html[data-motion="less"] #top, html[data-motion="less"] #contact, html[data-motion="less"] .detail { transition: none; }
+/* HG-PUSH{ · 12-02 사용자 "사이드 채팅 나오면 메인 영역도 반응형으로 밀려나게 해줘" · 2판 "상단 내비 버튼 줄도 같이 밀려나게 해줘 … 네비게이션 버튼도 허기 빠질 때 채워질 때 이동하는 거 같이 밀려나는 거 다 고려해서":
+   창이 열리면 본문(main · 연락 · 프로젝트 상세) 오른쪽에 창 폭(400 + 오른쪽 16 + 사이 16 = 432)을 비워 남은 폭에 다시 배치하고, 내비 줄도 남은 폭의 가운데로(-216px).
+   허기가 빠지면 허기 버튼 자리가 접혀 남은 버튼 셋이 모이고, 돌아오면 다시 펴짐. 모두 허기 이동과 같은 0.52초 · 사인 곡선(HG-PANARC PAN_T.fly). 1100 미만은 예전처럼 창이 위에 덮임(버튼 자리 접기만) */
+:root { --hgb-ease: cubic-bezier(.37, 0, .63, 1); --hgb-d: .52s; }
+#top, #contact, .detail { transition: padding-right var(--hgb-d) var(--hgb-ease); }
+.hdr .wrap { transition: transform var(--hgb-d) var(--hgb-ease); }
+html.hgb-fly #g-ai { transition: width var(--hgb-d) var(--hgb-ease), margin var(--hgb-d) var(--hgb-ease), opacity 0s; }
+html.hgb-gone #g-ai { width: 0 !important; margin-left: -8px; }
+@media (min-width: 1100px) { html.hgb-push #top, html.hgb-push #contact.hjab, html.hgb-push .detail { padding-right: 432px; } html.hgb-push .hdr .wrap { transform: translateX(-216px); } }
+.hgb:not(.on) { transition-delay: .14s; }   /* 닫을 때 창은 허기가 웅크렸다 떠난 뒤에 사라짐(열 때 창이 먼저 나오고 허기가 들어오는 것과 거울) */
+@media (prefers-reduced-motion: reduce) { #top, #contact, .detail, .hdr .wrap { transition: none; } .hgb:not(.on) { transition-delay: 0s; } }
+html[data-motion="less"] #top, html[data-motion="less"] #contact, html[data-motion="less"] .detail, html[data-motion="less"] .hdr .wrap { transition: none; }
 /* }HG-PUSH */
 /* 프로젝트 상세(화면을 덮는 판)를 보는 동안에도 허기 버튼으로 이어서 물을 수 있게 내비를 상세 위로. 모바일은 상세의 "← 프로젝트 목록"과 겹치지 않게 메뉴 · 허기만 오른쪽에 */
 html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메뉴 판(46) 뒤로 숨어 X를 못 누름 → 홈과 같은 50 */
@@ -8935,14 +8957,13 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   function show(on, instant) {
     if (on === open) return; open = on; clearTimeout(hideT);
     btn.setAttribute('aria-expanded', String(on));
-    document.documentElement.classList.toggle('hgb-push', on);   /* HG-PUSH: 본문을 창 폭만큼 왼쪽으로 */
     if (on) {
       if (!busy) fill();
       chips(); el.style.visibility = ''; el.hidden = false; makeFace(); void el.offsetWidth; fly(true, instant); el.classList.add('on'); log.scrollTop = log.scrollHeight; var T1 = thread(); if (T1 && T1.parentNode === el) T1.scrollTop = T1.scrollHeight;
       stLoop(); setTimeout(function () { try { (askHome ? document.getElementById('ask-input') : inp).focus({ preventScroll: true }); } catch (e) {} }, 60);
     } else {
       var had = el.contains(document.activeElement);
-      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); undockAsk(); }, RM || instant ? 0 : 200); clearInterval(stT);
+      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); undockAsk(); }, RM || instant ? 0 : 420);   /* HG-PUSH: 창이 0.14초 뒤 0.18초 동안 사라짐 */ clearInterval(stT);
       if (had) try { btn.focus({ preventScroll: true }); } catch (e) {}
     }
   }

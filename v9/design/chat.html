@@ -1676,7 +1676,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
        12-02 2판(소개 시트 연락 창 2판과 같게): 사용자 "연락시트 조금만 수정하자 허기에게 초안 부탁하기를 강화 했으면 좋겠고 파일도 첨부할 수 있게 했으면 좋겠어" · "(보낸 내용은 한정민 님만 확인해요.) 이 내용도 지워줘"
        12-02 3판(소개 시트 3판과 같게): 사용자 "허기에게 초안 부탁하기는 이 사람이 쓰는 걸 도와줘야하잖아 그런 다양한 상황에 대응해서 적을 수 있으면 좋겠는데"
        → 내용 칸 아래 한 줄 안내(.cf-dnote, 반짝 아이콘 14): 쓴 글을 보고 할 일을 알려 주고, 초안을 넣은 뒤엔 무엇을 했는지 알려 줌
-       2판 → 초안 버튼 = 유리 알약 + 허기 얼굴 22(쓰는 중 점 세 개) · 내용 칸 아래 다듬기 알약 · 파일 첨부(3개 · 10MB) · 안내 한 줄 없앰. 첨부 · 빼기 아이콘은 이 시트 틀의 i-clip · i-x
+       2판 → 초안 버튼 = 유리 알약 + 허기 얼굴 22(쓰는 중 점 세 개) · 내용 칸 아래 다듬기 알약 · 파일 첨부(3개 · 100MB) · 안내 한 줄 없앰. 첨부 · 빼기 아이콘은 이 시트 틀의 i-clip · i-x
        12-02 3판 다듬기(소개 시트와 같게): 사용자 "UI 조금 더 다듬어주고 알약버튼 형식으로 하는 거 좋은데 카테고리가 애매해"
        → 목적 = 채용 · 면접 / 프로젝트 협업 / 포트폴리오 질문 / 기타 + 고른 목적 설명 한 줄(.cf-pdesc) · 내용 칸 · 첨부한 파일 · 첨부 버튼을 상자 하나(.cf-box)로 · 그 아래 넘침 안내 → 한 줄 안내 → 다듬기 알약(켜고 끄는 셋 뒤 머리카락 선 .cf-tsep, 다시 쓰기에 i-again) ══ -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1727,7 +1727,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
                   <div class="cf-ghost" aria-hidden="true"></div>
                 </div>
                 <ul class="cf-afs" aria-label="첨부한 파일"></ul>
-                <div class="cf-att"><button class="cf-attb press" type="button"><svg class="i"><use href="#i-clip"/></svg>파일 첨부</button><span class="cf-atth">PDF · 이미지 · 문서, 3개까지 · 하나에 10MB</span>
+                <div class="cf-att"><button class="cf-attb press" type="button"><svg class="i"><use href="#i-clip"/></svg>파일 첨부</button><span class="cf-atth">PDF · 이미지 · 문서, 3개까지 · 하나에 100MB</span>
                   <input class="cf-atti" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.hwp,.hwpx,.txt" tabindex="-1" aria-hidden="true"></div>
                 <div class="cf-drop" aria-hidden="true"><svg class="i"><use href="#i-clip"/></svg>여기에 놓으면 첨부돼요</div>
               </div>
@@ -2904,7 +2904,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
    ⑤ 12-02 2판(소개 시트 연락 창 2판과 같은 움직임 · 같은 값): 사용자 "허기에게 초안 부탁하기를 강화 했으면 좋겠고 파일도 첨부할 수 있게 했으면 좋겠어"
       - 초안 부탁: 0.7초 "허기가 쓰는 중"(얼굴 끄덕임 · 점 세 개, 허기 버튼 생각 중) → 쓴 이름 · 소속 · 목적 · 첨부 파일을 넣은 초안이 낱말마다 나타남(45ms 차례)
       - 다듬기 알약: 더 짧게 · 더 정중하게 · 일정 제안 넣기(켜고 끔) · 다시 쓰기 · 되돌리기(손으로 쓴 글을 초안이 덮었을 때만 보임). 목적을 바꾸면 초안도 따라 바뀜(손으로 고친 뒤면 안 바꿈)
-      - 파일 첨부: 3개까지 · 하나에 10MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내 3.2초. 내용 칸에 끌어다 놓아도 됨. 시트는 올리지 않음
+      - 파일 첨부: 3개까지 · 하나에 100MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내 3.2초. 내용 칸에 끌어다 놓아도 됨. 시트는 올리지 않음
       - 시트는 서버 없이 문장 조각(K, 소개 시트 content.json contact.form.kit과 같은 글)으로 지음 — 사이트에서는 허기 서버가 씀
       - 이 시트 초안은 처음부터 줄 나눔 편지 모양이라, 지은 초안도 인사 / 본문 / 맺음 세 줄로 나눔
    ⑥ 12-02 3판(소개 시트 3판과 같은 규칙): 사용자 "허기에게 초안 부탁하기는 이 사람이 쓰는 걸 도와줘야하잖아 그런 다양한 상황에 대응해서 적을 수 있으면 좋겠는데"
@@ -3098,9 +3098,9 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   /* 처음부터 초안이 들어간 모습(이 시트의 기본): 다듬기 알약도 펼쳐 둠 */
   function baseDraft() { msg.value = DRAFT; drafted = DRAFT; fit(); showTune(true); }
 
-  /* ⑤ 파일 첨부: 3개까지 · 하나에 10MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내(3.2초). 내용 칸에 끌어다 놓아도 됨 */
-  var MAX = 3, MB = 10 * 1024 * 1024, OKX = /\.(pdf|png|jpe?g|webp|gif|docx?|pptx?|hwpx?|txt)$/i, aerrT = 0;
-  var AERR = { size: '10MB가 넘는 파일은 첨부할 수 없어요', type: 'PDF · 이미지 · 문서만 첨부할 수 있어요', count: '파일은 3개까지 첨부할 수 있어요' };
+  /* ⑤ 파일 첨부: 3개까지 · 하나에 100MB · PDF · 이미지 · 문서. 넘치면 한 줄 안내(3.2초). 내용 칸에 끌어다 놓아도 됨 */
+  var MAX = 3, MB = 100 * 1024 * 1024, OKX = /\.(pdf|png|jpe?g|webp|gif|docx?|pptx?|hwpx?|txt)$/i, aerrT = 0;
+  var AERR = { size: '100MB가 넘는 파일은 첨부할 수 없어요', type: 'PDF · 이미지 · 문서만 첨부할 수 있어요', count: '파일은 3개까지 첨부할 수 있어요' };
   var AEX = [['채용공고_UX기획.pdf', 1288490], ['회사소개.png', 842752]];
   var tyOf = function (n) { var e = (n.split('.').pop() || '').toLowerCase(); return /png|jpe?g|webp|gif/.test(e) ? 'IMG' : e === 'pdf' ? 'PDF' : /hwp/.test(e) ? 'HWP' : /ppt/.test(e) ? 'PPT' : /doc/.test(e) ? 'DOC' : 'TXT'; };
   var sz = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, '') + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; };
