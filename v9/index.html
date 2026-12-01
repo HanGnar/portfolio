@@ -2926,7 +2926,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   // 많이 묻는 질문(검색창 아래 목록). 답은 LLM이 하고, 여기 답은 LLM 연결이 없을 때만 쓴다.
   var PRESETS = [   // 12-02 사용자 "채용 담당자에 초점을 맞춰서 질문 구성해주라" · "앞에 한정민 다 붙이지 말고"(첫 질문에만 남김) · "한정민의 TMI 넣는 거": 앞 5개(화면에 보임)는 소개 → 역량 → 이력서 → 대표 작업 → 성과
-    { q: '한정민 소개', keys: ['소개', '어떤 기획자', '누구', '어떤 사람'],
+    { q: '헝그리한정민 소개', keys: ['소개', '어떤 기획자', '누구', '어떤 사람'],
       s: [['화면보다 먼저 이유를 고민하는 UI/UX 서비스 기획자예요.', ['philosophy']],
           ['가장 자신 있는 건 화면설계서와 문제 정의예요.', ['cap-doc', 'cap-observe']]],
       act: ['scroll', 'about', '소개 보기'], ask: 'team' },
@@ -8351,3 +8351,48 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
   place(); segAll(); addEventListener('resize', function () { if (col && col.style.width) { col.style.width = ''; lockCol(); } place(); if (set.getAttribute('aria-hidden') === 'false') fit(); });   // 15판: 알약은 CSS 비율이라 창 크기가 바뀌어도 다시 맞출 일 없음
 })();
 /* NAV-SET-JS-END */</script>
+
+<style>/* HG-TIP-BEGIN · 12-02 사용자 "허기가 올라가면 사람들이 무슨 기능인지 모르게 되니깐 … 모르는 게 생기면 저에게 물어보세요 말풍선": 첫 방문 인사 뒤 허기가 위 버튼에 자리 잡으면 버튼 아래에 한 번 */
+#hg-tip { position: fixed; z-index: 61; width: max-content; max-width: 280px; padding: 10px 16px; border-radius: 16px; background: var(--md-surface); color: var(--md-on-surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, .035), 0 1px 3px rgba(0, 0, 0, .04), 0 8px 24px rgba(31, 75, 150, .12); font-family: var(--md-font); font-size: 15px; font-weight: 500; line-height: 1.45; letter-spacing: -.008em; word-break: keep-all; opacity: 0; transform: translate(-50%, -6px) scale(.94); transform-origin: 50% 0; transition: opacity .24s cubic-bezier(.22, 1, .36, 1), transform .42s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
+#hg-tip.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+#hg-tip::before { content: ""; position: absolute; bottom: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-bottom-color: var(--md-surface); }
+@media (prefers-reduced-motion: reduce) { #hg-tip { transition: opacity 1ms; transform: translate(-50%, 0); } }
+/* HG-TIP-END */</style>
+<script>/* HG-TIP-JS-BEGIN · 보호 부품(인사 흐름 · 허기 엔진)은 건드리지 않고 html 클래스 변화만 봄: hg-intro가 있었다가 빠지고, 버튼 바뀜(m-hugi-morph · m-hugi-out) · 날아가는 허기(hg-dock)가 끝나면 = 버튼에 자리 잡음 */
+(function () {
+  var R = document.documentElement, seen = R.classList.contains('hg-intro'), done = false, el = null, hideT = 0, waitT = 0;
+  var TEXT = '모르는 게 생기면 저를 눌러 물어보세요';
+  function busy() {
+    var root = document.getElementById('hugi-root');
+    return R.classList.contains('hg-intro') || R.classList.contains('m-hugi-morph') || R.classList.contains('m-hugi-out') || (root && root.classList.contains('hg-dock'));
+  }
+  function blocked() {   // 이미 다른 일을 하고 있으면 안 띄움(메뉴 · 상세 · 허기 대화 창 열림)
+    var sd = document.getElementById('side'), dt = document.getElementById('detail'), hb = document.getElementById('hgb');
+    return R.classList.contains('m-open') || (sd && sd.classList.contains('on')) || (dt && !dt.hidden) || (hb && !hb.hidden);
+  }
+  function hide() {
+    if (!el || !el.classList.contains('on')) return;
+    clearTimeout(hideT); el.classList.remove('on');
+    ['wheel', 'pointerdown', 'keydown', 'touchmove', 'resize'].forEach(function (t) { removeEventListener(t, hide, true); });
+  }
+  function show() {
+    if (done || busy() || blocked()) return;
+    var btn = document.getElementById('g-ai'); if (!btn) return;
+    var r = btn.getBoundingClientRect(); if (!r.width) return;
+    done = true;
+    el = document.createElement('div'); el.id = 'hg-tip'; el.setAttribute('role', 'status'); el.textContent = TEXT;
+    el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.bottom + 12) + 'px';
+    document.body.appendChild(el); void el.offsetWidth; el.classList.add('on');
+    hideT = setTimeout(hide, 5000);   // 첫 질문을 보낸 순간 뜸(허기는 첫 질문 · Esc에 올라감) → 답을 읽는 동안도 보이게 5초. 버튼 허기 상태(생각 중 · 말하는 중)는 답 흐름이 정하므로 건드리지 않음
+    setTimeout(function () { ['wheel', 'pointerdown', 'keydown', 'touchmove', 'resize'].forEach(function (t) { addEventListener(t, hide, true); }); }, 300);   // 방문자가 직접 움직일 때만 닫힘(답이 나오며 생기는 자동 스크롤로는 안 닫힘)
+  }
+  function check() {
+    if (R.classList.contains('hg-intro')) seen = true;
+    if (!seen || done || busy()) return;
+    clearTimeout(waitT); waitT = setTimeout(show, 350);   // 알약으로 늘어난 뒤 잠깐 쉬고
+  }
+  new MutationObserver(check).observe(R, { attributes: true, attributeFilter: ['class'] });
+  var root0 = document.getElementById('hugi-root'); if (root0) new MutationObserver(check).observe(root0, { attributes: true, attributeFilter: ['class'] });
+  check();
+})();
+/* HG-TIP-JS-END */</script>
