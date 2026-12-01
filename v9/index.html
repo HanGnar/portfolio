@@ -4462,7 +4462,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (!TTS_ENDPOINT && !VOICE.relay) speak(A, VOICE.btn, i);   // 브라우저 음성은 그 문장부터 다시 읽는다
   }
   // 소리는 Web Audio로 낸다. 사파리는 클릭 · 키 입력 순간에 깨운 오디오만 나중에 소리를 낼 수 있어서, 첫 입력 때 깨워 둔다
-  function actx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* 12-02 사용자 "무음 모드여도 들리게 다시 해줘": ambient → 다시 playback(무음 스위치와 상관없이 들림, 대신 재생 표시가 뜨고 듣던 음악이 멈춤) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
+  var AS_TYPE = (function () { try { var v = new URLSearchParams(location.search).get('as'); return /^(playback|ambient|transient|transient-solo|play-and-record)$/.test(v || '') ? v : 'playback'; } catch (e) { return 'playback'; } })();   // 12-02 아이폰 시험용: ?as=play-and-record 등으로 소리 방식을 바꿔 봄(기본 playback = 무음 모드여도 들림)
+  function actx() { try { if (navigator.audioSession && navigator.audioSession.type !== AS_TYPE) navigator.audioSession.type = AS_TYPE; } catch (e) {}   /* 12-02 사용자 "무음 모드여도 들리게 다시 해줘": ambient → 다시 playback(무음 스위치와 상관없이 들림, 대신 재생 표시가 뜨고 듣던 음악이 멈춤) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
   function unlock() {
     if (DEVICE && !VOICE.relay && !VOICE.unlocked) { var z = new SpeechSynthesisUtterance(' '); z.volume = 0; speechSynthesis.speak(z); VOICE.unlocked = true; }   // 아이폰은 첫 입력 때 한 번 말해 둬야 나중에 읽는다
     var ac = actx(); if (!ac) return;
