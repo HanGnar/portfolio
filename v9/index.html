@@ -2088,6 +2088,18 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 .hs-cxsaid .hs-cxw-w{display:inline-block;animation:cxWIn .5s var(--ui-ease-out) backwards;animation-delay:var(--d,0ms)}
 @media (prefers-reduced-motion:reduce){.hs-cxw.hs-cxin,.hs-cxsaid .hs-cxw-w{animation:none}}
 html[data-motion="less"] .hs-cxw.hs-cxin,html[data-motion="less"] .hs-cxsaid .hs-cxw-w{animation:none}
+/* HG-CXSEL: 연락 목적 고르기 칸 — 이름 · 메일 칸(.cx-fi)과 같은 바탕 · 높이 · 글, 오른쪽 아래 화살표 */
+.cx-selw{position:relative}
+.cx-sel{appearance:none;-webkit-appearance:none;width:100%;padding-right:44px;cursor:pointer;text-overflow:ellipsis}
+.cx-sel.cx-ph{color:var(--label-3)}
+.cx-sel option{color:var(--label)}
+.cx-selw>svg.ab-i{position:absolute;right:var(--s-4);top:50%;width:18px;height:18px;translate:0 -50%;color:var(--label-3);pointer-events:none}
+/* 12-02 사용자 "이런 기존에 없는 UI 만들지 말고 다듬어 다시. 그리고 이 밑에 위에 없는 이야기나 인사처럼 범례 같은 거 다 빼": 목적 설명 줄 없앰(모든 연락 창) */
+.cx-pdesc{display:none}
+/* 좁은 대화 창(사이드 창 폭 360): 줄 끝에 홀로 남던 구분선 숨김, 못 보냄 글이 세 줄로 접히던 것 → 글 위 · 버튼 아래 */
+.hgb .thread .hs-cxw .cx-tsep{display:none}
+.hgb .thread .hs-cxw .cx-cf-fail-b p{flex-basis:calc(100% - 30px)}
+.hgb .thread .hs-cxw .cx-cf-fail-b .cx-retry{margin-left:30px}
 /* }HG-CHATCX */
 /* HG-ABOUT-END */</style>
   <section class="sec hjab" id="about" aria-labelledby="ab-title">
@@ -2210,11 +2222,21 @@ function cxInit(cf,O){O=O||{};
     var q=bx(b);pink.style.width=q.w+'px';pink.style.height=q.h+'px';pink.style.transform='translate('+q.x+'px,'+q.y+'px)';
     if(still){void pink.offsetWidth;pink.style.transition=''}pp.classList.add('cx-has')};   /* 처음 고를 때는 그 자리에서 톡(scale .8 → 1 spring), 그다음부터 미끄러짐 */
   var pd=$('.cx-pdesc',cf),pdT=$('.cx-pdesc>span>span',cf);
-  var pick=function(i,focus){if(i>=0)pdT.textContent=CD.pdesc[i];pd.classList.toggle('cx-on',i>=0);pbs.forEach(function(b,k){b.setAttribute('aria-checked',k===i?'true':'false');b.tabIndex=(k===i||(i<0&&k===0))?0:-1});
+  var pick=function(i,focus){if(sel){sel.value=i<0?'':String(i);sel.classList.toggle('cx-ph',i<0)}if(i>=0)pdT.textContent=CD.pdesc[i];pd.classList.toggle('cx-on',i>=0);pbs.forEach(function(b,k){b.setAttribute('aria-checked',k===i?'true':'false');b.tabIndex=(k===i||(i<0&&k===0))?0:-1});
     place(false);if(focus&&pbs[i])pbs[i].focus();if(i>=0)say(pbs[i].textContent+' 고름')};
   pbs.forEach(function(b,i){b.addEventListener('click',function(){pick(i)});
     b.addEventListener('keydown',function(e){var d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;if(!d)return;e.preventDefault();pick((i+d+pbs.length)%pbs.length,true)})});
   addEventListener('resize',function(){place(true)});
+  /* 12-02 HG-CXSEL: 연락 목적은 이름 · 메일 칸과 같은 모양의 고르기 칸(사용자 "알약 버튼 클릭 형식 아니더라도 더 좋은 방식 … 더 나은 걸로 개선해").
+     알약은 숨기고 고르기 칸 값이 pick(i)로 이어짐(목적 값 · 초안은 전과 같음). 목록 글은 알약 글(번역 포함)을 따름 */
+  var sel=document.createElement('select'),selw=document.createElement('div');sel.className='cx-fi cx-sel';sel.name='purpose';
+  var ppl=pp.getAttribute('aria-labelledby');if(ppl)sel.setAttribute('aria-labelledby',ppl);
+  var selFill=function(){var v=sel.value;sel.textContent='';var o=document.createElement('option');o.value='';o.textContent=(window.HG_I18N&&HG_I18N.t?HG_I18N.t('목적을 골라 주세요'):'목적을 골라 주세요');o.disabled=true;sel.appendChild(o);
+    pbs.forEach(function(b,i){var x=document.createElement('option');x.value=String(i);x.textContent=b.textContent;sel.appendChild(x)});sel.value=v};
+  selFill();sel.classList.add('cx-ph');addEventListener('hg-lang',function(){setTimeout(selFill,0)});
+  selw.className='cx-selw';selw.innerHTML='<svg class="ab-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>';selw.insertBefore(sel,selw.firstChild);
+  pp.parentNode.insertBefore(selw,pp);pp.hidden=true;
+  sel.addEventListener('change',function(){var i=+sel.value;pick(i);if(drafted!==null&&ta.value===drafted&&!drafting)later(function(){typeIn(pieces(),'목적에 맞게 초안을 고쳤어요',true)},120)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place(true)});
 
   /* 빈 칸: 안내 한 줄(높이 d3 · 투명도 d2) + 상자 좌우 4px 두 번(0.36초) — 누를 때 한 번. 첫 빈 칸으로 들어감 */
@@ -2284,11 +2306,15 @@ function cxInit(cf,O){O=O||{};
   var note=function(t,done){dnB.textContent=t||'';dnote.classList.toggle('cx-on',!!t);dnote.classList.toggle('cx-done',!!done)};
   var hintNow=function(){if(drafting)return;var v=ta.value;if(drafted!==null&&v===drafted)return;var m=modeOf(v);dl1.textContent=MODES[m][0];note(v.trim()?MODES[m][1]:'',false)};
   ta.addEventListener('input',hintNow);
+  /* 12-02 HG-CHATCX: 내용 칸이 글에 맞춰 늘어남(최대 420, 넘으면 칸 안 스크롤). 전엔 5줄 고정이라 긴 초안 끝줄이 반쯤 잘려 보였음 */
+  var grow=function(){if(!ta.offsetParent)return;ta.style.height='';var cs=getComputedStyle(ta),h0=ta.offsetHeight,ex=cs.boxSizing==='border-box'?ta.offsetHeight-ta.clientHeight:-(parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom));
+    var h=ta.scrollHeight+ex;if(h>h0)ta.style.height=Math.min(h,420)+'px'};
+  ta.addEventListener('input',grow);addEventListener('resize',grow);
   var didText=function(){var m=BASE.mode,t=DID[m];if(m==='memo')t=t.replace('{n}',BASE.src.split(/\s*[,\n\/·]\s*/).filter(Boolean).length);return t};
   var setUndo=function(v){undoV=v;undoB.hidden=v===null};
   var showTune=function(on){tune.hidden=false;void tune.offsetWidth;tune.classList.toggle('cx-on',on);if(!on)later(function(){if(!tune.classList.contains('cx-on'))tune.hidden=true},D3)};
   var typeIn=function(txt,msg,nf){var prev=ta.value;if(prev.trim()&&prev!==drafted)setUndo(prev);else if(!prev.trim())setUndo(null);
-    ta.value=txt;drafted=txt;
+    ta.value=txt;drafted=txt;grow();
     if(RM){drafting=false;dbtn.classList.remove('cx-busy');dbtn.setAttribute('aria-disabled','false');if(!nf)ta.focus({preventScroll:true});say(msg);return}
     drafting=true;ov.textContent='';var n=0;txt.split(/(\s+)/).forEach(function(x){if(!x)return;if(!x.trim()){ov.appendChild(document.createTextNode(x));return}
       var w=document.createElement('span');w.className='cx-dw';w.style.setProperty('--d',(n++*45)+'ms');w.textContent=x;ov.appendChild(w)});
@@ -2303,7 +2329,7 @@ function cxInit(cf,O){O=O||{};
   var tnSync=function(){tns.forEach(function(b){var k=b.dataset.tn;if(k in OPT)b.setAttribute('aria-pressed',OPT[k]?'true':'false')})};
   tns.forEach(function(b){b.addEventListener('click',function(){if(drafting)return;var k=b.dataset.tn;if(k==='again')VAR++;else OPT[k]=!OPT[k];tnSync();
     typeIn(pieces(),b.textContent+(k==='again'?'':OPT[k]?' 켬':' 끔'));note(didText(),true)})});
-  undoB.addEventListener('click',function(){if(undoV===null||drafting)return;ta.value=undoV;drafted=null;setUndo(null);BASE={mode:'new',src:''};hintNow();ta.focus({preventScroll:true});say('되돌렸어요')});
+  undoB.addEventListener('click',function(){if(undoV===null||drafting)return;ta.value=undoV;grow();drafted=null;setUndo(null);BASE={mode:'new',src:''};hintNow();ta.focus({preventScroll:true});say('되돌렸어요')});
   /* 목적을 바꾸면 초안도 따라 바뀜(손으로 고친 뒤면 안 바꿈) */
   pp.addEventListener('click',function(){if(drafted!==null&&ta.value===drafted&&!drafting)later(function(){typeIn(pieces(),'목적에 맞게 초안을 고쳤어요')},120)});
 
@@ -2366,7 +2392,7 @@ function cxInit(cf,O){O=O||{};
   cf.addEventListener('submit',function(e){e.preventDefault();if(cf.classList.contains('cx-busy')||drafting)return;showFail(false);if(!validate())return;
     busy(true);say('보내는 중');if(O.onSend)O.onSend();realSend().then(function(){busy(false);toDone();if(O.onDone)O.onDone()},function(){busy(false);showFail(true);if(O.onFail)O.onFail()})});
   retry.addEventListener('click',function(){send.click()});
-  more.addEventListener('click',function(){ta.value='';pick(-1);clearFiles();resetDraft();toForm()});   /* 이름 · 메일은 남기고 목적 · 내용만 비움 */
+  more.addEventListener('click',function(){ta.value='';grow();pick(-1);clearFiles();resetDraft();toForm()});   /* 이름 · 메일은 남기고 목적 · 내용만 비움 */
 
   /* "연락하기": 연락 묶음으로 부드럽게 → 멈추면 상자가 잠깐 빛나고(그림자 진해졌다 돌아옴) 첫 칸에 들어감. 동작 줄이기면 바로 */
   var afterScroll=function(cb){if(RM){cb();return}var last=scrollY,still=0,t0=Date.now();
@@ -2396,7 +2422,7 @@ function cxInit(cf,O){O=O||{};
   cf.addEventListener('input',function(){if(O.onType)O.onType()});
   /* 대화 답 안: 대화에서 알아낸 목적을 미리 고르고 초안을 넣어 둠(연락_기능.md 2장 "대화 영역은 처음부터 초안이 들어가 있고 다듬기 알약도 펼쳐져 있다") */
   return {start:function(i,anim){if(i>=0)pick(i);else place(true);BASE={mode:'new',src:''};
-      if(!anim){var t0=pieces();ta.value=t0;drafted=t0;note(didText(),true);showTune(true);return}
+      if(!anim){var t0=pieces();ta.value=t0;drafted=t0;grow();note(didText(),true);showTune(true);return}
       drafting=true;dbtn.classList.add('cx-busy');dbtn.setAttribute('aria-disabled','true');
       later(function(){typeIn(pieces(),'초안을 넣었어요',true);note(didText(),true);showTune(true)},320)},
     place:function(){place(true)}};
