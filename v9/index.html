@@ -9438,7 +9438,7 @@ html.hg-page { overflow: visible; }
 #g-set:active { transition-delay: 0s !important; }
 #g-set.nv4-in { overflow: visible; }   /* 15판: 다 나타난 뒤엔 바깥 누름 영역(::after -3px)이 잘리지 않게 */
 #g-set svg.gi { rotate: none !important; transition: none !important; }
-@media (hover: hover) { .gnb #g-set:hover:not(:active) { transform: none !important; box-shadow: inset 0 0 0 1px var(--ui-glass-edge), 0 0 0 1px var(--ui-glass-line), var(--ui-glass-sh) !important; } }
+@media (hover: hover) { .gnb #g-set:hover:not(:active) { transform: var(--ui-lift) !important; box-shadow: inset 0 0 0 1px var(--ui-glass-edge), 0 0 0 1px var(--ui-glass-line), var(--ui-glass-sh-hi) !important; } }   /* 12-02 사용자 "햄버거 버튼에서 설정 버튼 나왔을 때 호버했을 때 다른 내비게이션 버튼처럼 아주 살짝 커지는 인터랙션이 없네. 동일하게 해줘": .gbtn 올림과 같게(1.04배 · 그림자 진하게, 전엔 13판-2에서 막아 둠) */
 #nv4-set-h:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
