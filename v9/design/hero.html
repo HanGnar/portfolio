@@ -4196,9 +4196,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var vw0 = hgView(); if (vw0) body.view = vw0;   // 11-18 지금 보는 화면(대화 화면이면 없음)
     if (opt.doc) body.doc = opt.doc;
     if (opt.file) body.file = opt.file;
+    var shP = !opt.file && vw0 && window.HG_SEE ? window.HG_SEE.grab(q) : null;   /* HG-SEE 12-02: 화면을 가리켜 물을 때만 지금 화면 캡처 */
     if (opt.mode) body.mode = opt.mode;
     var lg = hgLangOut(); if (lg) body.lang = lg;   // 11-18 답 언어(ko면 넣지 않음)
-    return fetch(AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, signal: ctl.signal, body: JSON.stringify(body) })   // QA 11-17 속도: 사전 요청(OPTIONS) 없이 바로
+    return (shP || Promise.resolve(null)).then(function (sh) { if (sh) body.file = sh; return fetch(AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, signal: ctl.signal, body: JSON.stringify(body) }); })   // QA 11-17 속도: 사전 요청(OPTIONS) 없이 바로
       .then(function (r) {
         if (!r.ok) return null;
         if (!/event-stream/.test(r.headers.get('content-type') || '') || !r.body) return r.json();
@@ -5203,7 +5204,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     TH.querySelectorAll('.ans:not(:last-child) .ask-back').forEach(function (n) { n.remove(); });
     setTimeout(function () { TH.scrollTop = TH.scrollHeight; }, 0);
   }
-  window.HG_MAIN = { ask: function (q) { return ask(q); }, busy: function () { return BUSY; }, presets: function () { return PRESETS.map(function (p) { return p.q; }); } };   // 11-15 허기 말풍선: 위 대화와 같은 질문 함수로 묻는다(첫 화면 대화에도 쌓임)
+  window.HG_MAIN = { view: function () { return hgView(); }, ask: function (q) { return ask(q); }, busy: function () { return BUSY; }, presets: function () { return PRESETS.map(function (p) { return p.q; }); } };   // 11-15 허기 말풍선: 위 대화와 같은 질문 함수로 묻는다(첫 화면 대화에도 쌓임)
   function ask(q, shown, opt) {
     q = (q || '').trim(); if (!q || BUSY) return;
     BUSY = true; nudgeStop(); closeSug(); closeVoices(); IN.value = ''; hasText(); stopVoice();
@@ -9338,6 +9339,23 @@ const b=HUGI_MAKE(document.getElementById('hugi-orb'),{prefix:'ho',hello:false,b
 .hgb > .thread, .hgb .hgb-log { padding-top: 72px; padding-bottom: 28px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 44px, #000 76px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, transparent 44px, #000 76px, #000 calc(100% - 20px), transparent 100%); }
 .hgb .hgb-ft { border-top: 0; box-shadow: none; background: transparent; padding: 4px 16px 16px; }
 /* }HG-SIDE9 */
+/* HG-SEE{ · 12-02 사용자 "사이드 채팅창은 이용자가 보고 있는 화면을 함께 볼 수 있도록 기능을 만들어보자 … 해당 화면이 뭔지 물어봤을 때 우리도 같이 보고 답해줄 수 있어야 돼":
+   창 아래 칸 맨 위 '이 화면 물어보기 · 화면 이름' 알약(누르면 그 화면을 물음). 모양은 아래 칸 추천 알약(.hgb-chip)과 같은 값 */
+.hgb .hgb-see { display: flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; height: 34px; margin: 0 0 10px; padding: 0 14px 0 10px; border: 0; border-radius: 999px;
+  background: var(--hgb-fill); box-shadow: inset 0 0 0 1px var(--ui-sep); color: var(--ui-label-2, var(--ui-label)); font: inherit; font-size: 13px; letter-spacing: -.004em; white-space: nowrap; cursor: pointer;
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), opacity .24s ease; }
+.hgb .hgb-see[hidden] { display: none; }
+.hgb .hgb-see:active { transform: scale(.96); transition-duration: .08s; }
+.hgb .hgb-see .ms { flex: none; font-size: 18px; line-height: 1; }
+.hgb .hgb-see .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hgb .hgb-see .t b { font-weight: 600; color: var(--ui-label); margin-right: 4px; }
+.hgb .hgb-see.busy { opacity: .5; pointer-events: none; }
+@media (any-pointer: coarse) { .hgb .hgb-see { height: 44px; } }
+/* }HG-SEE */
+/* HG-SIDE10{ · 12-02 사용자 "사이드 채팅창 옆으로도 스크롤 되는데 그거 안되게 해줘": 대화 칸은 세로로만, 끝에서 바깥(뒤 화면 · 브라우저 뒤로 가기)으로 넘어가지 않음 */
+.hgb > .thread, .hgb .hgb-log { overflow-x: hidden; overscroll-behavior: contain; }
+.hgb { overscroll-behavior: contain; }
+/* }HG-SIDE10 */
 /* HG-PUSH{ · 12-02 사용자 "사이드 채팅 나오면 메인 영역도 반응형으로 밀려나게 해줘" · 2판 "상단 내비 버튼 줄도 같이 밀려나게 해줘 … 네비게이션 버튼도 허기 빠질 때 채워질 때 이동하는 거 같이 밀려나는 거 다 고려해서":
    창이 열리면 본문(main · 연락 · 프로젝트 상세) 오른쪽에 창 폭(400 + 오른쪽 16 + 사이 16 = 432)을 비워 남은 폭에 다시 배치하고, 내비 줄도 남은 폭의 가운데로(-216px).
    허기가 빠지면 허기 버튼 자리가 접혀 남은 버튼 셋이 모이고, 돌아오면 다시 펴짐. 모두 허기 이동과 같은 0.52초 · 사인 곡선(HG-PANARC PAN_T.fly). 1100 미만은 예전처럼 창이 위에 덮임(버튼 자리 접기만) */
@@ -9516,6 +9534,102 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   if (home) home.addEventListener('click', function () { show(false); }, true);
 })();
 /* HG-BUBBLE-END */</script>
+<script>/* HG-SEE-BEGIN · 12-02 사용자 "사이드 채팅창은 이용자가 보고 있는 화면을 함께 볼 수 있도록 … 우리도 같이 보고 답해줄 수 있어야 돼" · "항상 실시간으로 같이 볼 필요는 없고 사용자가 물어봤을 때 같이 볼 수 있는 게 더 효율적".
+   대화 창(#hgb) 아래 칸에 지금 보는 화면 이름(글로만 읽음)을 보이고, 화면을 가리켜 물을 때만 askOnce가 HG_SEE.grab(q)로 그 순간 화면을 찍어 질문과 함께 보냄.
+   캡처는 html2canvas-pro(새 색 함수 color() · oklch도 그림)를 창을 처음 열 때 불러 두고, 찍는 건 물을 때 한 번뿐. 화면은 바꾸지 않음 */
+(function () {
+  var el = document.getElementById('hgb'), ft = el && el.querySelector('.hgb-ft'); if (!ft) return;
+  var T = function (k) { try { return window.HG_I18N ? window.HG_I18N.t(k) : k; } catch (e) { return k; } };
+  var Q_SEE = '지금 보는 화면 설명해 줘';
+  var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'hgb-see'; pill.hidden = true;
+  pill.innerHTML = '<span class="ms" aria-hidden="true">visibility</span><span class="t"><b>이 화면 물어보기</b><span class="w"></span></span>';
+  ft.insertBefore(pill, ft.firstChild);
+  var isOn = function () { return !el.hidden && el.classList.contains('on'); };
+  var busy = function () { try { return !!(window.HG_MAIN && window.HG_MAIN.busy()); } catch (e) { return false; } };
+  var view = function () { try { return window.HG_MAIN && window.HG_MAIN.view ? window.HG_MAIN.view() : null; } catch (e) { return null; } };
+  function label() {
+    var v = isOn() ? view() : null, w = v && v.where;
+    pill.hidden = !w; if (!w) return;
+    pill.querySelector('.w').textContent = w; pill.querySelector('b').textContent = T('이 화면 물어보기');
+    pill.setAttribute('aria-label', T(Q_SEE) + ' (' + w + ')');
+    pill.classList.toggle('busy', busy());
+  }
+  pill.addEventListener('click', function () {   // 창 아래 칸의 질문창으로 보냄
+    if (busy()) return;
+    var F = [].filter.call(el.querySelectorAll('form'), function (f) { return !f.hidden; })[0], I = F && F.querySelector('input[type="text"], input:not([type])');   // 창 안에 보이는 질문창(옮겨 온 첫 화면 질문창 또는 창 질문창)
+    if (!F || !I) return; I.value = T(Q_SEE);
+    if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+
+  var H2C = null;
+  function lib() {
+    if (window.html2canvas) return Promise.resolve(window.html2canvas);
+    if (H2C) return H2C;
+    H2C = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js'; sc.async = true;
+      sc.onload = function () { window.html2canvas ? ok(window.html2canvas) : no(); }; sc.onerror = function () { H2C = null; no(); }; document.head.appendChild(sc); });
+    return H2C;
+  }
+  function target() {   // 상세 코레일톡(같은 주소 iframe)은 그 안 문서, 상세는 판 안 내용, 아래 화면은 main · 연락 — 화면에 보이는 부분만 잘라 찍음(창 왼쪽까지)
+    var D = document.getElementById('detail'), dOpen = D && !D.hidden, kf = dOpen && D.querySelector('iframe.kframe');
+    if (kf) { try { var w = kf.contentWindow, d = kf.contentDocument; if (!d || !d.body) return null; return { doc: d.body, x: w.scrollX, y: w.scrollY, W: w.innerWidth, H: w.innerHeight }; } catch (e) { return null; } }
+    var L = el.getBoundingClientRect().left, W = L > 320 && L < innerWidth ? Math.round(L) : innerWidth, H = innerHeight;
+    var roots = dOpen ? [].filter.call(D.children, function (n) { return !n.classList.contains('dbar'); }) : [document.querySelector('main'), document.getElementById('contact')];
+    var parts = roots.map(function (R) { if (!R) return null; var r = R.getBoundingClientRect(), t = Math.max(0, r.top), b = Math.min(H, r.bottom), l = Math.max(0, r.left), rt = Math.min(W, r.right);
+      return b - t > 8 && rt - l > 8 ? { el: R, x: Math.round(l - r.left), y: Math.round(t - r.top), w: Math.round(rt - l), h: Math.round(b - t), dx: l, dy: t } : null; }).filter(Boolean);
+    return parts.length ? { parts: parts, W: W, H: H } : null;
+  }
+  var IGN = function (n) { return n.id === 'hgb' || n.id === 'att' || (n.classList && (n.classList.contains('hdr') || n.classList.contains('hgb'))); };
+  function shoot() {
+    var t = target(); if (!t) return Promise.resolve(null);
+    var sc = Math.min(1, 960 / t.W);
+    return lib().then(function (h2c) {
+      if (t.doc) return h2c(t.doc, { x: t.x, y: t.y, width: t.W, height: t.H, windowWidth: t.W, windowHeight: t.H, scale: sc, logging: false, useCORS: true, imageTimeout: 1500, ignoreElements: IGN,
+        backgroundColor: getComputedStyle(t.doc).backgroundColor || '#fff' });
+      var cv = document.createElement('canvas'), g; cv.width = Math.round(t.W * sc); cv.height = Math.round(t.H * sc); g = cv.getContext('2d');
+      g.fillStyle = getComputedStyle(document.body).backgroundColor || '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      return t.parts.reduce(function (pr, P) {   // 구역마다 보이는 부분만(x · y는 그 구역 안 위치) 그려 화면 자리에 붙임
+        return pr.then(function () { return h2c(P.el, { x: P.x, y: P.y, width: P.w, height: P.h, scale: sc, logging: false, useCORS: true, imageTimeout: 1500, backgroundColor: null, ignoreElements: function (n) { return IGN(n) || n.tagName === 'IFRAME'; } })
+          .then(function (c) { g.drawImage(c, Math.round(P.dx * sc), Math.round(P.dy * sc)); }); });
+      }, Promise.resolve()).then(function () { return cv; });
+    }).then(function (cv) { return { name: '방문자가 지금 보는 화면.jpg', mime: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.62).split(',')[1] }; });
+  }
+  var SEE_Q = /(이거|이건|이게|이것|요거|저거|여기|이 ?화면|이 ?페이지|이 ?장|지금 ?보|보이는|보고 ?있|이 ?(그래프|표|숫자|그림|사진|이미지|차트|단계|부분|내용|장면|버튼|화면|글|도표|결과)|뭐야|뭐예요|뭔가요|뭐에요|무슨 ?(뜻|의미|화면)|설명해|this|here|screen|画面|これ|这个|这里)/i;
+  var last = null;
+  window.HG_SEE = {
+    grab: function (q) {   // 화면을 가리키는 질문이고 대화 창이 열려 있을 때만 지금 화면을 한 번 찍음(2.5초 넘으면 글만 보냄)
+      if (!isOn() || !SEE_Q.test(String(q || ''))) return null;
+      var t0 = Date.now();
+      return Promise.race([shoot(), new Promise(function (ok) { setTimeout(function () { ok(null); }, 2500); })])
+        .then(function (f) { last = { ok: !!f, ms: Date.now() - t0, kb: f ? Math.round(f.data.length * 3 / 4 / 1024) : 0 }; return f; }, function () { last = { ok: false, ms: Date.now() - t0 }; return null; });
+    },
+    last: function () { return last; }
+  };
+
+  /* 화면 이름: 창이 열릴 때 · 스크롤 멈춘 뒤(글만 읽음) */
+  var lt = 0; function soon() { clearTimeout(lt); lt = setTimeout(label, 200); }
+  var was = false; new MutationObserver(function () { var o = isOn(); if (o === was) return; was = o; if (o) { label(); lib().catch(function () {}); } else pill.hidden = true; }).observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
+  document.addEventListener('scroll', function (e) { if (isOn() && !(e.target && e.target.nodeType === 1 && el.contains(e.target))) soon(); }, { passive: true, capture: true });
+  var hooked = typeof WeakSet === 'function' ? new WeakSet() : null;
+  setInterval(function () {   // 상세 코레일톡 iframe 안 스크롤도 듣기 · 답하는 동안 알약 흐리게
+    if (!isOn()) return; var D = document.getElementById('detail'), kf = D && !D.hidden && D.querySelector('iframe.kframe');
+    try { var w = kf && kf.contentWindow; if (hooked && w && !hooked.has(w)) { hooked.add(w); w.addEventListener('scroll', soon, { passive: true }); soon(); } } catch (e) {}
+    pill.classList.toggle('busy', busy());
+  }, 500);
+  document.addEventListener('hg-panel-land', label);
+})();
+/* HG-SEE-END */</script>
+<script>/* HG-SIDE10-BEGIN · 12-02 사용자 "사이드 채팅창 옆으로도 스크롤 되는데 그거 안되게 해줘": 창 위에서 옆으로 미는 동작은 막고, 실제로 가로로 넘치는 칸(카드 줄 · 추천 줄 · 넓은 표) 위에서만 그대로 둠 */
+(function () {
+  var el = document.getElementById('hgb'); if (!el) return;
+  el.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // 세로로 굴리는 건 원래대로(HG-SIDE6 굴림)
+    for (var n = e.target; n && n !== el; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX) && !(n.parentElement === el)) return;   // 옆으로 넘기게 만든 칸
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+})();
+/* HG-SIDE10-END */</script>
 <style>/* HG-FLOW-BEGIN · 11-15 사용자 "대화입력하면 인터렉션 뚝뚝 끊기는데 안 끊어져보이게". 답 아래 부분(다음 질문 · 버튼 · 파일)은 낱말이 다 나타난 뒤 살짝 떠오름 */
 .ans.hg-tail-in > .body ~ * { animation: hgTailIn .5s var(--ui-ease-out) backwards; animation-delay: var(--hg-tail-d, 0ms); }
 @keyframes hgTailIn { from { opacity: 0; transform: translateY(8px); } }

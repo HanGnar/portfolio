@@ -1036,11 +1036,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 .cf-ink{position:absolute;z-index:0;top:0;left:0;width:0;height:0;border-radius:999px;background:var(--ink);opacity:0;scale:.8;pointer-events:none;
   transition:transform var(--d3) var(--spring),width var(--d3) var(--spring),height var(--d3) var(--spring),opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
 .cf-ink.on{opacity:1;scale:1}
-/* 목적 설명(12-02 3판 다듬기, 소개 시트 .pdesc와 같은 값 — 사용자 "카테고리가 애매해"): 고른 목적이 어떤 연락인지 한 줄. 알약 아래 Footnote · label-2, 높이 0 → 한 줄(d3) · 바뀔 때 글만 바뀜 */
-.cf-pdesc{display:grid;grid-template-rows:0fr;opacity:0;margin:0;transition:grid-template-rows var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out)}
-.cf-pdesc.on{grid-template-rows:1fr;opacity:1}
-.cf-pdesc>span{min-height:0;overflow:hidden}
-.cf-pdesc>span>span{display:block;padding-top:var(--s-2);padding-left:var(--s-4);font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-2)}
+/* 목적 설명 한 줄(.cf-pdesc)은 12-02 뺌 — 사용자 "범례 같은 거 다 빼"(HPP 전달) */
 
 /* 허기 초안(12-02 2판, 소개 시트 .draft와 같은 값): 사용자 "허기에게 초안 부탁하기를 강화" → 글자 버튼 대신 유리 알약 + 허기 얼굴 22.
    쓰는 중엔 "허기가 쓰는 중" + 점 세 개(보내기 점과 같은 결), 얼굴은 살짝 끄덕임 */
@@ -1686,7 +1682,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
        → 내용 칸 아래 한 줄 안내(.cf-dnote, 반짝 아이콘 14): 쓴 글을 보고 할 일을 알려 주고, 초안을 넣은 뒤엔 무엇을 했는지 알려 줌
        2판 → 초안 버튼 = 유리 알약 + 허기 얼굴 22(쓰는 중 점 세 개) · 내용 칸 아래 다듬기 알약 · 파일 첨부(3개 · 100MB) · 안내 한 줄 없앰. 첨부 · 빼기 아이콘은 이 시트 틀의 i-clip · i-x
        12-02 3판 다듬기(소개 시트와 같게): 사용자 "UI 조금 더 다듬어주고 알약버튼 형식으로 하는 거 좋은데 카테고리가 애매해"
-       → 목적 = 채용 · 면접 / 프로젝트 협업 / 포트폴리오 질문 / 기타 + 고른 목적 설명 한 줄(.cf-pdesc) · 내용 칸 · 첨부한 파일 · 첨부 버튼을 상자 하나(.cf-box)로 · 그 아래 넘침 안내 → 한 줄 안내 → 다듬기 알약(22판: 윗줄 목적별 넣을 내용 알약 + → ✓, 아랫줄 더 정중하게 · 더 짧게 뒤 머리카락 선 .cf-tsep, 다시 쓰기에 i-again) ══ -->
+       → 목적 = 채용 · 면접 / 프로젝트 협업 / 포트폴리오 질문 / 기타 (목적 설명 줄은 12-02 뺌) · 내용 칸 · 첨부한 파일 · 첨부 버튼을 상자 하나(.cf-box)로 · 그 아래 넘침 안내 → 한 줄 안내 → 다듬기 알약(22판: 윗줄 목적별 넣을 내용 알약 + → ✓, 아랫줄 더 정중하게 · 더 짧게 뒤 머리카락 선 .cf-tsep, 다시 쓰기에 i-again) ══ -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 4.5v4h-4"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4.5 13.6 9a2 2 0 0 0 1.4 1.4l4.5 1.6-4.5 1.6a2 2 0 0 0-1.4 1.4L12 19.5l-1.6-4.5A2 2 0 0 0 9 13.6L4.5 12 9 10.4A2 2 0 0 0 10.4 9z"/></symbol>
@@ -1715,14 +1711,13 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
             </div>
             <div class="cf-f">
               <p class="cf-l" id="cf-pl">연락 목적</p>
-              <div class="cf-pp" role="radiogroup" aria-labelledby="cf-pl" aria-describedby="cf-pd">
+              <div class="cf-pp" role="radiogroup" aria-labelledby="cf-pl">
                 <i class="cf-ink" aria-hidden="true"></i>
                 <button type="button" role="radio" aria-checked="true" tabindex="0">채용 · 면접</button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1">프로젝트 협업</button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1">포트폴리오 질문</button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1">기타</button>
               </div>
-              <p class="cf-pdesc" id="cf-pd"><span><span></span></span></p>
             </div>
             <div class="cf-f">
               <div class="cf-lr">
@@ -2920,7 +2915,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
         쓰다 만 글 → 이어서 마무리 / 영어 → 영어로 다듬기. 쓰는 동안 버튼 글 · 한 줄 안내가 바뀌고(hintNow), 넣은 뒤엔 한 일을 알려 줌(didText)
       - 이 시트는 처음부터 초안이 들어가 있어 처음은 BASE.mode='new'. 방문자가 초안을 고치면 그 글이 바탕이 됨
     ⑦ 12-02 3판 다듬기(소개 시트와 같음): 사용자 "UI 조금 더 다듬어주고 알약버튼 형식으로 하는 거 좋은데 카테고리가 애매해"
-       - 목적 = 채용 · 면접 / 프로젝트 협업 / 포트폴리오 질문 / 기타, 고르면 설명 한 줄(.cf-pdesc). K도 새 목적 이름(소개 시트 content.json kit 그대로) ══ */
+       - 목적 = 채용 · 면접 / 프로젝트 협업 / 포트폴리오 질문 / 기타. 설명 한 줄은 12-02 뺌. K도 새 목적 이름(소개 시트 content.json kit 그대로) ══ */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, EO = 'cubic-bezier(.22,1,.36,1)', SP = 'cubic-bezier(.34,1.56,.64,1)';
@@ -2980,7 +2975,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   addEventListener('resize', function () { if (msg.offsetWidth) fit(); place(true); });
 
   /* ② 목적 알약 */
-  var cur = null, PDESC = ["포지션 제안 · 면접 일정 · 채용 과정을 묻는 연락", "외주 · 공모전 · 함께 만들 프로젝트를 제안하는 연락", "포트폴리오 속 프로젝트와 작업 과정을 묻는 연락", "위에 없는 이야기나 인사"], pd = $('.cf-pdesc', card), pdT = $('.cf-pdesc>span>span', card);   /* 3판 다듬기: 고른 목적 설명 한 줄(소개 시트 pick과 같음) */
+  var cur = null;
   function place(instant) {
     if (!cur) { ink.classList.remove('on'); return; }
     if (!cur.offsetWidth) return;
@@ -2993,7 +2988,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   }
   var onPick = null;   /* 22판: 목적이 바뀌면 넣을 내용 알약 · 초안을 따라 바꿈(클릭 · 화살표 모두) */
   function pick(b, focus) {
-    var was = cur; cur = b; var bi = pbs.indexOf(b); if (bi > -1) pdT.textContent = PDESC[bi]; pd.classList.toggle('on', bi > -1);
+    var was = cur; cur = b;
     pbs.forEach(function (o) { var on = o === b; o.setAttribute('aria-checked', on); o.tabIndex = on ? 0 : -1; });
     if (!b) pbs[0].tabIndex = 0;
     place(); if (focus && b) b.focus(); if (onPick && was !== b) onPick();
