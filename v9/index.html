@@ -3607,7 +3607,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (D.hidden) lastFocus = document.activeElement;
     D.hidden = false; document.body.style.overflow = 'hidden'; D.scrollTop = 0;
     curDetail = id;   /* QA 11-17: 상세를 열면 기록을 하나 쌓아, 폰 · 브라우저 뒤로 가기가 사이트를 떠나지 않고 상세만 닫게 함 */
-    if (location.hash !== '#' + id) { if (history.state && history.state.hgDetail) history.replaceState({ hgDetail: 1 }, '', '#' + id); else history.pushState({ hgDetail: 1 }, '', '#' + id); }
+    /* 12-02 사용자 "코레일톡 프로젝트는 사이트 주소가 바뀌네 안 바뀌게 해야지": 주소(#id)는 그대로 두고 기록만 쌓음(뒤로 가기는 상세만 닫음) */
+    if (!(history.state && history.state.hgDetail === id)) { if (history.state && history.state.hgDetail) history.replaceState({ hgDetail: id }, '', location.pathname + location.search); else history.pushState({ hgDetail: id }, '', location.pathname + location.search); }
     if (focusSec) { var el = document.getElementById(id + '-' + focusSec); if (el) { D.scrollTop = el.getBoundingClientRect().top - D.getBoundingClientRect().top + D.scrollTop - 72; } }
     else $('[data-close]', D).focus({ preventScroll: true });
   }
@@ -3621,7 +3622,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var end = function () { closing = null; D.hidden = true; D.innerHTML = ''; D.classList.remove('is-frame'); };
     if (RM) end();
     else { closing = D.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(18px)' }], { duration: 220, easing: 'cubic-bezier(.3, 0, .8, .15)' }); closing.onfinish = end; }
-    if (history.state && history.state.hgDetail && location.hash) { navBack = true; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (history.state && history.state.hgDetail) { navBack = true; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   D.addEventListener('scroll', function () { var b = $('#dbar'); if (b) b.classList.toggle('on', D.scrollTop > 120); });
@@ -6866,7 +6867,13 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   if (!VOICE.ok) { $('#auto-read').hidden = true; $('#g-voice').hidden = true; } else setAuto(VOICE.auto);
   renderVoices();
   function fromHash() { var h = location.hash.slice(1); if (navBack) { navBack = false; if (!D.hidden && !closing && curDetail) history.pushState({ hgDetail: 1 }, '', '#' + curDetail); return; } if (BY[h]) openDetail(h); else if (!h) closeDetail(); }
-  window.addEventListener('hashchange', fromHash); fromHash();
+  function fromState() {   /* 뒤로 · 앞으로 가기: 주소 대신 기록(state.hgDetail)을 보고 상세를 열고 닫음 */
+    if (navBack) { navBack = false; if (!D.hidden && !closing && curDetail) history.pushState({ hgDetail: curDetail }, '', location.pathname + location.search); return; }
+    var st = history.state; if (st && st.hgDetail && BY[st.hgDetail]) openDetail(st.hgDetail); else if (!D.hidden) closeDetail();
+  }
+  window.addEventListener('popstate', fromState);
+  window.addEventListener('hashchange', fromHash);
+  (function () { var h0 = location.hash.slice(1); if (BY[h0]) { history.replaceState(null, '', location.pathname + location.search); openDetail(h0); } else fromHash(); })();   /* #id로 들어오면 주소에서 #id를 지우고 상세를 엶(닫을 때 다시 열리지 않게) */
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -8100,6 +8107,17 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 .hgb .att[hidden] { display: none; }
 .hgb-ft > .hgb-f[hidden] { display: none; }
 /* }HG-SIDE8 */
+/* HG-SIDE9{ · 12-02 사용자 "모바일 화면을 그대로 옮겨줘 사이드 대화영역 너무 지금 거 애매해": 폰 화면처럼 머리 글 · 구분선 없이 허기 + 닫기만 위에 뜨고, 대화는 창 전체 높이(위 · 아래 끝 흐림), 질문창은 아래에 뜸 */
+.hgb .hgb-hd { position: absolute; top: 0; left: 0; right: 0; z-index: 3; flex-direction: row; justify-content: space-between; align-items: center; height: 64px; padding: 8px 12px 0 14px; border-bottom: 0; pointer-events: none; }
+.hgb .hgb-hd > * { pointer-events: auto; }
+.hgb.scrolled .hgb-hd { border-bottom: 0; }
+.hgb .hgb-who { display: none; }
+.hgb .hgb-x { position: static; width: 40px; height: 40px; color: var(--ui-label); background: var(--ui-glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 0 0 1px var(--ui-glass-edge), 0 0 0 1px var(--ui-glass-line), 0 8px 24px -12px rgba(0, 0, 0, .18); }
+.hgb .hgb-x svg { width: 18px; height: 18px; }
+.hgb > .thread, .hgb .hgb-log { padding-top: 72px; padding-bottom: 28px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 20px), transparent 100%); }
+.hgb .hgb-ft { border-top: 0; box-shadow: none; background: transparent; padding: 4px 16px 16px; }
+/* }HG-SIDE9 */
 /* 프로젝트 상세(화면을 덮는 판)를 보는 동안에도 허기 버튼으로 이어서 물을 수 있게 내비를 상세 위로. 모바일은 상세의 "← 프로젝트 목록"과 겹치지 않게 메뉴 · 허기만 오른쪽에 */
 html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메뉴 판(46) 뒤로 숨어 X를 못 누름 → 홈과 같은 50 */
 @media (max-width: 640px) { .dbar .back { width: 40px; height: 40px; margin-left: -8px; justify-content: center; gap: 0; font-size: 0; border-radius: 50%; } .dbar .back .ms { font-size: 22px; } .dbar .t { display: none; } }   /* 11-18: 폰 상세도 내비 버튼 그대로(홈 · 소리 숨김 없앰) → 뒤로는 화살표 원(이름은 화면 읽기용으로 남음) */
