@@ -588,7 +588,7 @@ html.m-hugi-morph #g-ai { width: var(--gai-w, 64px) !important; }   /* 버튼 �
 /* 상세 */
 .detail { position: fixed; inset: 0; z-index: 40; background: var(--md-surface); overflow-y: auto; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .dbar { position: sticky; top: 0; z-index: 2; background: var(--md-surface); border-bottom: 1px solid transparent; transition: border-color .2s; }
-.dbar.on { border-bottom-color: var(--md-outline-variant); }
+.dbar.on { border-bottom-color: transparent; }   /* 12-02 사용자 "내비게이션 버튼 밑에 하단에 내비게이션 영역으로 줄 그어져 있는 거 하지 말자": 상세 위 바 아래 줄 없앰 */
 .dbar .wrap { height: 64px; display: flex; align-items: center; gap: 20px; }
 .dbar .back { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--md-on-surface-variant); }
 .dbar .back:hover { color: var(--md-on-surface); }
@@ -1236,7 +1236,7 @@ html.ui-lock { overflow: hidden; }
 .detail { scroll-padding-top: 72px; }
 /* 11-18 HPP3: 코레일톡 세부 페이지(iframe)는 상세 창을 스크롤하지 않고 뒤로 막대 아래를 꽉 채움 */
 .detail.is-frame { overflow: hidden; display: flex; flex-direction: column; }
-.detail.is-frame .dbar { flex: none; border-bottom-color: var(--md-outline-variant, rgba(0,0,0,.08)); }
+.detail.is-frame .dbar { flex: none; border-bottom-color: transparent; }   /* 12-02 위와 같음(줄 없앰) */
 .detail.is-frame .kframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: var(--md-surface); }
 .plx * { box-sizing: border-box; }
 .plx { margin: 0; background: var(--md-surface); color: var(--md-on-surface); font-family: var(--md-font); font-size: var(--t-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
@@ -2079,6 +2079,19 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 @media (any-pointer:coarse){.cx-pp button{position:relative}.cx-pp button::after{content:"";position:absolute;inset:-4px 0}.cx-draft,.cx-retry,.cx-mailto{position:relative}.cx-draft::after{content:"";position:absolute;inset:-6px 0}.cx-retry::after,.cx-mailto::after{content:"";position:absolute;inset:-4px 0}}
 @media (prefers-reduced-motion:reduce){#contact .cx-cf *,#contact .cx-cf *::before,#contact .cx-cf *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
 /* HG-CONTACT-END */
+/* HG-CHATCX{ · 12-02 사용자 "대화창에도 연락 창 넣어줘": 대화 답 안 연락 창(시트/chat 18판 · 기준/연락_기능.md 5장). 부품 · 값은 아래 연락 구역과 같음 */
+.hs-cxw{--t-body:400 17px/1.7 var(--font);--ls-body:-.012em;--d4:var(--ui-d4);--fd-bg:var(--ui-bg-2);--fd-bg-on:var(--ui-surface);--fd-sh:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(31,75,150,.10);margin-top:14px;max-width:100%;text-align:left}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hs-cxw{--fd-bg:var(--ui-bg-3);--fd-bg-on:var(--ui-bg-3);--fd-sh:0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .hs-cxw{--fd-bg:var(--ui-bg-3);--fd-bg-on:var(--ui-bg-3);--fd-sh:0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35)}
+.hs-cxw.hs-cxin{animation:hsCxIn .64s var(--ui-ease-out) .12s backwards}
+@keyframes hsCxIn{from{opacity:0;transform:translateY(8px)}}
+.hgb .thread .hs-cxw .cx-cf-in{padding:var(--s-6) var(--s-5)}
+.hgb .thread .hs-cxw .cx-cf-done{padding-left:var(--s-5);padding-right:var(--s-5)}
+.ans .hs-cxsaid{margin-top:14px}
+.hs-cxsaid .hs-cxw-w{display:inline-block;animation:cxWIn .5s var(--ui-ease-out) backwards;animation-delay:var(--d,0ms)}
+@media (prefers-reduced-motion:reduce){.hs-cxw.hs-cxin,.hs-cxsaid .hs-cxw-w{animation:none}}
+html[data-motion="less"] .hs-cxw.hs-cxin,html[data-motion="less"] .hs-cxsaid .hs-cxw-w{animation:none}
+/* }HG-CHATCX */
 /* HG-ABOUT-END */</style>
   <section class="sec hjab" id="about" aria-labelledby="ab-title">
 <div class="ab-wrap ab-hd">
@@ -2177,13 +2190,14 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.getAttribute('data-motion')==='less';
 function say(t){var l=$('#ab-live');if(!l)return;l.textContent='';setTimeout(function(){l.textContent=t},30)}
-var cf=$('#cf');
-if(cf){
+/* 12-02 HG-CHATCX: 같은 연락 창을 대화 답 안에도(사용자 "대화창에도 연락 창 넣어줘"). 상자마다 cxInit, #cf는 전과 같음(검수 훅 __cx · __cxFiles · __cxGoContact는 #cf만) */
+var CXN=0,CX_TPL=null,cf0=$('#cf');
+function cxInit(cf,O){O=O||{};
   var CD=JSON.parse($('#cx-data').textContent);
   /* 내용 칸 안내 글: textarea는 번역기가 건너뛰므로 여기서 고른 언어로(hg-lang) */
-  (function(){var t=$('#cf-msg'),PH=t&&t.getAttribute('placeholder');if(!t)return;var f=function(){try{t.placeholder=window.HG_I18N?HG_I18N.t(PH):PH}catch(e){}};f();addEventListener('hg-lang',f)})();
+  (function(){var t=$('textarea',cf),PH=t&&t.getAttribute('placeholder');if(!t)return;var f=function(){try{t.placeholder=window.HG_I18N?HG_I18N.t(PH):PH}catch(e){}};f();addEventListener('hg-lang',f)})();
   var cin=$('.cx-cf-in',cf),cdone=$('.cx-cf-done',cf),fail=$('.cx-cf-fail',cf),retry=$('.cx-retry',cf),send=$('.cx-send',cf),pp=$('.cx-pp',cf),pbs=$$('button',pp),
-      dbtn=$('.cx-draft',cf),ta=$('#cf-msg'),tw=$('.cx-ta',cf),ov=$('.cx-ta-ov',cf),fName=$('#cf-name'),fMail=$('#cf-mail'),more=$('.cx-more',cf),REQ=[fName,fMail];
+      dbtn=$('.cx-draft',cf),ta=$('textarea',cf),tw=$('.cx-ta',cf),ov=$('.cx-ta-ov',cf),fName=$('input[name=name]',cf),fMail=$('input[name=mail]',cf),more=$('.cx-more',cf),REQ=[fName,fMail];
   var D2=240,D3=420,T=[];
   var later=function(f,ms){var t=setTimeout(f,RM?0:ms);T.push(t);return t},clearT=function(){T.forEach(clearTimeout);T=[]};
   var again=function(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);later(function(){el.classList.remove(c)},ms)};
@@ -2276,14 +2290,14 @@ if(cf){
   var didText=function(){var m=BASE.mode,t=DID[m];if(m==='memo')t=t.replace('{n}',BASE.src.split(/\s*[,\n\/·]\s*/).filter(Boolean).length);return t};
   var setUndo=function(v){undoV=v;undoB.hidden=v===null};
   var showTune=function(on){tune.hidden=false;void tune.offsetWidth;tune.classList.toggle('cx-on',on);if(!on)later(function(){if(!tune.classList.contains('cx-on'))tune.hidden=true},D3)};
-  var typeIn=function(txt,msg){var prev=ta.value;if(prev.trim()&&prev!==drafted)setUndo(prev);else if(!prev.trim())setUndo(null);
+  var typeIn=function(txt,msg,nf){var prev=ta.value;if(prev.trim()&&prev!==drafted)setUndo(prev);else if(!prev.trim())setUndo(null);
     ta.value=txt;drafted=txt;
-    if(RM){drafting=false;dbtn.classList.remove('cx-busy');dbtn.setAttribute('aria-disabled','false');ta.focus({preventScroll:true});say(msg);return}
+    if(RM){drafting=false;dbtn.classList.remove('cx-busy');dbtn.setAttribute('aria-disabled','false');if(!nf)ta.focus({preventScroll:true});say(msg);return}
     drafting=true;ov.textContent='';var n=0;txt.split(/(\s+)/).forEach(function(x){if(!x)return;if(!x.trim()){ov.appendChild(document.createTextNode(x));return}
       var w=document.createElement('span');w.className='cx-dw';w.style.setProperty('--d',(n++*45)+'ms');w.textContent=x;ov.appendChild(w)});
     tw.classList.add('cx-typing');ta.readOnly=true;
     later(function(){tw.classList.remove('cx-typing');ov.textContent='';ta.readOnly=false;drafting=false;dbtn.classList.remove('cx-busy');dbtn.setAttribute('aria-disabled','false');
-      ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length);say(msg)},n*45+520)};
+      if(!nf){ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}say(msg)},n*45+520)};
   /* 부탁하면 0.7초 "허기가 쓰는 중"(얼굴 끄덕임 · 점 세 개) → 글이 차례로 나타남 → 다듬기 알약이 펼쳐짐 */
   var draftIn=function(){if(drafting||cf.classList.contains('cx-busy'))return;drafting=true;dbtn.classList.add('cx-busy');dbtn.setAttribute('aria-disabled','true');say(CD.wait);
     var v=ta.value;if(!(drafted!==null&&v===drafted))BASE={mode:modeOf(v),src:v};note('',false);
@@ -2321,7 +2335,7 @@ if(cf){
   var clearFiles=function(){FILES=[];afs.textContent='';aerr.classList.remove('cx-on')};
   var exFiles=function(){clearFiles();CD.aex.forEach(function(x){var f={name:x[0],size:x[1]};FILES.push(f);draw(f)})};
   var resetDraft=function(){OPT.short=OPT.formal=OPT.sched=false;VAR=0;tnSync();setUndo(null);drafted=null;drafting=false;tune.classList.remove('cx-on');tune.hidden=true;dbtn.classList.remove('cx-busy');BASE={mode:'new',src:''};note('',false);dl1.textContent=MODES['new'][0]};
-  window.__cxFiles=function(list){addFiles(list)};   /* QA용: 가짜 파일 목록으로 첨부 · 넘침 안내 확인 */
+  if(O.main)window.__cxFiles=function(list){addFiles(list)};   /* QA용: 가짜 파일 목록으로 첨부 · 넘침 안내 확인 */
 
 
   /* 실제 보내기: 파일은 /contact?op=start → op=put(8MB 조각, 마지막 fin=1) → 글은 POST /contact. 서버(HPP Worker)가 받는 값은 기준/연락_기능.md 2장 */
@@ -2353,14 +2367,14 @@ if(cf){
   var toForm=function(){swap(cdone,cin,function(){var f=fName.value.trim()?(fMail.value.trim()?ta:fMail):fName;f.focus({preventScroll:true})})};
 
   cf.addEventListener('submit',function(e){e.preventDefault();if(cf.classList.contains('cx-busy')||drafting)return;showFail(false);if(!validate())return;
-    busy(true);say('보내는 중');realSend().then(function(){busy(false);toDone()},function(){busy(false);showFail(true)})});
+    busy(true);say('보내는 중');if(O.onSend)O.onSend();realSend().then(function(){busy(false);toDone();if(O.onDone)O.onDone()},function(){busy(false);showFail(true);if(O.onFail)O.onFail()})});
   retry.addEventListener('click',function(){send.click()});
   more.addEventListener('click',function(){ta.value='';pick(-1);clearFiles();resetDraft();toForm()});   /* 이름 · 메일은 남기고 목적 · 내용만 비움 */
 
   /* "연락하기": 연락 묶음으로 부드럽게 → 멈추면 상자가 잠깐 빛나고(그림자 진해졌다 돌아옴) 첫 칸에 들어감. 동작 줄이기면 바로 */
   var afterScroll=function(cb){if(RM){cb();return}var last=scrollY,still=0,t0=Date.now();
     (function tick(){var y=scrollY;still=Math.abs(y-last)<.5?still+1:0;last=y;var dt=Date.now()-t0;if((still>=6&&dt>200)||dt>2400)cb();else requestAnimationFrame(tick)})()};
-  window.__cxGoContact=function(){var sec=$('#contact');sec.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+  if(O.main)window.__cxGoContact=function(){var sec=$('#contact');sec.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
     afterScroll(function(){again(cf,'cx-glow',2*640+40);(cdone.hidden?fName:more).focus({preventScroll:true})})};
 
   /* 시트 전용 도구: 상태 여섯 개를 바로 바꿔 봄(사이트에는 없음) */
@@ -2381,8 +2395,22 @@ if(cf){
     sending:function(){fillEx();busy(true);say('보내는 중')},
     sent:function(){fillEx();toDone()},
     fail:function(){fillEx();showFail(true)}};
-  window.__cx={set:function(s){resetView();ST[s]()}};   /* 검수용 */
+  if(O.main)window.__cx={set:function(s){resetView();ST[s]()}};   /* 검수용 */
+  cf.addEventListener('input',function(){if(O.onType)O.onType()});
+  /* 대화 답 안: 대화에서 알아낸 목적을 미리 고르고 초안을 넣어 둠(연락_기능.md 2장 "대화 영역은 처음부터 초안이 들어가 있고 다듬기 알약도 펼쳐져 있다") */
+  return {start:function(i,anim){if(i>=0)pick(i);else place(true);BASE={mode:'new',src:''};
+      if(!anim){var t0=pieces();ta.value=t0;drafted=t0;note(didText(),true);showTune(true);return}
+      drafting=true;dbtn.classList.add('cx-busy');dbtn.setAttribute('aria-disabled','true');
+      later(function(){typeIn(pieces(),'초안을 넣었어요',true);note(didText(),true);showTune(true)},320)},
+    place:function(){place(true)}};
 }
+if(cf0){CX_TPL=cf0.cloneNode(true);cxInit(cf0,{main:true})}
+/* 새 연락 창 하나: #cf 처음 모습을 복제해 id만 바꿈(cf- → cfcN-) */
+window.HG_CX={make:function(o){if(!CX_TPL)return null;var n=++CXN,pre='cfc'+n+'-',f=CX_TPL.cloneNode(true);f.id='cfc'+n;
+  $$('[id]',f).forEach(function(e){e.id=e.id.replace(/^cf-/,pre)});
+  $$('[for],[aria-labelledby],[aria-describedby],[aria-controls]',f).forEach(function(e){['for','aria-labelledby','aria-describedby','aria-controls'].forEach(function(a){var v=e.getAttribute(a);if(v)e.setAttribute(a,v.replace(/(^|\s)cf-/g,'$1'+pre))})});
+  var w=document.createElement('div');w.className='hjab hs-cxw';w.setAttribute('role','group');w.setAttribute('aria-label','한정민에게 연락하기');w.appendChild(f);
+  var api=cxInit(f,o);api.el=w;return api}};
 })();
 /* HG-CONTACT-END */</script>
 
@@ -6158,7 +6186,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (mb) { if (on('mail')) hs3Mail(mb); else mb.remove(); }
     var ref = files || nx;
     if (on('linkFail')) { var lf = hs3El('div', 'hs-note hs-lf', '<span class="ms" aria-hidden="true">error</span><span>링크 속 공고를 열지 못했어요. 공고 글을 복사해 붙여 넣어 주세요.</span><button class="hs-pill" type="button" data-hs-paste><span class="ms" aria-hidden="true">content_paste</span><span class="hs-pl">공고 글 붙여 넣기</span></button>'); A.insertBefore(lf, ref); }   // 11-15 4차: 링크 못 읽음(시트 add.html 91)
-    if (on('contact')) { A.insertBefore(hs3Contact(), ref); hs3Unlink(A, 'contact'); hs3Unlink(A, 'scroll', 'contact'); }
+    if (on('contact')) { var cx = hs3Cx(A, p); A.insertBefore(cx ? cx.el : hs3Contact(), ref); hs3Unlink(A, 'contact'); hs3Unlink(A, 'scroll', 'contact'); if (cx) { A.querySelectorAll('[data-mail-draft]').forEach(function (b) { b.remove(); }); cx.go(); } }   // 12-02 HG-CHATCX: 연락 카드 대신 연락 창(없으면 예전 카드)
     if (on('goto')) { var g = hs3Goto(D.goto, p.live); A.insertBefore(g, ref); hs3Unlink(A, D.goto.type, D.goto.type === 'contact' ? null : D.goto.target); hs3GoInit(g, p.live); }
     if (files) { files.querySelectorAll('.ans-link').forEach(function (l) { l.remove(); }); if (!files.children.length) files.remove(); }   // 출처는 아래 알약 하나로(규칙: 답이 그 자료를 쓴 일반 사실 질문에만)
     if (on('src')) { var s = hs3Src(D.src); if (nx && nx.parentNode === A) A.insertBefore(s, nx.nextSibling); else A.appendChild(s); }
@@ -6191,6 +6219,38 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   function hs3Addr() { var em = document.getElementById('email'); return em ? em.getAttribute('data-copy') || '' : ''; }
 
+  /* HG-CHATCX{ · 12-02 사용자 "대화창에도 연락 창 넣어줘": 허기 답 아래 연락 창. 목적은 질문에서 알아내 미리 고르고, 초안을 넣어 둠.
+     보내면 허기 버튼 생각 중 → 보냄 → 같은 답 아래 허기 한 줄(낱말마다 흐림 → 또렷, 말하는 중 → 대기). 칸에 쓰면 허기 버튼 듣는 중(질문창과 같은 호출) */
+  function hs3CxPurpose(q) {
+    if (/(면접|채용|입사|합류|연봉|처우|급여|스카우트|오퍼|모시고|interview|hire|hiring|salary)/i.test(q)) return 0;
+    if (/(협업|같이\s?일|함께\s?(일|하|만들)|외주|공모전|프로젝트\s?(제안|같이|함께))/.test(q)) return 1;
+    if (/(포트폴리오|작업\s?(과정|방식)|프로젝트에?\s?대해)/.test(q)) return 2;
+    return -1;
+  }
+  function hs3Cx(A, p) {
+    if (!window.HG_CX) return null;
+    var q = String((p.info && p.info.q) || ''), live = !!p.live, W = null;
+    var said = function () {
+      var old = A.querySelector('.hs-cxsaid'); if (old) old.remove();
+      var s = hs3El('div', 'body hs-cxsaid'), pp = document.createElement('p'), n = 0;
+      '잘 전해 드렸어요! 답장은 적어 주신 메일로 갈 거예요.'.split(/(\s+)/).forEach(function (x) { if (!x) return; if (!x.trim()) { pp.appendChild(document.createTextNode(x)); return; }
+        var w = document.createElement('span'); w.className = 'hs-cxw-w'; w.style.setProperty('--d', (n++ * 45) + 'ms'); w.textContent = x; pp.appendChild(w); });
+      s.appendChild(pp); W.el.parentNode.insertBefore(s, W.el.nextSibling);
+      try { hgSpeak('bright'); hgSafeIdle(n * 45 + 1400); } catch (e) {}
+      setTimeout(function () { try { s.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }, 60);
+    };
+    W = HG_CX.make({
+      onType: function () { if (!BUSY) hgEach(function (h) { if (h.typing) h.typing(); }); },   // 질문창과 같은 듣는 중(엔진 호출만)
+      onSend: function () { try { clearTimeout(HG_IDLE_T); hg('thinking'); } catch (e) {} },
+      onDone: function () { setTimeout(said, RM ? 0 : 420); },
+      onFail: function () { try { hg('idle'); } catch (e) {} }
+    });
+    if (!W) return null;
+    if (live && !RM) W.el.classList.add('hs-cxin');
+    W.go = function () { var pi = hs3CxPurpose(q); requestAnimationFrame(function () { W.start(pi, live && !RM); }); };
+    return W;
+  }
+  /* }HG-CHATCX */
   // 연락 카드(메일 주소 글자는 보이지 않음: 주소 복사 · 메일 쓰기 버튼만)
   function hs3Contact() {
     var c = hs3El('div', 'hs-contact', '<span class="hs-ci" aria-hidden="true"><span class="ms">mail</span></span><span class="hs-ct"><b>한정민 메일</b><span>주소를 복사하거나 바로 메일을 쓸 수 있어요</span></span>' +
@@ -7056,9 +7116,15 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var panHome = null;
   function panPush(on, quiet) {
     var R2 = document.documentElement, btn = $('#g-ai'), wr = document.querySelector('.hdr .wrap');
+    /* 12-02 사용자 "프로젝트 들어가서 사이드 채팅창 여는 것도 더 부드러운 인터렉션으로 해줘 뚝뚝 끊겨보여": iframe 상세(코레일톡)는 폭이 매 프레임 바뀌면
+       1.3MB 페이지를 매 프레임 다시 배치해 끊김(4배 느린 CPU에서 최대 250ms). → 폭은 한 번만 바꾸고(.detail.is-frame transition 없음),
+       iframe을 바뀐 만큼(폭 차이의 반) 옮겨 둔 자리에서 같은 곡선으로 제자리로(transform만, 화면 합성에서 돎) */
+    var fr = quiet || RM || R2.getAttribute('data-motion') === 'less' ? null : document.querySelector('#detail.is-frame:not([hidden]) .kframe'), fw0 = fr ? fr.getBoundingClientRect().width : 0;
     if (quiet) { [btn, wr].forEach(function (x) { if (x) x.style.transition = 'none'; }); }
     R2.classList.toggle('hgb-push', on); R2.classList.toggle('hgb-gone', on);
     if (quiet) { void (btn || R2).offsetWidth; [btn, wr].forEach(function (x) { if (x) x.style.transition = ''; }); }
+    if (fr && fw0 && fr.animate) { var fdx = (fw0 - fr.getBoundingClientRect().width) / 2;
+      if (Math.abs(fdx) > 1) { try { if (fr._pa) fr._pa.cancel(); } catch (e) {} fr._pa = fr.animate([{ transform: 'translateX(' + fdx.toFixed(1) + 'px)' }, { transform: 'none' }], { duration: PAN_T.fly * 1000, easing: 'cubic-bezier(.37, 0, .63, 1)' }); } }
   }
   /* }HG-PANARC */
   window.HG_PANELFLY = function (open, el, panel, instant) {
@@ -9277,6 +9343,8 @@ const b=HUGI_MAKE(document.getElementById('hugi-orb'),{prefix:'ho',hello:false,b
    허기가 빠지면 허기 버튼 자리가 접혀 남은 버튼 셋이 모이고, 돌아오면 다시 펴짐. 모두 허기 이동과 같은 0.52초 · 사인 곡선(HG-PANARC PAN_T.fly). 1100 미만은 예전처럼 창이 위에 덮임(버튼 자리 접기만) */
 :root { --hgb-ease: cubic-bezier(.37, 0, .63, 1); --hgb-d: .52s; }
 #top, #contact, .detail { transition: padding-right var(--hgb-d) var(--hgb-ease); }
+.detail.is-frame { transition: none; background: var(--ui-bg, #FBFBFD); }   /* 12-02 iframe 상세는 폭을 한 번만 바꾸고 iframe을 옮겨 움직임(panPush) — 옮기는 동안 드러나는 틈도 iframe 바탕색 */
+.detail.is-frame .kframe { will-change: transform; }
 .hdr .wrap { transition: transform var(--hgb-d) var(--hgb-ease); }
 html.hgb-fly #g-ai { transition: width var(--hgb-d) var(--hgb-ease), margin var(--hgb-d) var(--hgb-ease), opacity 0s; }
 html.hgb-gone #g-ai { width: 0 !important; margin-left: -8px; }
