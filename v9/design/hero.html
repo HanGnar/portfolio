@@ -7482,7 +7482,15 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     hgr.__hgBox = function () { var f = $('#ask-form'); if (!f || hgr.classList.contains('hg-float')) return null; var r = f.getBoundingClientRect(), s = hgr.getBoundingClientRect(), cx = s.left + s.width / 2; return (r.width && cx > r.left && cx < r.right) ? { left: r.left, right: r.right } : null; };
   })();
   function introStopType() { introTy.forEach(clearTimeout); introTy = []; }
-  window.HG_INTRO_SKIP = function () { introSkip(); };   // 11-18 HG-PAGE: 인사 중에 메뉴로 아래 화면에 가면 인사를 끝내 허기 버튼이 나오게(질문 없이 가도 허기 버튼으로 대화를 이어 감)
+  var introBack = false;   // 12-02 HG-HEROBACK: 인사 중(아직 묻기 전)에 아래 화면으로 가서 인사를 끝냈는지
+  window.HG_INTRO_SKIP = function () { if (document.documentElement.classList.contains('hg-intro')) introBack = true; introSkip(); };
+  /* 12-02 HG-HEROBACK · 사용자 "히어로 페이지에서 아무것도 입력하지 않고 다른 페이지 갔다가 다시 돌아오면 허기가 네비게이션버튼으로 이동하는 오류":
+     첫 화면으로 돌아왔을 때 아직 아무것도 묻지 않았으면 허기를 질문창 위 쉬는 자리로 되돌림(위 허기 버튼은 다시 접힘). 이미 물었으면 그대로(버튼 속) */
+  window.HG_INTRO_BACK = function () {
+    if (!introBack) return; var R2 = document.documentElement, th = $('#thread'), hero = $('#hero');
+    if ((hero && hero.classList.contains('chat')) || (th && th.children.length)) { introBack = false; return; }
+    introBack = false; R2.classList.add('hg-intro', 'm-hugi-gone', 'm-hugi-out'); introRestore();
+  };   // 11-18 HG-PAGE: 인사 중에 메뉴로 아래 화면에 가면 인사를 끝내 허기 버튼이 나오게(질문 없이 가도 허기 버튼으로 대화를 이어 감)
   function introSkip() {   // 이동 없이 바로 일반 화면(모션 줄이기 · 그림 없음일 때만 introDock이 부름)
     var R2 = document.documentElement; if (!R2.classList.contains('hg-intro')) return;
     introStopType(); R2.classList.remove('hg-intro', 'hg-intro-t', 'hg-intro-wait', 'hg-intro-a', 'hg-intro-away', 'm-hugi-out', 'm-hugi-gone'); introRestore();
@@ -10097,6 +10105,7 @@ html.hg-hero-in #hero { animation: hgHeroIn .28s var(--ui-ease-out, cubic-bezier
     if (on && window.HG_INTRO_SKIP) { try { window.HG_INTRO_SKIP(); } catch (e) {} }   // 인사 중이면 끝냄 → 허기 버튼 보임
     if (!on) {
       clearTimeout(inT); R.classList.add('hg-hero-in'); inT = setTimeout(function () { R.classList.remove('hg-hero-in'); }, 400);
+      if (window.HG_INTRO_BACK) { try { window.HG_INTRO_BACK(); } catch (e) {} }   // 12-02 HG-HEROBACK: 묻기 전이면 허기를 질문창 위로
       window.scrollTo(0, heroY);
     }
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}   // 프로젝트 분류 막대처럼 숨어 있다 나타난 것의 자리 다시 재기
