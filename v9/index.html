@@ -4462,7 +4462,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (!TTS_ENDPOINT && !VOICE.relay) speak(A, VOICE.btn, i);   // 브라우저 음성은 그 문장부터 다시 읽는다
   }
   // 소리는 Web Audio로 낸다. 사파리는 클릭 · 키 입력 순간에 깨운 오디오만 나중에 소리를 낼 수 있어서, 첫 입력 때 깨워 둔다
-  function actx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (e) {}   /* 12-02 사용자 "그게 안 뜨면 그냥 소리만 나왔으면 좋겠고 음성을 틀면 기존에 노래 재생하던거나 그런 하던 게 다 끊겨서 그것도 안 끊겼으면 좋겠어": 재생(playback) → 배경음(ambient). 다이내믹 아일랜드 · 잠금 화면 재생 표시가 안 뜨고 듣던 음악과 섞임. 대신 무음 스위치를 켜면 안 들림(11-15 '무음과 상관없이'보다 이 지시가 나중) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
+  function actx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* 12-02 사용자 "무음 모드여도 들리게 다시 해줘": ambient → 다시 playback(무음 스위치와 상관없이 들림, 대신 재생 표시가 뜨고 듣던 음악이 멈춤) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
   function unlock() {
     if (DEVICE && !VOICE.relay && !VOICE.unlocked) { var z = new SpeechSynthesisUtterance(' '); z.volume = 0; speechSynthesis.speak(z); VOICE.unlocked = true; }   // 아이폰은 첫 입력 때 한 번 말해 둬야 나중에 읽는다
     var ac = actx(); if (!ac) return;
