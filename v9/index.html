@@ -7197,6 +7197,19 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   /* 본문 밀기 · 내비 줄 이동 · 허기 버튼 자리 접기(HG-PUSH CSS). quiet = 움직임 없이 바로 */
   var panHome = null;
+  /* HG-PANFLIP{ · 본문(#top) · 연락(#contact) · 상세(#detail, iframe 상세는 아래 fr이 따로)의 자식 중 화면 근처 것만 잼. 덩어리 바탕은 그대로 두고 자식만 옮겨 왼쪽 틈이 안 보임 */
+  function panFlipPre() { var L = [], dt = document.querySelector('#detail:not([hidden])');   // 상세가 열려 있으면 뒤에 가린 본문은 안 움직임
+    (dt ? ['#detail:not(.is-frame)'] : ['#top', '#contact.hjab']).forEach(function (q) { var c = document.querySelector(q); if (!c) return;
+      [].forEach.call(c.children, function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < -200 || r.top > innerHeight + 200) return;
+        var pr = null, ds = k.querySelectorAll('*'); for (var i = 0; i < ds.length && i < 60; i++) { var q = ds[i].getBoundingClientRect(); if (q.width > 0 && q.width < r.width - 2) { pr = ds[i]; break; } }   // 글 기둥(덩어리보다 좁은 첫 안쪽)의 왼쪽을 잼 — 덩어리 가운데로 재면 기둥 폭이 줄 때 첫 순간 뒤로 튐
+        L.push({ el: k, pr: pr, x: pr ? pr.getBoundingClientRect().left : r.left + r.width / 2 }); }); });
+    return L; }
+  function panFlipGo(L) { var d = PAN_T.fly * 1000, ez = 'cubic-bezier(.37, 0, .63, 1)';
+    L.forEach(function (o) { try { if (o.el._pf) { o.el._pf.cancel(); o.el._pf = null; } } catch (e) {} });   // 진행 중이던 움직임을 지우고 새 자리를 잼
+    L.forEach(function (o) { var r = o.el.getBoundingClientRect(), dx = o.x - (o.pr ? o.pr.getBoundingClientRect().left : r.left + r.width / 2); if (Math.abs(dx) < 1 || !o.el.animate) return;
+      var kf = [{ transform: 'translateX(' + dx.toFixed(1) + 'px)' }, { transform: 'translateX(0px)' }];
+      try { o.el._pf = o.el.animate(kf, { duration: d, easing: ez, composite: 'add' }); } catch (e) { try { o.el._pf = o.el.animate(kf, { duration: d, easing: ez }); } catch (e2) {} } }); }
+  /* }HG-PANFLIP */
   function panPush(on, quiet) {
     var R2 = document.documentElement, btn = $('#g-ai'), wr = document.querySelector('.hdr .wrap');
     /* 12-02 사용자 "프로젝트 들어가서 사이드 채팅창 여는 것도 더 부드러운 인터렉션으로 해줘 뚝뚝 끊겨보여": iframe 상세(코레일톡)는 폭이 매 프레임 바뀌면
@@ -7204,7 +7217,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
        iframe을 바뀐 만큼(폭 차이의 반) 옮겨 둔 자리에서 같은 곡선으로 제자리로(transform만, 화면 합성에서 돎) */
     var fr = quiet || RM || R2.getAttribute('data-motion') === 'less' ? null : document.querySelector('#detail.is-frame:not([hidden]) .kframe'), fw0 = fr ? fr.getBoundingClientRect().width : 0;
     if (quiet) { [btn, wr].forEach(function (x) { if (x) x.style.transition = 'none'; }); }
+    var fl = quiet || RM || R2.getAttribute('data-motion') === 'less' ? null : panFlipPre();   // HG-PANFLIP: 지금 보이는 자리(진행 중 움직임 포함)
     R2.classList.toggle('hgb-push', on); R2.classList.toggle('hgb-gone', on);
+    if (fl) panFlipGo(fl);
     if (quiet) { void (btn || R2).offsetWidth; [btn, wr].forEach(function (x) { if (x) x.style.transition = ''; }); }
     if (fr && fw0 && fr.animate) { var fdx = (fw0 - fr.getBoundingClientRect().width) / 2;
       if (Math.abs(fdx) > 1) { try { if (fr._pa) fr._pa.cancel(); } catch (e) {} fr._pa = fr.animate([{ transform: 'translateX(' + fdx.toFixed(1) + 'px)' }, { transform: 'none' }], { duration: PAN_T.fly * 1000, easing: 'cubic-bezier(.37, 0, .63, 1)' }); } }
@@ -8778,7 +8793,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
    창이 열리면 본문(main · 연락 · 프로젝트 상세) 오른쪽에 창 폭(400 + 오른쪽 16 + 사이 16 = 432)을 비워 남은 폭에 다시 배치하고, 내비 줄도 남은 폭의 가운데로(-216px).
    허기가 빠지면 허기 버튼 자리가 접혀 남은 버튼 셋이 모이고, 돌아오면 다시 펴짐. 모두 허기 이동과 같은 0.52초 · 사인 곡선(HG-PANARC PAN_T.fly). 1100 미만은 예전처럼 창이 위에 덮임(버튼 자리 접기만) */
 :root { --hgb-ease: cubic-bezier(.37, 0, .63, 1); --hgb-d: .52s; }
-#top, #contact, .detail { transition: padding-right var(--hgb-d) var(--hgb-ease); }
+/* HG-PANFLIP · 12-02 사용자 "사이드 채팅 열었을 때 인터랙션 끊기는 거 부드럽게 … 프로젝트 페이지랑 일반 페이지도 동일하게" · "뚝뚝 끊기는 게 없었으면 좋겠어"(HPP3):
+   padding-right를 0.52초 동안 매 프레임 바꾸면 페이지 전체를 매 프레임 다시 배치해 끊김 → 여백은 한 번에 바꾸고(transition 없음), panPush가 각 덩어리의 자식을 바뀐 가운데만큼 옮겨 둔 자리에서 같은 곡선으로 제자리로(transform만, 화면 합성에서 돎) */
+#top, #contact, .detail { transition: none; }
 .detail.is-frame { transition: none; background: var(--ui-bg, #FBFBFD); }   /* 12-02 iframe 상세는 폭을 한 번만 바꾸고 iframe을 옮겨 움직임(panPush) — 옮기는 동안 드러나는 틈도 iframe 바탕색 */
 .detail.is-frame .kframe { will-change: transform; }
 .hdr .wrap { transition: transform var(--hgb-d) var(--hgb-ease); }
