@@ -6887,7 +6887,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
           var R9 = document.documentElement, st9 = document.createElement('style'); st9.textContent = '.gnb, .gnb *, #g-set#g-set#g-set { transition: none !important; }'; document.head.appendChild(st9);
           var had9 = ['m-shift', 'm-open'].filter(function (c) { return R9.classList.contains(c); }); had9.forEach(function (c) { R9.classList.remove(c); }); R9.classList.remove('m-hugi-gone'); var mb9 = $('#g-menu'), ex9 = mb9.getAttribute('aria-expanded'); mb9.setAttribute('aria-expanded', 'false'); void gai.offsetWidth;   // 닫힌 뒤 자리(톱니 접힘)로 잼
           var v9 = gai.querySelector('svg') || gai; sideFly.home = { r: v9.getBoundingClientRect(), w: innerWidth, bw: gai.getBoundingClientRect().width }; R9.style.setProperty('--gai-w', sideFly.home.bw + 'px');
-          R9.classList.add('m-hugi-gone'); had9.forEach(function (c) { R9.classList.add(c); }); mb9.setAttribute('aria-expanded', ex9); void gai.offsetWidth; st9.remove();
+          R9.classList.add('m-hugi-gone', 'm-hugi-out'); had9.forEach(function (c) { R9.classList.add(c); });   // 12-02 사용자 "히어로 페이지에서 프로젝트로 넘어갈 때 상단 내비게이션 허기 버튼이 남아있는 오류": 인사를 끝내며 버튼 숨김(m-hugi-out)까지 지워, 메뉴 허기가 날아오는 동안 버튼에도 허기가 보였음 → 도착해 넘겨받을 때까지 숨김 mb9.setAttribute('aria-expanded', ex9); void gai.offsetWidth; st9.remove();
           }
         } catch (er) {}
       }
@@ -10270,6 +10270,7 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
     setTimeout(function () { ['wheel', 'pointerdown', 'keydown', 'touchmove', 'resize'].forEach(function (t) { addEventListener(t, hide, true); }); }, 300);   // 방문자가 직접 움직일 때만 닫힘(답이 나오며 생기는 자동 스크롤로는 안 닫힘)
   }
   function check() {
+    if (el && el.classList.contains('on') && blocked()) hide();   // 12-02 사용자 "사이드 세팅을 열면 바로 사라지게": 뜬 뒤 0.3초(닫힘 신호를 듣기 전)에 메뉴 · 설정 · 대화 창을 열어도 바로 닫힘
     if (R.classList.contains('hg-intro')) seen = true;
     if (!seen || done || busy()) return;
     clearTimeout(waitT); waitT = setTimeout(show, 350);   // 알약으로 늘어난 뒤 잠깐 쉬고

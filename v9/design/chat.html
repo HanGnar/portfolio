@@ -1040,21 +1040,21 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 /* HG-CXDD: 연락 목적 펼침 목록 — 닫힘은 이름 · 메일 칸과 같음(bg-2 · 52 · Body), 펼치면 칸이 아래로 늘어나며(0.42초 ease-out) 흰 바탕 + 그림자(칸 들어감과 같음).
    목록 줄 44 · 모서리 12 · 올리면 bg-2, 차례로 나타남(30ms), 고른 줄 굵게 + ✓. 선 없음 */
 .cf-pk{position:relative;border-radius:var(--r-box);background:var(--fd-bg);transition:box-shadow var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out)}
-.cf-pk:focus-within,.cf-pk.open{background:var(--fd-bg-on);box-shadow:var(--fd-sh)}
+.cf-pk:focus-within,.cf-pk.cf-pk-open{background:var(--fd-bg-on);box-shadow:var(--fd-sh)}
 .cf-pkb{display:flex;align-items:center;gap:var(--s-2);width:100%;height:52px;margin:0;padding:0 var(--s-4);border:0;border-radius:var(--r-box);background:transparent;color:var(--label);font:var(--t-body);letter-spacing:var(--ls-body);text-align:left;cursor:pointer}
 .cf-pkb:focus-visible{outline:none}
 .cf-pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cf-pk.ph .cf-pkv{color:var(--label-3)}
+.cf-pk.cf-pk-ph .cf-pkv{color:var(--label-3)}
 .cf-pkb svg.cf-pkc{width:18px;height:18px;color:var(--label-3);transition:rotate var(--d3) var(--ease-out)}
-.cf-pk.open .cf-pkb svg.cf-pkc{rotate:180deg}
+.cf-pk.cf-pk-open .cf-pkb svg.cf-pkc{rotate:180deg}
 .cf-pkl{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d3) var(--ease-out)}
-.cf-pk.open .cf-pkl{grid-template-rows:1fr}
+.cf-pk.cf-pk-open .cf-pkl{grid-template-rows:1fr}
 .cf-pkl>div{min-height:0;overflow:hidden}
 .cf-pkl ul{margin:0;padding:0 var(--s-2) var(--s-2);list-style:none}
 .cf-pko{display:flex;align-items:center;gap:var(--s-2);height:44px;padding:0 var(--s-3) 0 var(--s-2);margin:0;border-radius:12px;font:var(--t-body);letter-spacing:var(--ls-body);color:var(--label-2);cursor:pointer;opacity:0;translate:0 -4px;transition:opacity var(--d2) var(--ease-out),translate var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out)}
 .cf-pko>span{flex:1;min-width:0;padding-left:var(--s-2)}
-.cf-pk.open .cf-pko{opacity:1;translate:0 0;transition-delay:calc(60ms + var(--k) * 30ms),calc(60ms + var(--k) * 30ms),0s,0s}
-.cf-pko.hl{background:var(--fd-bg);color:var(--label)}
+.cf-pk.cf-pk-open .cf-pko{opacity:1;translate:0 0;transition-delay:calc(60ms + var(--k) * 30ms),calc(60ms + var(--k) * 30ms),0s,0s}
+.cf-pko.cf-pk-hl{background:var(--fd-bg);color:var(--label)}
 .cf-pko[aria-selected="true"]{font:var(--t-headline);letter-spacing:var(--ls-headline);color:var(--label)}
 .cf-pko>svg.i{width:18px;height:18px;opacity:0;scale:.6;transition:opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
 .cf-pko[aria-selected="true"]>svg.i{opacity:1;scale:1}
@@ -3037,9 +3037,9 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   ddb.appendChild(ddv);ddb.insertAdjacentHTML('beforeend','<svg class="i cf-pkc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>');
   ddu.id=lid;ddu.setAttribute('role','listbox');if(ppl)ddu.setAttribute('aria-labelledby',ppl);
   ddl.className='cf-pkl';ddi.appendChild(ddu);ddl.appendChild(ddi);dd.appendChild(ddb);dd.appendChild(ddl);
-  ddSync=function(){var c=cur,i=c?pbs.indexOf(c):-1;ddv.textContent=i>=0?pbs[i].textContent:tr(PH0);dd.classList.toggle('ph',i<0);ddo.forEach(function(li,k){li.setAttribute('aria-selected',k===i?'true':'false')})};
-  var hl=function(k){ddK=k;ddo.forEach(function(li,j){li.classList.toggle('hl',j===k)});if(k>=0)ddb.setAttribute('aria-activedescendant',ddo[k].id);else ddb.removeAttribute('aria-activedescendant')};
-  var ddOpen=function(on){if(on===ddOn)return;ddOn=on;dd.classList.toggle('open',on);ddb.setAttribute('aria-expanded',on?'true':'false');if(on){var c=cur;hl(c?pbs.indexOf(c):-1)}else hl(-1)};
+  ddSync=function(){var c=cur,i=c?pbs.indexOf(c):-1;ddv.textContent=i>=0?pbs[i].textContent:tr(PH0);dd.classList.toggle('cf-pk-ph',i<0);ddo.forEach(function(li,k){li.setAttribute('aria-selected',k===i?'true':'false')})};
+  var hl=function(k){ddK=k;ddo.forEach(function(li,j){li.classList.toggle('cf-pk-hl',j===k)});if(k>=0)ddb.setAttribute('aria-activedescendant',ddo[k].id);else ddb.removeAttribute('aria-activedescendant')};
+  var ddOpen=function(on){if(on===ddOn)return;ddOn=on;dd.classList.toggle('cf-pk-open',on);ddb.setAttribute('aria-expanded',on?'true':'false');if(on){var c=cur;hl(c?pbs.indexOf(c):-1)}else hl(-1)};
   var choose=function(i){pick(pbs[i]);ddOpen(false);ddb.focus({preventScroll:true})};   /* 초안 다시 쓰기는 pick 안 onPick(4판)이 함 */
   var ddFill=function(){ddu.textContent='';ddo=pbs.map(function(b,i){var li=document.createElement('li');li.setAttribute('role','option');li.id=lid+'-'+i;li.className='cf-pko';li.style.setProperty('--k',i);
       li.innerHTML='<span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg>';li.firstChild.textContent=b.textContent;
