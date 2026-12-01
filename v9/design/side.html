@@ -314,8 +314,8 @@ html.sc-flying .sc-av{visibility:hidden}
 .ma{display:grid;gap:10px;animation:aIn .5s var(--ease-out) both}
 @keyframes mIn{from{opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%}}
 @keyframes aIn{from{opacity:0;filter:blur(4px);translate:0 6px}}
-/* 허기 프로필(대화 영역 시트 3-6 .who 그대로): 얼굴 24 원 + "허기" Caption label-2, 사이 8, 답 글과 12 */
-.ma .who{display:flex;align-items:center;gap:8px;font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-2);margin-bottom:2px}
+/* 허기 프로필(대화 영역 시트 3-6 .who 그대로): 얼굴 24 원 + "허기" Caption label-2, 사이 8, 답 글과 6(사이트 오른쪽 대화 창 값) */
+.ma .who{display:flex;align-items:center;gap:8px;font:var(--t-caption);letter-spacing:var(--ls-caption);color:var(--label-2);margin-bottom:-4px}
 .ma .who img{width:24px;height:24px;border-radius:50%;display:block}
 .ma p{font:var(--t-subhead);letter-spacing:var(--ls-subhead);text-wrap:pretty}
 .ma .dots{display:inline-flex;gap:4px;padding:6px 0}.ma .dots i{width:6px;height:6px;border-radius:999px;background:var(--label-3);animation:dot 1s ease-in-out infinite}
