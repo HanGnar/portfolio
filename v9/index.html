@@ -8060,6 +8060,33 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 .hgb.has .hgb-go { opacity: 1; transform: none; margin-left: 0; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .hgb-cw, .hgb-go { transition-duration: 1ms; } .hgb-m.wait .dots i, .hgb-shim { animation: none; } }
 /* }HG-SIDE6 */
+/* HG-SIDE7{ · 12-02 사용자 "모바일이 들어간 것 처럼 UI구성 … 대화창 기능이랑 답변 시트 구성한 것들도 나와야지 기능 넣어줘 … 히어로 페이지에서 나눈 대화 내용이 이어지게":
+   창을 열면 첫 화면 대화(#thread)를 창 안으로 옮겨 그대로 보여 줌. 답 부품은 대화 영역 시트 폰 화면(≤640) 값으로 */
+.hgb > .thread { display: flex; flex-direction: column; gap: 28px; flex: 1; min-height: 0; width: auto; max-width: none; margin: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 20px 24px; scrollbar-width: thin; }
+.hgb > .thread[hidden] { display: none; }
+.hgb > .thread::-webkit-scrollbar { width: 6px; background: transparent; }
+.hgb > .thread::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, .22); border-radius: 3px; }
+.hgb .thread .msg-q { max-width: 88%; }
+.hgb .thread .hs-row-tr { margin-right: -20px; padding-right: 20px; gap: 10px; }
+.hgb .thread .hs-row-tr > .hs-pc { flex-basis: 74%; }
+.hgb .thread .hs-att { max-width: 88%; }
+.hgb .thread .hs-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; margin: 0 -20px; padding: 4px 20px 14px; gap: 10px; scrollbar-width: none; }
+.hgb .thread .hs-cards::-webkit-scrollbar { display: none; }
+.hgb .thread .hs-pc { flex: 0 0 74%; scroll-snap-align: start; }
+.hgb .thread .hs-cards > .hs-pc:only-child { flex-basis: 100%; }
+.hgb .thread .hs-contact .hs-cb { width: 100%; }
+.hgb .thread .hs-contact .hs-cb .hs-pill { flex: 1; justify-content: center; }
+.hgb .thread .hs-pf-top { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.hgb .thread .hs-pf-ph { aspect-ratio: 4 / 3; }
+.hgb .thread .hs-pf-ph img { object-position: 50% 22%; }
+.hgb .thread .hs-pf-id { padding: 0 4px; }
+.hgb .thread .hs-pf-n { font-size: 24px; line-height: 1.35; }
+.hgb .thread .hs-cv-g li { grid-template-columns: 100px minmax(0, 1fr); }
+.hgb .thread .hs-kw-hd { padding: 12px 14px 2px; }
+.hgb .thread .hs-kw-g { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 8px 14px; }
+.hgb .thread .hs-kw-g h5 { padding-top: 0; }
+.hgb .thread .hs-kw-tl { padding: 8px 14px 10px; gap: 12px; }
+/* }HG-SIDE7 */
 /* 프로젝트 상세(화면을 덮는 판)를 보는 동안에도 허기 버튼으로 이어서 물을 수 있게 내비를 상세 위로. 모바일은 상세의 "← 프로젝트 목록"과 겹치지 않게 메뉴 · 허기만 오른쪽에 */
 html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메뉴 판(46) 뒤로 숨어 X를 못 누름 → 홈과 같은 50 */
 @media (max-width: 640px) { .dbar .back { width: 40px; height: 40px; margin-left: -8px; justify-content: center; gap: 0; font-size: 0; border-radius: 50%; } .dbar .back .ms { font-size: 22px; } .dbar .t { display: none; } }   /* 11-18: 폰 상세도 내비 버튼 그대로(홈 · 소리 숨김 없앰) → 뒤로는 화살표 원(이름은 화면 읽기용으로 남음) */
@@ -8087,6 +8114,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     var T = thread(), last = T && Array.prototype.slice.call(T.querySelectorAll(':scope > .ans')).pop(), qs = [];
     if (last) qs = Array.prototype.map.call(last.querySelectorAll('.nextq button'), function (x) { return (x.textContent || '').trim(); }).filter(Boolean);
     if (!qs.length && window.HG_MAIN && window.HG_MAIN.presets) qs = window.HG_MAIN.presets();
+    if (T && T.parentNode === el && hasTalk(T)) qs = [];   /* HG-SIDE7: 창 안 대화에는 답마다 다음 질문이 있어 아래 칸 추천은 빈 화면에서만 */
     if (log.querySelector('.hgb-hi')) { var QK = ['한정민 님을 30초로 요약해 줘', '대표 프로젝트가 뭐예요?', '연락하고 싶어요']; qs = qs.filter(function (q) { return QK.indexOf(q) < 0; }); }   /* HG-SIDE6: 빈 화면에서는 바로 가기 3칸과 같은 질문을 추천에서 뺌 */
     chipsBox.textContent = ''; qs.forEach(function (q) { var c = document.createElement('button'); c.type = 'button'; c.className = 'hgb-chip'; c.textContent = q; chipsBox.appendChild(c); });
     chipsBox.scrollLeft = 0; cw();
@@ -8107,8 +8135,14 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function bodyOf(a) { return a && (a.querySelector('.body') || a); }
   function add(cls, text) { var p = document.createElement('p'); p.className = 'hgb-m ' + cls; p.textContent = text; log.appendChild(p); return p; }
-  function fill() {   // 첫 화면 대화의 최근 세 번(질문 · 답)을 이어서 보여 줌
-    log.textContent = ''; var T = thread(), items = [];
+  var thHome = null;   /* HG-SIDE7: 첫 화면 대화(#thread)를 창 안으로 옮김(기능 · 답 부품 그대로), 닫으면 제자리 */
+  function dock() { var T = thread(); if (!T) return null; if (T.parentNode !== el) { thHome = { p: T.parentNode, n: T.nextSibling }; el.insertBefore(T, el.querySelector('.hgb-ft')); } return T; }
+  function undock() { var T = thread(); if (T && thHome && T.parentNode === el) { thHome.p.insertBefore(T, thHome.n && thHome.n.parentNode === thHome.p ? thHome.n : null); T.hidden = false; } thHome = null; log.hidden = false; }
+  function hasTalk(T) { return !!(T && T.querySelector(':scope > .msg-q, :scope > .ans')); }
+  function fill() {   // 첫 화면 대화를 창 안으로 옮겨 그대로 보여 줌. 대화가 없으면 인사 + 바로 가기
+    log.textContent = ''; var T = dock(), items = [];
+    if (hasTalk(T)) { T.hidden = false; log.hidden = true; requestAnimationFrame(function () { T.scrollTop = T.scrollHeight; }); return; }
+    if (T) T.hidden = true; log.hidden = false;
     if (T) Array.prototype.forEach.call(T.children, function (n) {
       if (n.classList.contains('msg-q')) items.push(['q', (n.textContent || '').trim()]);
       else if (n.classList.contains('ans')) { var t = textOf(bodyOf(n)); if (t) items.push(['a', t]); }
@@ -8125,11 +8159,11 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     btn.setAttribute('aria-expanded', String(on));
     if (on) {
       if (!busy) fill();
-      chips(); el.style.visibility = ''; el.hidden = false; makeFace(); void el.offsetWidth; fly(true, instant); el.classList.add('on'); log.scrollTop = log.scrollHeight;
+      chips(); el.style.visibility = ''; el.hidden = false; makeFace(); void el.offsetWidth; fly(true, instant); el.classList.add('on'); log.scrollTop = log.scrollHeight; var T1 = thread(); if (T1 && T1.parentNode === el) T1.scrollTop = T1.scrollHeight;
       setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
     } else {
       var had = el.contains(document.activeElement);
-      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; }, RM || instant ? 0 : 200);
+      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); }, RM || instant ? 0 : 200);
       if (had) try { btn.focus({ preventScroll: true }); } catch (e) {}
     }
   }
@@ -8141,9 +8175,21 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var q = inp.value.trim(); if (!q || busy) return;
     var M = window.HG_MAIN; if (!M) { add('a err', '지금은 대화를 열 수 없어요.'); return; }
-    if (M.busy()) { add('a err', '위 대화에서 답하는 중이에요. 끝나면 다시 물어봐 주세요.'); log.scrollTop = log.scrollHeight; return; }
+    if (M.busy()) return;   /* HG-SIDE7: 답하는 중이면 창 안 대화에 그대로 보이므로 기다림 */
     busy = true; inp.value = ''; el.classList.remove('has');
     log.querySelectorAll('.hi').forEach(function (n) { n.remove(); });
+    var TD = dock();
+    if (TD) {   /* HG-SIDE7: 창 안 대화(#thread)에 질문 · 생각 중 · 답 · 버튼이 첫 화면과 똑같이 쌓임 */
+      TD.hidden = false; log.hidden = true; chipsBox.textContent = ''; cw(); mood('thinking'); openChatQuiet();
+      var n1 = TD.querySelectorAll(':scope > .ans').length, t1 = Date.now(), seen1 = false;
+      try { M.ask(q); } catch (err) { busy = false; mood('idle'); return; }
+      (function watch2() {
+        var A = TD.querySelectorAll(':scope > .ans')[n1]; if (!seen1 && A && textOf(bodyOf(A))) { seen1 = true; mood('speaking'); }
+        if ((!M.busy() && Date.now() - t1 > 300) || Date.now() - t1 > 120000) { busy = false; chips(); mood('idle'); if (open) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30); return; }
+        setTimeout(watch2, 120);
+      })();
+      return;
+    }
     add('q', q); var a = add('a wait', ''); a.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="hgb-shim">자료를 찾는 중</span>'; log.scrollTop = log.scrollHeight; chipsBox.textContent = ''; cw(); mood('thinking');
     var T0 = thread(), n0 = T0 ? T0.querySelectorAll(':scope > .ans').length : 0, t0 = Date.now(), seen = false;
     openChatQuiet();
@@ -8163,9 +8209,12 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   inp.addEventListener('input', function () { el.classList.toggle('has', !!inp.value.trim()); if (!busy && inp.value) { orb('typing'); mood('typing'); } });
   log.addEventListener('click', function (e) { var b = e.target.closest('.hgb-qk button'); if (!b || busy) return; inp.value = b.dataset.q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });   /* HG-SIDE6: 바로 가기 */
   log.addEventListener('scroll', function () { el.classList.toggle('scrolled', log.scrollTop > 2); }, { passive: true });
+  el.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'thread') el.classList.toggle('scrolled', e.target.scrollTop > 2); }, { passive: true, capture: true });
   el.addEventListener('wheel', function (e) {   /* HG-SIDE6: 머리 · 아래 칸 위에서 굴려도 대화 칸만 움직이고 뒤 화면은 그대로(대화 칸 안은 브라우저 기본) */
-    var dy = e.deltaY, t = e.target; if (t.closest && t.closest('.hgb-chips') && Math.abs(e.deltaX) > Math.abs(dy)) return;
-    var can = dy < 0 ? log.scrollTop > 0 : log.scrollTop + log.clientHeight < log.scrollHeight - 1; if (log.contains(t) && can) return; if (e.cancelable) e.preventDefault(); if (can) log.scrollTop += dy;
+    var dy = e.deltaY, t = e.target; if (t.closest && t.closest('.hgb-chips, .hs-cards, .hs-row-tr, .hs-tbl, table, pre') && Math.abs(e.deltaX) > Math.abs(dy)) return;
+    var T = thread(), S = T && T.parentNode === el && !T.hidden ? T : log;   /* HG-SIDE7: 창 안 대화가 있으면 그것을 굴림 */
+    if (S !== log && S.contains(t)) { var sc = t; while (sc && sc !== S) { if (sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY)) return; sc = sc.parentElement; } }
+    var can = dy < 0 ? S.scrollTop > 0 : S.scrollTop + S.clientHeight < S.scrollHeight - 1; if (S.contains(t) && can) return; if (e.cancelable) e.preventDefault(); if (can) S.scrollTop += dy;
   }, { passive: false });
   chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; inp.value = c.textContent; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });
   el.querySelector('.hgb-x').addEventListener('click', function () { show(false); });
