@@ -594,6 +594,21 @@ html.m-hugi-morph #g-ai { width: var(--gai-w, 64px) !important; }   /* 버튼 �
 .dbar .back:hover { color: var(--md-on-surface); }
 .dbar .t { font-weight: 700; opacity: 0; transition: opacity .2s; }
 .dbar.on .t { opacity: 1; }
+/* HG-DBARPILL{ · 12-02 사용자 "프로젝트 영역 네비게이션 영역은 이런 바가 원래 없는 게 좋은데 뒤로가기 버튼도 저렇게 알약형식으로 만들어보자":
+   상세 위 바(흰 바탕 · 아래 줄)를 없애고 버튼만 떠 있게(상단 내비 줄과 같음), 뒤로 가기는 내비 버튼(.gbtn)과 같은 유리 알약 · 높이 40 · 올림 1.04 · 누름 쫀득. 스크롤하면 나오던 프로젝트 이름은 바가 없어 뺌 */
+.dbar, .dbar.on, .detail.is-frame .dbar { background: transparent; border-bottom-color: transparent; pointer-events: none; }
+.dbar .back { pointer-events: auto; height: 40px; padding: 0 16px 0 12px; gap: 6px; border-radius: 999px; border: 0; background: var(--ui-glass); -webkit-backdrop-filter: var(--ui-glass-blur); backdrop-filter: var(--ui-glass-blur);
+  box-shadow: inset 0 0 0 1px var(--ui-glass-edge), 0 0 0 1px var(--ui-glass-line), var(--ui-glass-sh); color: var(--md-on-surface); font: 500 15px/1.45 var(--ui-font, inherit); letter-spacing: -.008em; cursor: pointer;
+  transition: transform var(--ui-d3) var(--ui-spring), box-shadow var(--ui-d2) var(--ui-ease-out), background-color var(--ui-d2) var(--ui-ease-out); -webkit-tap-highlight-color: transparent; }
+.dbar .back .ms { font-size: 20px; }
+@media (hover: hover) { .dbar .back:hover { color: var(--md-on-surface); transform: var(--ui-lift); box-shadow: inset 0 0 0 1px var(--ui-glass-edge), 0 0 0 1px var(--ui-glass-line), var(--ui-glass-sh-hi); } }
+.dbar .back:active { transform: var(--ui-press); transition-duration: var(--ui-d1); transition-timing-function: var(--ui-ease-out); }
+.dbar .back:focus-visible { outline: 2px solid var(--ui-label-3); outline-offset: 2px; }
+.dbar .t, .dbar.on .t { display: none; }
+@media (prefers-reduced-motion: reduce) { .dbar .back { transition: none; } }
+.detail.is-frame { position: fixed; }
+.detail.is-frame .dbar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; }   /* iframe 상세(코레일톡)도 위 띠 없이 페이지가 맨 위부터, 버튼만 위에 뜸 */
+/* }HG-DBARPILL */
 .dtop { padding-block: 48px 40px; }
 .dtop h1 { margin-top: 8px; font-size: clamp(36px, 5vw, 52px); line-height: 1.2; letter-spacing: -0.035em; }
 .dtop .line { margin-top: 12px; font-size: 20px; color: var(--md-on-surface-variant); max-width: 32em; }
