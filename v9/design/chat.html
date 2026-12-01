@@ -1036,6 +1036,12 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 .cf-ink{position:absolute;z-index:0;top:0;left:0;width:0;height:0;border-radius:999px;background:var(--ink);opacity:0;scale:.8;pointer-events:none;
   transition:transform var(--d3) var(--spring),width var(--d3) var(--spring),height var(--d3) var(--spring),opacity var(--d2) var(--ease-out),scale var(--d3) var(--spring)}
 .cf-ink.on{opacity:1;scale:1}
+/* 23판 연락 목적 = 고르기 칸(사이트 HG-CXSEL · 소개 시트와 같음, HPP 전달 사용자 "알약 … 더 나은 걸로 개선해"): .cf-in과 같은 모양, 오른쪽 아래 화살표. 알약(.cf-pp)은 숨기고 로직만 씀 */
+.cf-selw{position:relative}
+.cf-sel{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;text-overflow:ellipsis}
+.cf-sel.ph{color:var(--label-3)}
+.cf-sel option{color:var(--label)}
+.cf-selw>svg.i{position:absolute;right:var(--s-4);top:50%;width:18px;height:18px;translate:0 -50%;color:var(--label-3);pointer-events:none}
 /* 목적 설명 한 줄(.cf-pdesc)은 12-02 뺌 — 사용자 "범례 같은 거 다 빼"(HPP 전달) */
 
 /* 허기 초안(12-02 2판, 소개 시트 .draft와 같은 값): 사용자 "허기에게 초안 부탁하기를 강화" → 글자 버튼 대신 유리 알약 + 허기 얼굴 22.
@@ -1097,7 +1103,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
 @media (hover:hover){.cf-attb:hover{background:color-mix(in srgb,var(--label) 8%,transparent)}}
 .cf-attb:focus-visible{outline:2px solid var(--label-3);outline-offset:2px}
 .cf-attb svg.i{width:16px;height:16px}
-.cf-atth{font:var(--t-footnote);letter-spacing:var(--ls-footnote);color:var(--label-3)}
+/* 첨부 안내 줄(.cf-atth)은 12-02 뺌(사용자 "이것도 지워줘. 대화 시트도 마찬가지야"). 넘침 안내(.cf-aerr)는 남김 */
 .cf-afs{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0;padding:0;list-style:none}
 .cf-afs:not(:empty){padding-top:var(--s-1)}
 .cf-af{display:flex;align-items:center;gap:var(--s-2);max-width:100%;height:44px;padding:0 var(--s-1) 0 var(--s-2);border-radius:var(--r-box);background:color-mix(in srgb,var(--label) 6%,transparent);animation:cfAfIn var(--d3) var(--spring) both}
@@ -1711,7 +1717,8 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
             </div>
             <div class="cf-f">
               <p class="cf-l" id="cf-pl">연락 목적</p>
-              <div class="cf-pp" role="radiogroup" aria-labelledby="cf-pl">
+              <div class="cf-selw"><select class="cf-in cf-sel" id="cf-pp" name="purpose" aria-labelledby="cf-pl"><option value="" disabled>목적을 골라 주세요</option><option value="0" selected>채용 · 면접</option><option value="1">프로젝트 협업</option><option value="2">포트폴리오 질문</option><option value="3">기타</option></select><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+              <div class="cf-pp" role="radiogroup" aria-labelledby="cf-pl" hidden>
                 <i class="cf-ink" aria-hidden="true"></i>
                 <button type="button" role="radio" aria-checked="true" tabindex="0">채용 · 면접</button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1">프로젝트 협업</button>
@@ -1730,7 +1737,7 @@ textarea.cf-in{height:auto;min-height:calc(1.7em * 5 + 24px);resize:none;overflo
                   <div class="cf-ghost" aria-hidden="true"></div>
                 </div>
                 <ul class="cf-afs" aria-label="첨부한 파일"></ul>
-                <div class="cf-att"><button class="cf-attb press" type="button"><svg class="i"><use href="#i-clip"/></svg>파일 첨부</button><span class="cf-atth">PDF · 이미지 · 문서, 3개까지 · 하나에 100MB</span>
+                <div class="cf-att"><button class="cf-attb press" type="button"><svg class="i"><use href="#i-clip"/></svg>파일 첨부</button>
                   <input class="cf-atti" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.hwp,.hwpx,.txt" tabindex="-1" aria-hidden="true"></div>
                 <div class="cf-drop" aria-hidden="true"><svg class="i"><use href="#i-clip"/></svg>여기에 놓으면 첨부돼요</div>
               </div>
@@ -2988,7 +2995,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
   }
   var onPick = null;   /* 22판: 목적이 바뀌면 넣을 내용 알약 · 초안을 따라 바꿈(클릭 · 화살표 모두) */
   function pick(b, focus) {
-    var was = cur; cur = b;
+    var was = cur; cur = b; var sl = $('.cf-sel', card); if (sl) { var si = pbs.indexOf(b); sl.value = si < 0 ? '' : String(si); sl.classList.toggle('ph', si < 0); }
     pbs.forEach(function (o) { var on = o === b; o.setAttribute('aria-checked', on); o.tabIndex = on ? 0 : -1; });
     if (!b) pbs[0].tabIndex = 0;
     place(); if (focus && b) b.focus(); if (onPick && was !== b) onPick();
@@ -3000,6 +3007,7 @@ ask.addEventListener('submit',function(){if(mine&&upl.classList.contains('on')&&
       if (n === null) return; e.preventDefault(); pick(pbs[(n + pbs.length) % pbs.length], true);
     });
   });
+  (function () { var sl = $('.cf-sel', card); if (sl) sl.addEventListener('change', function () { pick(pbs[+sl.value]); }); })();
   pick(pbs[0]); place(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); fit(); });
 

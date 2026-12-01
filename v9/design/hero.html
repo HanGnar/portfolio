@@ -7074,11 +7074,14 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var chA = el.querySelector('.hugi-char') || el, cur0 = null;   // 날아가는 중에 반대로 누르면 지금 보이는 자리에서 이어 간다(제자리로 튕겨 가지 않게)
     if (flyAn) { try { var cr0 = chA.getBoundingClientRect(); if (cr0.width) cur0 = cr0; } catch (e) {} try { flyAn.onfinish = null; flyAn.cancel(); } catch (e) {} flyAn = null; var sl0 = $('#side .mhugi'); if (sl0 && el.parentNode !== sl0) { sl0.appendChild(el); el.style.cssText = ''; } }
     if (open && panAn) cur0 = panStop() || cur0;
+    var hand = open && panHand && Date.now() - panHand.t < 1000 ? panHand : null; panHand = null;   // HG-PANMENU: 대화 창 허기 자리에서 이어 감
+    if (hand && hand.r) cur0 = hand.r;
     if (R2.classList.contains('hg-intro')) { introSideFly(open, el, cur0); return; }
     if (RM || !btn || !el.animate) { R2.classList.toggle('m-hugi-out', open); R2.classList.toggle('m-hugi-gone', open); R2.classList.toggle('m-shift', open); if (open && HM) try { HM.set('wave'); } catch (e) {} return; }
     var aEnd = null;
     var vis = function () { var v = btn.querySelector('svg'); return (v || btn).getBoundingClientRect(); };   // 11-14: 버튼 상자가 아니라 버튼 속 허기 그림(팔 · 다리 포함)에 맞춘다
-    if (open) { sideFly.home = { r: vis(), w: innerWidth, bw: btn.getBoundingClientRect().width }; R2.style.setProperty('--gai-w', sideFly.home.bw + 'px'); }
+    if (open && hand) { if (hand.home) sideFly.home = { r: hand.home.r, w: hand.home.w, bw: parseFloat(R2.style.getPropertyValue('--gai-w')) || 0 }; }   // HG-PANMENU: 버튼은 접혀 있으니 창을 열기 전에 잰 버튼 자리로 돌아옴
+    else if (open) { sideFly.home = { r: vis(), w: innerWidth, bw: btn.getBoundingClientRect().width }; R2.style.setProperty('--gai-w', sideFly.home.bw + 'px'); }
     if (!open && R2.classList.contains('m-hugi-gone') && sideFly.home && sideFly.home.w === innerWidth) { aEnd = sideFly.home.r; R2.classList.remove('m-hugi-gone'); }
     else if (!open && R2.classList.contains('m-hugi-gone')) {   // 닫기: 버튼이 돌아갈 최종 자리를 먼저 재고, 자리를 다시 벌리기 시작
       btn.style.transition = 'none'; R2.classList.remove('m-hugi-gone'); void btn.offsetWidth; aEnd = vis();
@@ -7089,7 +7092,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (el.parentNode !== document.body) document.body.appendChild(el);
     el.style.cssText = 'position:fixed;inset:auto;z-index:60;will-change:transform;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;';
     var dock = function () { slot.appendChild(el); el.style.cssText = ''; };
-    var ch = el.querySelector('.hugi-char') || el, a = aEnd || vis(), b = ch.getBoundingClientRect(), c = el.getBoundingClientRect();
+    var ch = el.querySelector('.hugi-char') || el, a = aEnd || (open && hand && hand.home ? hand.home.r : vis()), b = ch.getBoundingClientRect(), c = el.getBoundingClientRect();
     if (!b.width || !a.width) { dock(); R2.classList.toggle('m-hugi-out', open); R2.classList.toggle('m-hugi-gone', open); return; }
     /* 위치 · 크기는 그림 상자가 아니라 몸(둥근 부분)으로 맞춘다: 허기 몸 중심 = 상자 안 (.5013, .5864), 몸 지름 = 상자 폭 × .608 / 버튼 둥근 몸 지름 = 버튼 높이 */
     var Pb = btnPill(), Rh = Pb ? Pb.h : 42, Dc = b.width * 462 / 760, spill = Rh / Dc;
@@ -7103,9 +7106,12 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       // 버튼 속에서 먼저 꾹 눌리고(버튼 스프링), 0.11초 뒤 둥근 몸으로 튀어나와 메뉴 자리로 곡선 이동 → 도착해 눌렸다 출렁
       var A = st0 ? .02 : .11;
       var sim = dockFly({ dir: 'out', c0: st0 ? st0.c : pc, c1: mc, s0: st0 ? st0.s : spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: arcH, yFirst: true, visible0: !!st0, kick: 3, land: 4, settle: .4 });
+      if (hand) { R2.classList.add('m-hugi-out', 'm-hugi-gone', 'm-shift'); if (HM) try { HM.set('wow'); } catch (e) {} }   // HG-PANMENU: 버튼은 이미 비어 있음 → 내비 줄만 메뉴 자리로
+      else {
       R2.classList.add('m-hugi-morph'); var P0 = btnPill(); if (P0) btnWidth(P0.W, P0.h, A * 1000, false); btnKick(.6, -1.2);
       launchT = setTimeout(function () { R2.classList.add('m-hugi-out'); if (HM) try { HM.set('wow'); } catch (e) {} }, A * 1000);
-      goneT = setTimeout(function () { btnRound(false); R2.classList.remove('m-hugi-morph'); R2.classList.add('m-hugi-gone', 'm-shift'); }, A * 1000 + 90);   // 허기가 떠난 뒤 버튼 셋이 가운데로 모이며 아래로 내려옴(버튼이 다 사라진 뒤에 알약 폭으로 되돌리고 자리를 줄임)
+      goneT = setTimeout(function () { btnRound(false); R2.classList.remove('m-hugi-morph'); R2.classList.add('m-hugi-gone', 'm-shift'); }, A * 1000 + 90);
+      }   // 허기가 떠난 뒤 버튼 셋이 가운데로 모이며 아래로 내려옴(버튼이 다 사라진 뒤에 알약 폭으로 되돌리고 자리를 줄임)
       flyAn = el.animate(sim.kf, { duration: sim.dur, easing: 'linear' });
       flyAn.onfinish = function () { flyAn = null; dock(); if (HM) try { HM.set('wave'); } catch (e) {} };
     } else {
@@ -7169,8 +7175,27 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       if (Math.abs(fdx) > 1) { try { if (fr._pa) fr._pa.cancel(); } catch (e) {} fr._pa = fr.animate([{ transform: 'translateX(' + fdx.toFixed(1) + 'px)' }, { transform: 'none' }], { duration: PAN_T.fly * 1000, easing: 'cubic-bezier(.37, 0, .63, 1)' }); } }
   }
   /* }HG-PANARC */
+  /* HG-PANMENU{ · 12-02 사용자 "사이드 채팅창을 열었을 때 햄버거 버튼 눌러더라도 허기가 자연스럽게 이동할 수 있도록 … 끊김없는 경험이 중요해":
+     전엔 메뉴를 누르면 대화 창이 바로 사라지고 허기가 상단 버튼 자리로 순간 이동한 뒤 메뉴로 날아감(본문 · 내비 줄도 한 번에 튐).
+     이제 허기는 대화 창 자리에서 메뉴 자리로 바로 날아가고(메뉴 열기와 같은 물리 홉 길, 지금 보이는 자리 · 크기에서 출발), 창은 원래 닫히는 움직임,
+     본문 · 내비 줄은 HG-PUSH 곡선으로 제자리로. 허기 버튼 자리는 접힌 채 메뉴 상태(m-hugi-gone)로 넘겨 펴졌다 접히는 깜빡임이 없음. 메뉴를 닫으면 창을 열기 전 버튼 자리로 돌아감 */
+  var panHand = null;
+  function panToMenu(el) {
+    var R2 = document.documentElement, chA = el.querySelector('.hugi-char') || el, r = null;
+    panOn = false; panT.forEach(clearTimeout); panT = [];
+    try { var q = chA.getBoundingClientRect(); if (q.width && el.style.visibility !== 'hidden') r = q; } catch (e) {}
+    if (panAn) { try { panAn.onfinish = null; panAn.cancel(); } catch (e) {} panAn = null; }
+    var slot = document.querySelector('#hgb .hgb-av'); if (slot && el.parentNode !== slot) slot.appendChild(el);
+    el.style.cssText = 'visibility:hidden';   // 메뉴 허기가 같은 자리 · 크기에서 이어받음(다음에 창을 열면 home()이 지움)
+    if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); }
+    R2.classList.add('m-hugi-out', 'm-hugi-gone');   // 버튼 자리는 접힌 채로 메뉴에 넘김
+    R2.classList.add('hgb-fly'); panPush(false); panT.push(setTimeout(function () { R2.classList.remove('hgb-fly'); }, PAN_T.fly * 1000 + 60));
+    panHand = { r: r, home: panHome && panHome.w === innerWidth ? panHome : null, t: Date.now() };
+  }
+  /* }HG-PANMENU */
   window.HG_PANELFLY = function (open, el, panel, instant) {
     var btn = $('#g-ai'), R2 = document.documentElement, slot = panel.querySelector('.hgb-av'); if (!btn || !slot) return;
+    if (!open && instant === 'menu') { panToMenu(el); return; }   // HG-PANMENU
     panOn = !!open;
     if (open && flyAn) { try { flyAn.onfinish = null; flyAn.cancel(); } catch (e) {} flyAn = null; var hm = $('#hugi-menu'), ms = $('#side .mhugi'); if (hm && ms) { if (hm.parentNode !== ms) ms.appendChild(hm); hm.style.cssText = ''; } }
     var home = function () { if (el.parentNode !== slot) slot.appendChild(el); el.style.cssText = ''; };
@@ -9501,7 +9526,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
       stLoop(); setTimeout(function () { try { (askHome ? document.getElementById('ask-input') : inp).focus({ preventScroll: true }); } catch (e) {} }, 60);
     } else {
       var had = el.contains(document.activeElement);
-      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); undockAsk(); }, RM || instant ? 0 : 420);   /* HG-PUSH: 창이 0.14초 뒤 0.18초 동안 사라짐 */ clearInterval(stT);
+      fly(false, instant); el.classList.remove('on'); hideT = setTimeout(function () { el.hidden = true; undock(); undockAsk(); }, RM || instant === true ? 0 : 420);   /* HG-PUSH: 창이 0.14초 뒤 0.18초 동안 사라짐 */ clearInterval(stT);
       if (had) try { btn.focus({ preventScroll: true }); } catch (e) {}
     }
   }
@@ -9561,7 +9586,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   document.addEventListener('hg-panel-land', function () { if (open && !busy) mood('wave'); });
   document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') show(false); }, true);
   window.addEventListener('scroll', function () { if (open && atHero() && !busy) show(false); }, { passive: true });
-  var menu = document.getElementById('g-menu'); if (menu) menu.addEventListener('click', function () { show(false, true); });   // 메뉴도 허기가 버튼에서 나가므로 대화 창의 허기는 바로 제자리로
+  var menu = document.getElementById('g-menu'); if (menu) menu.addEventListener('click', function () { show(false, open ? 'menu' : true); });   // 메뉴도 허기가 버튼에서 나가므로 대화 창의 허기는 바로 제자리로 · HG-PANMENU: 창이 열려 있으면 허기는 창 자리에서 메뉴로 바로 날아가고 창은 원래 닫히는 움직임으로
   window.HG_BUBBLE = {
     toggle: function () {   // 허기 버튼 클릭: 첫 화면이면 예전 동작(false → onActivate 아래), 다른 곳이면 말풍선 열고 닫기
       if (!open && atHero()) return false;   // 11-16 사용자 "허기 버튼 누르면 손 흔드는데 이거 그냥 이전으로 되돌려줘": 첫 화면은 예전대로(질문창으로 · 질문창 옆 허기 인사)
