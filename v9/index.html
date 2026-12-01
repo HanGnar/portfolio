@@ -4456,6 +4456,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var A = b.closest('.ans'); if (A) A.classList.toggle('speaking', on);
     if (on) { clearTimeout(HG_IDLE_T); var m0 = A && A._moods && A._moods[0]; if (m0) hgSpeak(m0); else hg('speaking'); }   // 답을 소리로 읽는 동안 허기도 말하는 중(첫 문장의 감정으로)
     else if (!BUSY) { if (HG_END) { hg(HG_END); HG_END = null; } else hgSafeIdle(0); }   // 다 읽으면 미뤄 둔 반응(칭찬 · 모름), 없으면 기본으로
+    if (!on) asRelease();
   }
   function seekTo(A, i) {
     if (VOICE.play && VOICE.play.A === A) VOICE.play.seek(i);
@@ -4463,7 +4464,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   // 소리는 Web Audio로 낸다. 사파리는 클릭 · 키 입력 순간에 깨운 오디오만 나중에 소리를 낼 수 있어서, 첫 입력 때 깨워 둔다
   var AS_TYPE = (function () { try { var v = new URLSearchParams(location.search).get('as'); return /^(playback|ambient|transient|transient-solo|play-and-record)$/.test(v || '') ? v : 'playback'; } catch (e) { return 'playback'; } })();   // 12-02 아이폰 시험용: ?as=play-and-record 등으로 소리 방식을 바꿔 봄(기본 playback = 무음 모드여도 들림)
-  function actx() { try { if (navigator.audioSession && navigator.audioSession.type !== AS_TYPE) navigator.audioSession.type = AS_TYPE; } catch (e) {}   /* 12-02 사용자 "무음 모드여도 들리게 다시 해줘": ambient → 다시 playback(무음 스위치와 상관없이 들림, 대신 재생 표시가 뜨고 듣던 음악이 멈춤) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
+  var AS_REL = (function () { try { return new URLSearchParams(location.search).get('rel') === '1'; } catch (e) { return false; } })();   // 12-02 아이폰 시험용(?rel=1): 다 읽으면 소리 장치를 쉬게 해 다이내믹 아일랜드 재생 표시가 빨리 사라지는지 봄
+  function asRelease() { if (!AS_REL) return; clearTimeout(VOICE._relT); VOICE._relT = setTimeout(function () { if (VOICE.play) return; try { if (VOICE.ac && VOICE.ac.state === 'running') VOICE.ac.suspend(); } catch (e) {} try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} }, 400); }
+  function actx() { if (AS_REL) { clearTimeout(VOICE._relT); try { if (VOICE.ac && VOICE.ac.state === 'suspended') VOICE.ac.resume(); } catch (e) {} } try { if (navigator.audioSession && navigator.audioSession.type !== AS_TYPE) navigator.audioSession.type = AS_TYPE; } catch (e) {}   /* 12-02 사용자 "무음 모드여도 들리게 다시 해줘": ambient → 다시 playback(무음 스위치와 상관없이 들림, 대신 재생 표시가 뜨고 듣던 음악이 멈춤) */ if (!VOICE.ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) VOICE.ac = new C(); } return VOICE.ac; }   // 11-15 사용자: 아이폰 무음 스위치와 상관없이 볼륨 키로 듣기(오디오 세션 = 재생)
   function unlock() {
     if (DEVICE && !VOICE.relay && !VOICE.unlocked) { var z = new SpeechSynthesisUtterance(' '); z.volume = 0; speechSynthesis.speak(z); VOICE.unlocked = true; }   // 아이폰은 첫 입력 때 한 번 말해 둬야 나중에 읽는다
     var ac = actx(); if (!ac) return;
