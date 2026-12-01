@@ -6974,7 +6974,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       '<li><button type="button" data-scroll="projects">전체 보기</button></li>' +   // 11-18 히어로 분리: 프로젝트 화면으로 가는 메뉴 길
       P.map(function (p) { return '<li><button type="button" data-open="' + p.id + '">' + esc(p.name) + '</button></li>'; }).join('') + '</ul></details></li>';
     h += '<li class="mi"><button class="mrow" type="button" data-scroll="about"><span class="no">' + pad() + '</span><span>헝그리한정민</span></button></li>';
-    h += '<li class="mi"><button class="mrow" type="button" aria-disabled="true"><span class="no">' + pad() + '</span><span>연락</span></button></li>';
+    h += '<li class="mi"><button class="mrow" type="button" data-scroll="contact"><span class="no">' + pad() + '</span><span>연락하기</span></button></li>';   /* 12-02 사용자 "여기서 연락 연락하기로 바꿔주고 클릭하면 해당 페이지로 이동시켜줘"(HPP4): 전엔 누를 수 없는 줄 → 헝그리한정민 줄과 같은 길(data-scroll)로 연락 구역 */
     $('#side-pj').innerHTML = h;
     var mis = Array.prototype.slice.call(document.querySelectorAll('#side .mi')); mis.forEach(function (el, i) { el.style.setProperty('--i', i); el.style.setProperty('--n', mis.length); });
   })();
@@ -10270,7 +10270,7 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
   if (!pj.length) pj = [].map.call(list.querySelectorAll('details'), function (d) { var nm = d.querySelector('summary .nm'), a = d.querySelector('[data-open]'); return nm && a ? { id: a.getAttribute('data-open'), name: nm.textContent } : null; }).filter(Boolean);
 
   // 2) 14판(11-18): 메뉴 줄은 사이트 그대로(사용자 "햄버거 클릭했을 때 디자인은 기존 웹의 내용과 동일하게"). 다시 짜지 않고 언어 바꿈용 이름표(data-t)만 붙임
-  [].forEach.call(list.querySelectorAll('.nm, .mrow > span:not(.no), .nv-sub button'), function (n) { var k = { '프로젝트': 'pj', '헝그리한정민': 'about', '연락': 'contact', '전체 보기': 'all' }[n.textContent.trim()]; if (k && !n.children.length) n.setAttribute('data-t', k); });
+  [].forEach.call(list.querySelectorAll('.nm, .mrow > span:not(.no), .nv-sub button'), function (n) { var k = { '프로젝트': 'pj', '헝그리한정민': 'about', '연락': 'contact', '연락하기': 'contact', '전체 보기': 'all' }[n.textContent.trim()]; if (k && !n.children.length) n.setAttribute('data-t', k); });
   // 3) 두 화면으로 감쌈: 메뉴(목록 + 설정 알약) · 설정
   var views = document.createElement('div'); views.className = 'nv4-views';
   var menu = document.createElement('div'); menu.className = 'nv4-pane nv4-menu'; menu.setAttribute('aria-hidden', 'false');
@@ -10360,7 +10360,7 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
   // 7) 언어(6판, 사용자 "설정에는 영어 일본어 중국어로 설정가능하게 해줘"): 고르면 메뉴 · 설정 글이 그 언어로 바뀜. 프로젝트 이름은 그대로.
   //    사이트에 반영할 때는 답 언어(Worker 지시)와 화면 글 전체를 같이 바꿔야 함 — 시트는 메뉴 · 설정만 보여 줌
   var T = {
-    pj: ['프로젝트', 'Projects', 'プロジェクト', '项目'], all: ['전체 보기', 'View all', 'すべて見る', '查看全部'], about: ['헝그리한정민', 'About', 'プロフィール', '关于'], contact: ['연락', 'Contact', 'お問い合わせ', '联系'], set: ['설정', 'Settings', '設定', '设置'],
+    pj: ['프로젝트', 'Projects', 'プロジェクト', '项目'], all: ['전체 보기', 'View all', 'すべて見る', '查看全部'], about: ['헝그리한정민', 'About', 'プロフィール', '关于'], contact: ['연락하기', 'Contact', 'お問い合わせ', '联系'], set: ['설정', 'Settings', '設定', '设置'],
     o_lang: ['언어', 'Language', '言語', '语言'], d_lang: ['메뉴와 답 언어', 'Menu and answers', 'メニューと回答', '菜单和回答'],
     o_theme: ['화면', 'Appearance', '表示', '外观'], d_theme: ['자동은 기기 설정을 따라요', 'Auto follows your device', '自動は端末の設定に従います', '自动跟随设备设置'],
     v_theme_auto: ['자동', 'Auto', '自動', '自动'], v_theme_light: ['밝게', 'Light', 'ライト', '浅色'], v_theme_dark: ['어둡게', 'Dark', 'ダーク', '深色'],
