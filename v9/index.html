@@ -8922,7 +8922,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   pill.addEventListener('click', function () {   // 창 아래 칸의 질문창으로 보냄
     if (busy()) return;
-    var F = [].filter.call(el.querySelectorAll('form'), function (f) { return !f.hidden; })[0], I = F && F.querySelector('input[type="text"], input:not([type])');   // 창 안에 보이는 질문창(옮겨 온 첫 화면 질문창 또는 창 질문창)
+    var F = [].filter.call(ft.querySelectorAll('form'), function (f) { return !f.hidden; })[0], I = F && F.querySelector('input[type="text"], input:not([type])');   // 창 아래 칸에 보이는 질문창(옮겨 온 첫 화면 질문창 또는 창 질문창). 12-02 사용자 "화면 물어보기 기능이 연락하기 시트 때문에 막혀": 창 전체에서 찾으면 대화 답 안 연락 창(form)이 먼저 잡혀 이름 칸에 질문이 들어갔음
     if (!F || !I) return; I.value = T(Q_SEE);
     if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { cancelable: true }));
   });
