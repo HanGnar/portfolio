@@ -3684,7 +3684,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var next = ask ? [] : (Array.isArray(r.next) ? r.next : []).map(function (o) { return str(o, 40); }).filter(Boolean).slice(0, 3);
     var src = (Array.isArray(r.sources) ? r.sources : []).filter(function (x) { return x && /^https:\/\//.test(x.url); }).slice(0, 2).map(function (x) { return { title: str(x.title, 60), url: String(x.url) }; });
     var mail = r.mail && (r.mail.subject || r.mail.body) ? { subject: str(r.mail.subject, 200), body: String(r.mail.body || '').slice(0, 3000) } : null;
-    return { s: s, moods: moods, act: a ? [a.type, a.target || '', String(a.label || '연락하기').slice(0, 24)] : null, ask: ask, next: next,
+    return { s: s, moods: moods, act: a ? [a.type, String(a.target || '').replace(/[\r\n@\s]/g, '').slice(0, 60), String(a.label || '연락하기').replace(/[\r\n]/g, ' ').slice(0, 24)] : null, ask: ask, next: next,
       img: r.image && IMG[r.image] ? r.image : null, src: src, mail: mail, file: cleanFile(r.file) };
   }
   var FORMS = ['p', 'line', 'para', 'li', 'ol', 'row'];   // 답 모양(worker.js의 SCHEMA와 같음)
@@ -3820,7 +3820,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function shape(S) {
     var out = '', prev = null;
     S.forEach(function (x, i) {
-      var f = x[2] || 'p', t = x[0].replace(/\n+/g, ' ').trim();
+      var f = x[2] || 'p', t = x[0].replace(/\n+/g, ' ').trim().replace(/^@+\s*/, '');   // 12-02 보안: 줄 맨 앞 @는 명령 줄(@src · @open)로 읽히므로 지움
       if (f === 'li' || f === 'ol') t = t.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, '');   // AI가 글에 직접 쓴 번호 · 기호는 뺀다(화면이 붙인다)
       if (f !== 'line') t += x[1].map(function (c) { return '[[' + c + ']]'; }).join('');   // 삼행시 · 시 줄에는 근거 링크를 달지 않는다
       if (f === 'row') t = '| ' + t.replace(/^\|\s*|\s*\|$/g, '') + ' |';
@@ -3874,7 +3874,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         else if (m[1] === 'ask') ask = js(m[2], null);
         else if (m[1] === 'next') nextq = (js(m[2], []) || []).filter(function (x) { return !/(상세 ?보기|받기|이동|열기|목록 ?보기)\s*$/.test(String(x)); });   // 화면 행동 문구는 이어 묻기 버튼으로 쓰지 않는다(누르면 '이동할게요'만 답했음)
         else if (m[1] === 'img') img = IMG[m[2].trim()] ? m[2].trim() : null;
-        else if (m[1] === 'src') src = js(m[2], []);
+        else if (m[1] === 'src') src = (js(m[2], []) || []).filter(function (x) { return x && /^https:\/\//.test(String(x.url || '')); }).slice(0, 2);   // 12-02 보안: https 출처만
         else if (m[1] === 'mail') mail = js(m[2], null);
         else if (m[1] === 'file') file = FILEQ[+m[2]] ? +m[2] : null;
         else if (!act) act = [m[1], m[2].trim()];
