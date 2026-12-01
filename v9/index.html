@@ -8007,6 +8007,59 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 @media (any-pointer: coarse) { .hgb-go { position: relative; } .hgb-go::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; } }
 @media (prefers-reduced-motion: reduce) { .hgb, .hgb.on { transition-duration: 1ms; } .hgb-m.wait::after { animation: none; width: auto; } }
 /* HG-PREFS-M{ */ .hgb:where(html[data-motion="less"], html[data-motion="less"] *), .hgb.on:where(html[data-motion="less"], html[data-motion="less"] *) {transition-duration: 1ms; } .hgb-m.wait:where(html[data-motion="less"], html[data-motion="less"] *)::after {animation: none; width: auto; } /* }HG-PREFS-M */
+/* HG-SIDE6{ · 12-02 사용자 "웹에도 반영해줘 검수 잘 하고": 사이드 대화 창 시트(디자인시스템/시트/side 디자인 6판 · 인터랙션 8판) 값을 옮김.
+   창 위를 내비 높이까지(16) · 머리 가운데 · 답은 대화 영역 시트 폰 화면처럼 글 · 생각 중은 점 세 개 + 반짝이는 글 · 질문 말풍선 대화 영역 값 · 질문창 56 · 추천 줄은 비면 접힘 · 빈 화면 바로 가기 3칸.
+   허기 이동과 답 받기 코드는 그대로. 값만 덮어씀 */
+.hgb { --hgb-fill: #FFFFFF; --hgb-ask-sh: 0 1px 3px rgba(0, 0, 0, .05), 0 8px 24px rgba(31, 75, 150, .10); --hgb-ask-sh-f: 0 1px 3px rgba(0, 0, 0, .05), 0 12px 32px rgba(31, 75, 150, .16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hgb { --hgb-fill: #2C2C2F; } }
+:root[data-theme="dark"] .hgb { --hgb-fill: #2C2C2F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hgb { --hgb-ask-sh: 0 1px 3px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); --hgb-ask-sh-f: 0 1px 3px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .45); } }
+:root[data-theme="dark"] .hgb { --hgb-ask-sh: 0 1px 3px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); --hgb-ask-sh-f: 0 1px 3px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .45); }   /* 어두운 화면은 파란 그림자 대신 검은 그림자 */   /* 어두운 화면: 질문창 · 바로 가기 · 추천 알약이 창 바탕(#1C1C1E)에 묻히지 않게 */
+@media (min-width: 1180px) { .hgb { top: calc(env(safe-area-inset-top, 0px) + 16px); } }   /* 가운데 내비와 겹치지 않는 넓이에서만 내비 높이까지 */
+.hgb-hd { position: relative; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 56px 10px; text-align: center; border-bottom-color: transparent; transition: border-color var(--ui-d2) var(--ui-ease-out); }
+.hgb.scrolled .hgb-hd { border-bottom-color: var(--ui-sep); }
+.hgb-av { width: 56px; height: 48px; }
+#hugi-panel { --hg-w: 52px; }   /* 시트 머리 허기 크기(56 칸에 몸 52) */
+.hgb-x { position: absolute; top: 10px; right: 10px; margin: 0; color: var(--ui-label-2); }
+.hgb-log { padding: 8px 20px 16px; gap: 20px; }
+.hgb-m { max-width: 100%; font-size: 17px; line-height: 1.7; letter-spacing: -.012em; }
+.hgb-m.q { max-width: 88%; padding: var(--ui-bubble-pad); border-radius: var(--ui-bubble-r); background: var(--ui-bubble-bg); }
+.hgb-m.a::before { margin-bottom: 8px; }
+.hgb-m.wait { display: block; color: var(--ui-label-3); font-size: 15px; line-height: 1.5; letter-spacing: -.008em; }
+.hgb-m.wait::after { content: none; }
+.hgb-m.wait .dots { display: inline-flex; gap: 4px; margin-right: 10px; vertical-align: middle; }
+.hgb-m.wait .dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--ui-label-3); animation: hgbDot2 1s ease-in-out infinite; }
+.hgb-m.wait .dots i:nth-child(2) { animation-delay: .15s; } .hgb-m.wait .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes hgbDot2 { 0%, 100% { opacity: .35; } 50% { opacity: 1; transform: translateY(-3px); } }
+.hgb-shim { background: linear-gradient(90deg, var(--ui-label-3) 0%, var(--ui-label) 50%, var(--ui-label-3) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hgbShim 1.6s linear infinite; }
+@keyframes hgbShim { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.hgb-hi { display: grid; gap: 20px; }
+.hgb-hi h3 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.018em; color: var(--ui-label); }
+.hgb-hi h3 span { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: -.008em; color: var(--ui-label-2); }
+.hgb-qk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hgb-qk button { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 12px 12px; border: 0; border-radius: 16px; background: var(--hgb-fill); box-shadow: var(--ui-card-sh); color: var(--ui-label); text-align: left; font: inherit; cursor: pointer;
+  transition: transform var(--ui-d3) var(--ui-spring), box-shadow var(--ui-d2) var(--ui-ease-out); -webkit-tap-highlight-color: transparent; }
+.hgb-qk button:active { transform: var(--ui-press); transition-duration: var(--ui-d1); }
+@media (hover: hover) { .hgb-qk button:hover { transform: translateY(-2px); box-shadow: var(--ui-card-sh-hi); } }
+.hgb-qk button:focus-visible { outline: 2px solid var(--ui-label-3); outline-offset: 2px; }
+.hgb-qk .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--ui-bg-2); }
+.hgb-qk svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.hgb-qk b { font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -.008em; }
+.hgb-qk small { margin-top: -6px; font-size: 12px; line-height: 1.4; color: var(--ui-label-3); }
+.hgb-ft { gap: 0; }
+.hgb-cw { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--ui-d3) var(--ui-ease-out); }
+.hgb-cw.off { grid-template-rows: 0fr; }
+.hgb-cw > div { min-height: 0; overflow: hidden; margin: 0 -16px; }
+.hgb-chips { margin: 0; padding: 3px 16px 15px; -webkit-mask: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 32px), transparent); mask: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 32px), transparent); }
+.hgb-chip { background: var(--hgb-fill); }
+.hgb-f { gap: 10px; height: 56px; padding: 0 8px 0 18px; border-radius: 28px; background: var(--hgb-fill); box-shadow: var(--hgb-ask-sh); transition: box-shadow var(--ui-d2) var(--ui-ease-out); }
+.hgb-f:focus-within { box-shadow: var(--hgb-ask-sh-f); }
+.hgb-in { height: 100%; font-size: 17px; letter-spacing: -.012em; }
+.hgb-go { width: 44px; height: 44px; background: var(--ui-send-bg, #1D1D1F); color: var(--ui-send-fg, #fff); opacity: 0; transform: scale(.4); margin-left: -10px; pointer-events: none;
+  transition: opacity var(--ui-d2) var(--ui-ease-out), transform var(--ui-d3) var(--ui-spring), margin var(--ui-d3) var(--ui-spring); }
+.hgb.has .hgb-go { opacity: 1; transform: none; margin-left: 0; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .hgb-cw, .hgb-go { transition-duration: 1ms; } .hgb-m.wait .dots i, .hgb-shim { animation: none; } }
+/* }HG-SIDE6 */
 /* 프로젝트 상세(화면을 덮는 판)를 보는 동안에도 허기 버튼으로 이어서 물을 수 있게 내비를 상세 위로. 모바일은 상세의 "← 프로젝트 목록"과 겹치지 않게 메뉴 · 허기만 오른쪽에 */
 html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메뉴 판(46) 뒤로 숨어 X를 못 누름 → 홈과 같은 50 */
 @media (max-width: 640px) { .dbar .back { width: 40px; height: 40px; margin-left: -8px; justify-content: center; gap: 0; font-size: 0; border-radius: 50%; } .dbar .back .ms { font-size: 22px; } .dbar .t { display: none; } }   /* 11-18: 폰 상세도 내비 버튼 그대로(홈 · 소리 숨김 없앰) → 뒤로는 화살표 원(이름은 화면 읽기용으로 남음) */
@@ -8016,26 +8069,29 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   var btn = document.getElementById('g-ai'); if (!btn) return;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var el = document.createElement('div'); el.className = 'hgb'; el.id = 'hgb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '허기와 대화'); el.hidden = true;
-  el.innerHTML = '<div class="hgb-hd"><div class="hgb-av"><div id="hugi-panel" aria-hidden="true"></div></div><div class="hgb-who"><b>허기</b><span>한정민 님의 비서</span></div>' +
+  el.innerHTML = '<div class="hgb-hd"><div class="hgb-av"><div id="hugi-panel" aria-hidden="true"></div></div><div class="hgb-who"><b>허기</b><span class="hgb-st">한정민 님의 비서</span></div>' +
     '<button class="hgb-x" type="button" aria-label="대화 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<div class="hgb-log" aria-live="polite"></div>' +
-    '<div class="hgb-ft"><div class="hgb-chips" role="group" aria-label="추천 질문"></div>' +
-    '<form class="hgb-f" autocomplete="off"><input class="hgb-in" type="text" maxlength="500" placeholder="더 물어보세요" aria-label="허기에게 더 물어보기">' +
+    '<div class="hgb-ft"><div class="hgb-cw"><div><div class="hgb-chips" role="group" aria-label="추천 질문"></div></div></div>' +
+    '<form class="hgb-f" autocomplete="off"><input class="hgb-in" type="text" maxlength="500" placeholder="헝그리한정민에 대해 물어보기" aria-label="헝그리한정민에 대해 물어보기">' +
     '<button class="hgb-go" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button></form></div>';
   document.body.appendChild(el);
   var log = el.querySelector('.hgb-log'), form = el.querySelector('.hgb-f'), inp = el.querySelector('.hgb-in');
   var open = false, busy = false, hideT = 0, PH = null;
   var chipsBox = el.querySelector('.hgb-chips'), face = el.querySelector('#hugi-panel');
-  function mood(k) { try { if (PH) { if (k === 'typing') PH.typing(); else PH.set(k); } } catch (e) {} }
+  function mood(k) { try { if (PH) { if (k === 'typing') PH.typing(); else PH.set(k); } } catch (e) {}
+    var st = el.querySelector('.hgb-st'); if (st && k !== 'typing' && k !== 'wave') { st.textContent = k === 'thinking' ? '생각 중이에요' : k === 'speaking' ? '답하는 중이에요' : '한정민 님의 비서'; st.classList.toggle('hgb-shim', k === 'thinking'); } }   /* HG-SIDE6: 머리 상태 줄 */
   function makeFace() { if (!PH && window.HUGI_MAKE) { try { PH = window.HUGI_MAKE(face, { prefix: 'hp', hello: false, bubble: false }); } catch (e) { PH = null; } } }
   window.addEventListener('load', function () { setTimeout(function () { el.style.visibility = 'hidden'; el.hidden = false; makeFace(); setTimeout(function () { if (!open) el.hidden = true; el.style.visibility = ''; }, 60); }, 1600); });   // 처음 열 때 멈칫하지 않게 미리 만든다
   function chips() {   // 마지막 답의 이어 묻기, 없으면 첫 화면 추천 질문
     var T = thread(), last = T && Array.prototype.slice.call(T.querySelectorAll(':scope > .ans')).pop(), qs = [];
     if (last) qs = Array.prototype.map.call(last.querySelectorAll('.nextq button'), function (x) { return (x.textContent || '').trim(); }).filter(Boolean);
     if (!qs.length && window.HG_MAIN && window.HG_MAIN.presets) qs = window.HG_MAIN.presets();
+    if (log.querySelector('.hgb-hi')) { var QK = ['한정민 님을 30초로 요약해 줘', '대표 프로젝트가 뭐예요?', '연락하고 싶어요']; qs = qs.filter(function (q) { return QK.indexOf(q) < 0; }); }   /* HG-SIDE6: 빈 화면에서는 바로 가기 3칸과 같은 질문을 추천에서 뺌 */
     chipsBox.textContent = ''; qs.forEach(function (q) { var c = document.createElement('button'); c.type = 'button'; c.className = 'hgb-chip'; c.textContent = q; chipsBox.appendChild(c); });
-    chipsBox.scrollLeft = 0;
+    chipsBox.scrollLeft = 0; cw();
   }
+  function cw() { var w = el.querySelector('.hgb-cw'); if (!w) return; var off = !chipsBox.children.length, bot = log.scrollTop + log.clientHeight >= log.scrollHeight - 24; w.classList.toggle('off', off); if (!off && bot) [60, 200, 340].forEach(function (t) { setTimeout(function () { log.scrollTop = log.scrollHeight; }, t); }); }   /* HG-SIDE6: 추천이 비면 줄 높이를 접음, 펼칠 때 맨 아래였으면 마지막 답이 가려지지 않게 따라 내림 */
   function fly(on, instant) { try { if (window.HG_PANELFLY) window.HG_PANELFLY(on, face, el, instant); } catch (e) {} }
   function orb(k) { try { if (window.HUGI_ORB) { if (k === 'typing') window.HUGI_ORB.typing(); else window.HUGI_ORB.set(k); } } catch (e) {} }
   function thread() { return document.getElementById('thread'); }
@@ -8059,7 +8115,9 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     });
     var qi = 0, start = 0; for (var i = items.length - 1; i >= 0; i--) if (items[i][0] === 'q' && ++qi === 3) { start = i; break; }
     items.slice(start).forEach(function (x) { add(x[0], x[1]); });
-    if (!items.length) add('a hi', '무엇이 궁금하세요? 짧게 물어보면 바로 답할게요.');
+    if (!items.length) { var hi = document.createElement('div'); hi.className = 'hgb-hi hi';   /* HG-SIDE6: 빈 화면 인사 + 바로 가기 3칸 */
+      hi.innerHTML = '<h3>무엇이 궁금하세요?<span>한정민 님 자료에 있는 것만 답해요.</span></h3><div class="hgb-qk"><button type="button" data-q="한정민 님을 30초로 요약해 줘"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5M9.5 13h6M9.5 16.5h6"/></svg></span><b>30초 요약</b><small>직무 · 학교 · 성과</small></button><button type="button" data-q="대표 프로젝트가 뭐예요?"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg></span><b>대표 프로젝트</b><small>코레일톡</small></button><button type="button" data-q="연락하고 싶어요"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span><b>연락하기</b><small>메일 · 이력서</small></button></div>';
+      log.appendChild(hi); }
     log.scrollTop = log.scrollHeight;
   }
   function show(on, instant) {
@@ -8086,7 +8144,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (M.busy()) { add('a err', '위 대화에서 답하는 중이에요. 끝나면 다시 물어봐 주세요.'); log.scrollTop = log.scrollHeight; return; }
     busy = true; inp.value = ''; el.classList.remove('has');
     log.querySelectorAll('.hi').forEach(function (n) { n.remove(); });
-    add('q', q); var a = add('a wait', '생각 중'); log.scrollTop = log.scrollHeight; chipsBox.textContent = ''; mood('thinking');
+    add('q', q); var a = add('a wait', ''); a.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="hgb-shim">자료를 찾는 중</span>'; log.scrollTop = log.scrollHeight; chipsBox.textContent = ''; cw(); mood('thinking');
     var T0 = thread(), n0 = T0 ? T0.querySelectorAll(':scope > .ans').length : 0, t0 = Date.now(), seen = false;
     openChatQuiet();
     try { M.ask(q); } catch (err) { busy = false; chips(); mood('idle'); a.className = 'hgb-m a err'; a.textContent = '지금은 답하기 어려워요. 잠시 뒤 다시 물어봐 주세요.'; return; }
@@ -8103,6 +8161,12 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     })();
   });
   inp.addEventListener('input', function () { el.classList.toggle('has', !!inp.value.trim()); if (!busy && inp.value) { orb('typing'); mood('typing'); } });
+  log.addEventListener('click', function (e) { var b = e.target.closest('.hgb-qk button'); if (!b || busy) return; inp.value = b.dataset.q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });   /* HG-SIDE6: 바로 가기 */
+  log.addEventListener('scroll', function () { el.classList.toggle('scrolled', log.scrollTop > 2); }, { passive: true });
+  el.addEventListener('wheel', function (e) {   /* HG-SIDE6: 머리 · 아래 칸 위에서 굴려도 대화 칸만 움직이고 뒤 화면은 그대로(대화 칸 안은 브라우저 기본) */
+    var dy = e.deltaY, t = e.target; if (t.closest && t.closest('.hgb-chips') && Math.abs(e.deltaX) > Math.abs(dy)) return;
+    var can = dy < 0 ? log.scrollTop > 0 : log.scrollTop + log.clientHeight < log.scrollHeight - 1; if (log.contains(t) && can) return; if (e.cancelable) e.preventDefault(); if (can) log.scrollTop += dy;
+  }, { passive: false });
   chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; inp.value = c.textContent; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); });
   el.querySelector('.hgb-x').addEventListener('click', function () { show(false); });
   document.addEventListener('hg-panel-land', function () { if (open && !busy) mood('wave'); });
