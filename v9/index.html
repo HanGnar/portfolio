@@ -9917,3 +9917,35 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
 })();
 </script>
 <!-- HG-I18N-END -->
+
+<style>/* HG-POWER-BEGIN · 12-02 사용자 "모버일도 최적화 해줘" · "발열이 생기더라고": 휴대폰 · 태블릿(손가락)에서는 첫 화면 바탕 빛 숨쉬기를 멈춤(그 위 유리 버튼까지 매 프레임 다시 그려 GPU가 계속 일했음). 모양은 중간 밝기로 고정 */
+@media (any-pointer: coarse) { .hero::before { animation: none; opacity: .5; } }
+/* HG-POWER-END */</style>
+<script>/* HG-POWER-BEGIN · 12-02 사용자 "모버일도 최적화 해줘" · "발열이 생기더라고": 허기 엔진은 그대로 두고 바깥에서 GSAP 시계만 관리.
+   ① 보이는 허기 무대가 하나도 없으면 시계를 재움(숨은 허기의 깜빡임 · 졸기 타이머가 시계를 깨워 상세 · 아래 화면에서도 1초에 60번 돌았음). 다시 보이면 바로 깨움.
+   ② 시계 최대 60번/초(120Hz 화면에서 두 배로 일하지 않게). gsap · hugi.js가 defer라 DOMContentLoaded 뒤에 붙음 */
+document.addEventListener('DOMContentLoaded', function () {
+  var G = window.gsap, TK = G && G.ticker; if (!TK || !TK.wake || !TK.sleep) return;
+  try { TK.fps(60); } catch (e) {}
+  var seen = typeof Set === 'function' ? new Set() : null, any = true, t = 0;
+  var wake0 = TK.wake.bind(TK);
+  TK.wake = function () { if (any) return wake0.apply(null, arguments); };   // 새 움직임이 생겨도 보이는 허기가 없으면 깨우지 않음(보이면 아래에서 깨움)
+  function show(n) { var r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
+  function check() {
+    t = 0; var st = document.querySelectorAll('.hugi-stage'), v = false;
+    for (var i = 0; i < st.length && !v; i++) if (show(st[i])) v = true;
+    if (v === any) return; any = v;
+    if (v) wake0(); else TK.sleep();
+  }
+  function soon() { if (!t) t = setTimeout(check, 120); }
+  if ('IntersectionObserver' in window) {   // 허기 무대가 화면에 들고 날 때(가림 · display none 포함)
+    var io = new IntersectionObserver(soon);
+    var watch = function () { document.querySelectorAll('.hugi-stage').forEach(function (n) { if (seen && !seen.has(n)) { seen.add(n); io.observe(n); } }); };
+    watch(); setTimeout(watch, 3000);
+  }
+  new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: false });   // 아래 화면 · 메뉴 · 대화 창이 바뀔 때
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { any = !any; check(); } });
+  setInterval(check, 2000);   // 놓친 경우 대비(가벼운 확인)
+  check();
+});
+/* HG-POWER-END */</script>
