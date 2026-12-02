@@ -7267,9 +7267,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (!st.on) { st.on = true; st.y0 = scrollY; st.ox = innerWidth / 2 - el.getBoundingClientRect().left; st.oy = fixed ? 0 : scrollY - panDocTop(el); st.fixed = fixed; }
     if (st.vw !== innerWidth) { st.vw = innerWidth; st.ox = innerWidth / 2; }
     el.style.transformOrigin = st.ox.toFixed(1) + 'px ' + st.oy.toFixed(1) + 'px'; el.style.scale = String(z.k); el.style.translate = z.dx + 'px 0px';
-    if (fixed) { var bg = getComputedStyle(el).backgroundColor; el.style.boxShadow = '0 0 0 260px ' + (/rgba\(.*, 0\)|transparent/.test(bg) ? 'var(--ui-bg, #FBFBFD)' : bg); }   // 줄어든 화면 아래 · 옆 빈 자리에 뒤 화면이 비치지 않게
+    if (fixed) { el.style.height = Math.ceil(innerHeight / z.k) + 'px';   /* 줄어든 만큼 높이를 늘려 화면 아래가 비지 않게(HPP3 확인: 900에서 831까지만 찼음) */
+      var bg = getComputedStyle(el).backgroundColor; el.style.boxShadow = '0 0 0 260px ' + (/rgba\(.*, 0\)|transparent/.test(bg) ? 'var(--ui-bg, #FBFBFD)' : bg); }   // 줄어든 화면 아래 · 옆 빈 자리에 뒤 화면이 비치지 않게
   }
-  function panScaleClear(el) { el.style.transformOrigin = el.style.scale = el.style.translate = el.style.boxShadow = el.style.marginBottom = ''; el._pz = null; if (el._pz2) { try { el._pz2.cancel(); } catch (e) {} el._pz2 = null; } }
+  function panScaleClear(el) { el.style.transformOrigin = el.style.scale = el.style.translate = el.style.boxShadow = el.style.marginBottom = el.style.height = ''; el._pz = null; if (el._pz2) { try { el._pz2.cancel(); } catch (e) {} el._pz2 = null; } }
   function panAnim(el, from, to, d) { try { if (el._pz2) el._pz2.cancel(); } catch (e) {} el._pz2 = el.animate([from, to], { duration: d, easing: 'cubic-bezier(.37, 0, .63, 1)' });
     el._pz2.onfinish = function () { el._pz2 = null; }; }
   function panCur(el) { var c = getComputedStyle(el); return { scale: c.scale === 'none' ? '1' : c.scale, translate: c.translate === 'none' ? '0px 0px' : c.translate }; }
