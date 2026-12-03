@@ -4253,9 +4253,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var src = (Array.isArray(r.sources) ? r.sources : []).filter(function (x) { return x && /^https:\/\//.test(x.url); }).slice(0, 2).map(function (x) { return { title: str(x.title, 60), url: String(x.url) }; });
     var mail = r.mail && (r.mail.subject || r.mail.body) ? { subject: str(r.mail.subject, 200), body: String(r.mail.body || '').slice(0, 3000) } : null;
     return { s: s, moods: moods, act: a ? [a.type, String(a.target || '').replace(/[\r\n@\s]/g, '').slice(0, 60), String(a.label || '연락하기').replace(/[\r\n]/g, ' ').slice(0, 24)] : null, ask: ask, next: next,
-      img: r.image && IMG[r.image] ? r.image : null, imgs: hgImgs(r.images), src: src, mail: mail, file: cleanFile(r.file) };
+      img: r.image && IMG[r.image] ? r.image : null, imgs: hgImgs(r.images), show: hgShow(r.show), src: src, mail: mail, file: cleanFile(r.file) };
   }
   /* HG-DETAIL 12-03 사용자 "필요할 때 아 이건 있으면 잘 이해하고 좋겠네 하는 상황에서 보여줘": 서버가 고른 장표 · 사진 여러 장(2장 이상이면 기존 넘겨 보기) */
+  function hgShow(a) { return (Array.isArray(a) ? a : []).filter(function (x, i, l) { return /^(profile|projects|video|skills)$/.test(x) && l.indexOf(x) === i; }).slice(0, 2); }   /* HG-BRAIN 12-03: 무엇을 펼칠지 서버(대화 맥락)가 정함 */
   function hgImgs(a) { var o = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x); if (IMG[x] && o.indexOf(x) < 0) o.push(x); }); return o.slice(0, 4); }
   var FORMS = ['p', 'line', 'para', 'li', 'ol', 'row'];   // 답 모양(worker.js의 SCHEMA와 같음)
   var MOOD_OK = ['welcome', 'sure', 'think', 'oops', 'shy', 'play', 'calm', 'alert', 'bye', 'sad', 'angry', 'proud', 'moved', 'excited', 'nervous', 'panic', 'sulky', 'unsure', 'private'];   // worker.js MOODS와 같게
@@ -4420,6 +4421,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (r.next && r.next.length) t += '\n@next ' + JSON.stringify(r.next);
     if (r.img) t += '\n@img ' + r.img;
     if (r.imgs && r.imgs.length > 1) t += '\n@imgs ' + JSON.stringify(r.imgs);
+    if (r.show && r.show.length) t += '\n@show ' + JSON.stringify(r.show);
     if (r.src && r.src.length) t += '\n@src ' + JSON.stringify(r.src);
     if (r.mail) t += '\n@mail ' + JSON.stringify(r.mail);
     if (r.file) { FILEQ.push(r.file); t += '\n@file ' + (FILEQ.length - 1); }
@@ -4442,10 +4444,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   // 답 글 → 화면: 문단 · 근거 링크 · 동작 줄 분리
   function parse(raw) {
-    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, ask = null, nextq = [], img = null, imgs = [], src = [], mail = null, retry = false;
+    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, ask = null, nextq = [], img = null, imgs = [], show = [], src = [], mail = null, retry = false;
     var js = function (x, d) { try { return JSON.parse(x); } catch (e) { return d; } };
     lines.forEach(function (l) {
-      var m = l.trim().match(/^@(open|filter|scroll|contact|ask-team|ask|next|imgs|img|src|mail|file|retry)\b\s*(.*)$/);
+      var m = l.trim().match(/^@(open|filter|scroll|contact|ask-team|ask|next|imgs|img|show|src|mail|file|retry)\b\s*(.*)$/);
       if (m) {
         if (m[1] === 'retry') retry = true;   // 11-15 시트 14단계: 답이 안 와 미리 쓴 안내로 끝난 답 → 다시 보내기
         else if (m[1] === 'ask-team') askTeam = true;
@@ -4453,6 +4455,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         else if (m[1] === 'next') nextq = (js(m[2], []) || []).filter(function (x) { return !/(상세 ?보기|받기|이동|열기|목록 ?보기)\s*$/.test(String(x)); });   // 화면 행동 문구는 이어 묻기 버튼으로 쓰지 않는다(누르면 '이동할게요'만 답했음)
         else if (m[1] === 'img') img = IMG[m[2].trim()] ? m[2].trim() : null;
         else if (m[1] === 'imgs') imgs = hgImgs(js(m[2], []));
+        else if (m[1] === 'show') show = hgShow(js(m[2], []));
         else if (m[1] === 'src') src = (js(m[2], []) || []).filter(function (x) { return x && /^https:\/\//.test(String(x.url || '')); }).slice(0, 2);   // 12-02 보안: https 출처만
         else if (m[1] === 'mail') mail = js(m[2], null);
         else if (m[1] === 'file') file = FILEQ[+m[2]] ? +m[2] : null;
@@ -4499,7 +4502,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         return '<tr class="sn" data-sn="' + (plain ? k++ : -1) + '">' + r.map(function (c) { return '<' + cell + '>' + cite(c) + '</' + cell + '>'; }).join('') + '</tr>';
       }).join('') + '</table></div>' + tblBtns() + '</div>';
     }).join('');
-    return { html: html, act: act, askTeam: askTeam, said: said, file: file, ask: ask, next: nextq, imgs: imgs, img: img, src: src, mail: mail, retry: retry };
+    return { html: html, act: act, askTeam: askTeam, said: said, file: file, ask: ask, next: nextq, imgs: imgs, show: show, img: img, src: src, mail: mail, retry: retry };
   }
   function actLabel(a) {
     if (a[0] === 'open' && BY[a[1]]) return BY[a[1]].name + ' 자세히 보기';
@@ -4558,7 +4561,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var h = hsTail0.apply(this, arguments);
     try {
       var qs = TH ? TH.querySelectorAll('.msg-q') : [], q = qs.length ? qs[qs.length - 1].textContent : '';
-      if (!HS_VID_Q.test(q)) return h;
+      if (!HS_VID_Q.test(q) && !(r.show && r.show.indexOf('video') > -1)) return h;
       var txt = q + ' ' + (r.said || '') + ' ' + (r.html || '');
       var v = HS_VIDS.filter(function (x) { return x.proj.test(txt) || (r.img && x.img.test(r.img)); })[0];
       if (!v) return h;
@@ -4582,7 +4585,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var h = hsKwTail0.apply(this, arguments);
     try {
       var qs = TH ? TH.querySelectorAll('.msg-q') : [], q = qs.length ? qs[qs.length - 1].textContent : '';
-      if (!HS_KW_Q.test(q)) return h;
+      if (!(HS_KW_Q.test(q) || (r.show && r.show.indexOf('skills') > -1))) return h;
       if (Object.keys(BY).some(function (k) { return BY[k] && BY[k].name && q.indexOf(BY[k].name) >= 0; }) || /parallax|패럴랙스|페럴렉스|롯데|lotte/i.test(q)) return h;
       var id = 'hk' + Date.now().toString(36);
       var pane = function (G, n) {
@@ -5890,7 +5893,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       final: x.final !== false, preset: !!x.preset || !!r.retry, mood: x.mood || null,
       text: said.join(' '), first2: said.slice(0, 2).join(' '), rows: tables.length ? Math.max.apply(null, tables) : 0, cites: cites,
       act: r.act || null, ask: r.ask && r.ask.options && r.ask.options.length >= 2 ? r.ask : null, askTeam: !!r.askTeam,
-      mail: r.mail || null, src: r.src || [], img: r.img || null, imgs: r.imgs || [], file: r.file != null ? 'file' : null,
+      mail: r.mail || null, src: r.src || [], img: r.img || null, imgs: r.imgs || [], show: r.show || [], file: r.file != null ? 'file' : null,
       hs: r.hs || {}, stopped: x.stopped || null, partialLen: x.partialLen || 0
     };
   }
@@ -6047,8 +6050,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
     // 한정민 소개 답(한 대화에 한 번)
     if (!dataFor('profile', inp)) no('profile', 'no-data');
-    else if (!(RE.SUBJ.test(q) && RE.WHO.test(q))) no('profile', 'no-intent');
-    else if (RE.WHO_EXCL.test(q)) no('profile', 'excluded-words');
+    else if (!(RE.SUBJ.test(q) && RE.WHO.test(q)) && !has(a.show, 'profile')) no('profile', 'no-intent');
+    else if (RE.WHO_EXCL.test(q) && !has(a.show, 'profile')) no('profile', 'excluded-words');
     else if (priv) no('profile', 'block:private');
     else if (ctx.profileShown) no('profile', 'repeat');
     else if (morum) no('profile', 'answer-unknown');
@@ -6100,6 +6103,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (wantA) { route = 'A'; cand = uniq(filP.concat(actP, citedP, saidP)).slice(0, NUM.CARDS_MAX); }
     else if (wantB) { route = 'B'; cand = has(actP, named[0]) || has(citedP, named[0]) || has(saidP, named[0]) ? [named[0]] : []; }
     else if (wantC) { route = 'C'; cand = uniq(citedP.concat(saidP)).slice(0, NUM.CARDS_EXP_MAX); }
+    if (!route && has(a.show, 'projects')) { route = 'E'; cand = uniq(filP.concat(actP, saidP, citedP)).slice(0, NUM.CARDS_MAX); if (!cand.length) cand = (d.projects || []).map(function (p) { return p.id; }).slice(0, NUM.CARDS_MAX); }   /* HG-BRAIN */
     if (!route) no('cards', 'no-intent');
     else if (!cand.length) no('cards', 'no-data');
     else if (RE.RISK.test(q)) no('cards', 'block:risk');
