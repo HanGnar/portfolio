@@ -7004,7 +7004,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       try { navigator.clipboard.writeText(t.dataset.copy).then(function () { done(true); }, function () { done(false); }); } catch (err) { done(false); }
     }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && uiEsc()) return;   // 11-15: 판(이미지 → 표) · 근거 카드가 열려 있으면 맨 위 하나만 닫음
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (e.__hgEsc || uiEsc())) return;   // 11-15: 판(이미지 → 표) · 근거 카드가 열려 있으면 맨 위 하나만 닫음
     if (e.key === 'Escape' && $('#side').classList.contains('on')) { sideOpen(false); return; } if (e.key === 'Escape' && !D.hidden) closeDetail(); });
   // 사이드 탭(GNB ③): 프로젝트마다 구성(섹션)을 펼쳐 바로 그 칸으로 간다
   (function () {
@@ -9822,7 +9822,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; sendQ(c.textContent); });
   el.querySelector('.hgb-x').addEventListener('click', function () { show(false); });
   document.addEventListener('hg-panel-land', function () { if (open && !busy) mood('wave'); });
-  document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') { if (document.querySelector('.ui-lb:not([hidden]), .ui-tv:not([hidden]), .hs-vlb:not([hidden]), .hs-mv:not([hidden])')) return; show(false); } }, true);   /* 12-03 크게 보기가 열려 있으면 그것만 닫음 */
+  document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') { if (document.querySelector('.ui-lb:not([hidden]), .ui-tv:not([hidden]), .hs-vlb:not([hidden]), .hs-mv:not([hidden]), .ui-tip.show, #side.on')) return; e.__hgEsc = 1; if (e.isComposing || document.querySelector('.askbox.open')) return; show(false); } }, true);   /* 12-03 맨 위 하나만: 크게 보기 · 근거 카드 · 메뉴 · 추천 목록이 열려 있으면 그것만, 아니면 창만(상세는 다음 Esc) */
   window.addEventListener('scroll', function () { if (open && atHero() && !busy) show(false); }, { passive: true });
   var menu = document.getElementById('g-menu'); if (menu) menu.addEventListener('click', function () { show(false, open ? 'menu' : true); });   // 메뉴도 허기가 버튼에서 나가므로 대화 창의 허기는 바로 제자리로 · HG-PANMENU: 창이 열려 있으면 허기는 창 자리에서 메뉴로 바로 날아가고 창은 원래 닫히는 움직임으로
   window.HG_BUBBLE = {
