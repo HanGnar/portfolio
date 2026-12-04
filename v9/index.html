@@ -9263,14 +9263,36 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
       if (q.top < e.bottom - 4 && q.bottom > e.top + 4) { if (q.left >= e.right - 2) pr = Math.min(pr, q.left - e.right < 4 ? -8 : Math.max(0, (q.left - e.right) / 2)); if (q.right <= e.left + 2) pl = Math.min(pl, Math.max(8, (e.left - q.right) / 2)); }
       if (q.left < e.right - 4 && q.right > e.left + 4) { if (q.top >= e.bottom - 2) pb = Math.min(pb, Math.max(0, (q.top - e.bottom) / 2)); if (q.bottom <= e.top + 2) pt = Math.min(pt, Math.max(0, (e.top - q.bottom) / 2)); } });
     var x = Math.max(A.l - 8, r.x - pl), y = Math.max(6, r.y - pt), x2 = Math.min(A.r + 8, r.x + r.w + pr), y2 = Math.min(A.b + 64, r.y + r.h + pb); return { x: x, y: y, w: Math.max(20, x2 - x), h: Math.max(20, y2 - y) }; }
-  function seat(b) {
-    var A = area(), bw = Math.min(380, bub.offsetWidth || 340), under = b.y - A.t < RISE - 34, x = b.x + Math.min(64, b.w / 2), right = x + 46 + bw > A.r;
+  function seat(b, m) {   // m = 고른 자리 {v: 'up' 위 | 'down' 아래, h: 'l' 왼쪽 | 'r' 오른쪽}, 없으면 예전 규칙
+    var A = area(), bw = Math.min(380, bub.offsetWidth || 340), under = m ? m.v === 'down' : b.y - A.t < RISE - 34, x = b.x + Math.min(64, b.w / 2), right = (m && m.h === 'r') || x + 46 + bw > A.r;
     if (right) x = Math.min(A.r - 50, Math.max(b.x + b.w - 64, b.x + b.w / 2)); x = Math.max(A.l + 46, x);
     return { x: x, y: under ? Math.min(A.b - 8, b.y + b.h + 14 + FW * .92) : b.y + 2, right: right, under: under, b: b };
   }
-  function putBub(s) {
+  function bubAt(s) {
     var A = area(), w = bub.offsetWidth, h = bub.offsetHeight, x = s.right ? s.x - 50 - w : s.x + 50, y = s.under ? s.y - FW * .62 - h / 2 + 10 : s.y - 14 - h;
-    x = Math.max(A.l, Math.min(A.r - w, x)); y = Math.max(A.t + 4, Math.min(A.b - h, y)); bub.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; bub.style.setProperty('--ox', s.right ? '100%' : '0%');
+    x = Math.max(A.l, Math.min(A.r - w, x)); y = Math.max(A.t + 4, Math.min(A.b - h, y)); return { x: x, y: y, w: w, h: h };
+  }
+  function putBub(s) { var q = bubAt(s); bub.style.transform = 'translate(' + Math.round(q.x) + 'px,' + Math.round(q.y) + 'px)'; bub.style.setProperty('--ox', s.right ? '100%' : '0%'); }
+  /* 12-04 HG-GUIDEFIT: 허기 · 말풍선이 제목 같은 글자를 덮지 않게, 굴린 뒤 화면에 보일 글 조각을 재서 위 · 아래 · 왼쪽 · 오른쪽 중 덜 덮는 자리를 고름(큰 글자 · 짚는 칸 안 글자는 더 무겁게) */
+  var mode = null;
+  function texts(c, dy) {
+    var out = [], A = area(), z = zoom(c) || 1, f = c.kf ? c.kf.getBoundingClientRect() : null, W = c.doc.defaultView, root = c.kf ? c.doc.body : c.D, k = 0, n, rg = c.doc.createRange(), tw = c.doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var sc = function (r) { return f ? { x: f.left + r.left * z, y: f.top + r.top * z - dy, w: r.width * z, h: r.height * z } : { x: r.left, y: r.top - dy, w: r.width, h: r.height }; };
+    while ((n = tw.nextNode()) && k < 6000) { k++; if (!/\S/.test(n.nodeValue)) continue; var p = n.parentElement; if (!p) continue;
+      var pr = sc(p.getBoundingClientRect()); if (!pr.w || pr.y > A.b + 40 || pr.y + pr.h < A.t - 40 || pr.x > A.r || pr.x + pr.w < A.l) continue;
+      var cs = W.getComputedStyle(p); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; var fs = (parseFloat(cs.fontSize) || 14) * (f ? z : 1);
+      rg.selectNodeContents(n); [].forEach.call(rg.getClientRects(), function (r) { if (r.width < 2) return; var q = sc(r); q.f = fs; q.el = p; out.push(q); }); }
+    return out;
+  }
+  function ov(a, b) { var w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return w > 0 && h > 0 ? w * h : 0; }
+  function pick(b, el, tx) {
+    var A = area(), best = null, bc = 1e18;
+    [{ v: 'up', h: 'l' }, { v: 'up', h: 'r' }, { v: 'down', h: 'l' }, { v: 'down', h: 'r' }].forEach(function (m, i) {
+      if (m.v === 'up' && b.y - A.t < RISE - 34) return; if (m.v === 'down' && A.b - (b.y + b.h) < FW + 30) return;
+      var s = seat(b, m), q = bubAt(s), hg = { x: s.x - FW * .45, y: s.y - FW * .95, w: FW * .9, h: FW * .9 }, c = i * 400 + (ov(q, b) + ov(hg, b) * .5) * 3;
+      tx.forEach(function (t) { var o = ov(q, t) + ov(hg, t); if (o) c += o * t.f * t.f / 256 * (el.contains(t.el) ? 4 : 1); });
+      if (c < bc) { bc = c; best = m; } });
+    return best;
   }
   function words(t) { bub.textContent = ''; t.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { bub.appendChild(document.createTextNode(' ')); return; } var s = document.createElement('span'); s.className = 'w'; s.textContent = w; bub.appendChild(s); });
     bub.style.width = ''; var rs = [].slice.call(bub.querySelectorAll('.w')), m = 0; rs.forEach(function (q) { m = Math.max(m, q.offsetLeft + q.offsetWidth); }); if (m) bub.style.width = Math.min(380, Math.ceil(m) + 19) + 'px'; }   // 말풍선 폭을 글 폭에 맞춤
@@ -9288,7 +9310,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (P && aim) { var tb = box(rect(P, aim), aim), k;
       if (hole) { if (quiet() || hole.snap) { ['x', 'y', 'w', 'h'].forEach(function (n) { hole[n] = tb[n]; hole['v' + n] = 0; }); }
         else { var st = dt / 1000; ['x', 'y', 'w', 'h'].forEach(function (n) { for (k = 0; k < 2; k++) { var v = 'v' + n, ac = -240 * (hole[n] - tb[n]) - 26 * hole[v]; hole[v] += ac * st / 2; hole[n] += hole[v] * st / 2; } }); } drawVeil(); }
-      if (stick && !jump) { var s = seat(tb); pos.x += (s.x - pos.x) * .3; pos.y += (s.y - pos.y) * .3; stick = s; putBub(s); } }
+      if (stick && !jump) { var s = seat(tb, mode); pos.x += (s.x - pos.x) * .3; pos.y += (s.y - pos.y) * .3; stick = s; putBub(s); } }
     if (jump) leap(dt);
     drawH(); if (on || jump) raf = requestAnimationFrame(tick);
   }
@@ -9314,25 +9336,31 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   function hideB() { bub.classList.remove('on'); }
   function tell() { if (cb) try { cb(); } catch (e) {} }
   function status(v) { var s = $('#hgb .hgb-st'); if (s) { s.textContent = T(v ? '화면에서 설명하는 중이에요' : '한정민 님의 비서'); s.classList.remove('hgb-shim'); } }
-  var nud = null;   // 짚을 곳 오른쪽이 대화 창 밑으로 들어가면 그 칸만 왼쪽으로 옮겼다가 떠날 때 되돌림
-  function unnudge() { if (!nud) return; var n = nud; nud = null; n.style.translate = '0px 0px'; setTimeout(function () { if (nud !== n) n.style.translate = n.style.transition = ''; }, 560); }
-  function nudge(c, el, l) { var n = l.nudge && c.doc.querySelector(l.nudge), r, over; if (!n) return 0; r = rect(c, el); over = r.x + r.w + 12 - area().r; if (over <= 0) return 0; n.style.transition = quiet() ? 'none' : 'translate .5s cubic-bezier(.37, 0, .63, 1)'; n.style.translate = (-over / (zoom(c) || 1)).toFixed(1) + 'px 0px'; nud = n; return over; }
+  var nud = null;   // 짚을 곳이 대화 창 밑이나 화면 왼쪽 밖으로 나가면 그 줄 전체가 보이는 칸(화면 왼쪽 ~ 대화 창 앞)에 들어오게 줄이고 옮겼다가 떠날 때 되돌림
+  function unnudge() { if (!nud) return; var n = nud; nud = null; n.style.translate = '0px 0px'; n.style.scale = '1'; setTimeout(function () { if (nud !== n) n.style.translate = n.style.scale = n.style.transition = n.style.transformOrigin = ''; }, 560); }
+  function nudge(c, el, l) {
+    var n = l.nudge && c.doc.querySelector(l.nudge), A = area(), r, nr, s, dx, z = zoom(c) || 1, ez = 'cubic-bezier(.37, 0, .63, 1)'; if (!n) return null; r = rect(c, el); nr = rect(c, n);
+    if (r.x + r.w + 12 <= A.r && nr.x >= A.l - 2) return null;
+    s = Math.min(1, (A.r - A.l - 16) / nr.w); dx = s < 1 ? A.l + 8 - nr.x : Math.max(A.l + 8 - nr.x, Math.min(0, A.r - 12 - (r.x + r.w)));
+    n.style.transformOrigin = '0 0'; n.style.transition = quiet() ? 'none' : 'translate .5s ' + ez + ', scale .5s ' + ez; n.style.translate = (dx / z).toFixed(1) + 'px 0px'; n.style.scale = s.toFixed(4); nud = n;
+    return { x: nr.x + dx + (r.x - nr.x) * s, y: nr.y + (r.y - nr.y) * s, w: r.w * s, h: r.h * s };
+  }
   /* 한 문장 */
   function step(k) {
-    if (!on) return; timers = []; run++; stick = null; hideB(); mood('idle'); unnudge();
+    if (!on) return; timers = []; run++; stick = null; mode = null; hideB(); mood('idle'); unnudge();
     if (k >= P.lines.length) { finish(); return; }
     K = k; tell(); var o = P.lines[k], el = find(P, o.l); if (!el) { step(k + 1); return; }
     if (o.l.prep) { var pb = P.doc.querySelector(o.l.prep); if (pb && pb.getAttribute('aria-expanded') !== 'true') pb.click(); }
-    var A = area(), r = rect(P, el); r.x -= nudge(P, el, o.l); var pad = r.h < 60 ? 10 : 14, av = A.b - A.t - RISE, want = A.t + RISE + Math.max(0, (av - r.h - pad * 2) / 2) * .5 + pad, s0 = getS(P), z = zoom(P) || 1, s1 = Math.max(0, Math.min(maxS(P), s0 + (r.y - want) / z)), dy = (s1 - s0) * z, d = 0;
+    var A = area(), r = rect(P, el), nz = nudge(P, el, o.l); if (nz) r = nz; var pad = r.h < 60 ? 10 : 14, av = A.b - A.t - RISE, want = A.t + RISE + Math.max(0, (av - r.h - pad * 2) / 2) * .5 + pad, s0 = getS(P), z = zoom(P) || 1, s1 = Math.max(0, Math.min(maxS(P), s0 + (r.y - want) / z)), dy = (s1 - s0) * z, d = 0;
     if (r.y - pad >= A.t + RISE && r.y + Math.min(r.h, av) + pad <= A.b) dy = 0;   // 이미 잘 보이면 굴리지 않음
     if (Math.abs(dy) > 3) { d = quiet() ? 1 : Math.max(480, Math.min(1150, 420 + Math.abs(dy) * .4)); scr = { c: P, a: s0, b: s0 + dy / z, t: 0, d: d }; }
     if (Math.abs(dy) > 240 || !hole) veil.classList.remove('on'); else if (!quiet()) aim = el;
-    words(T(o.l.say)); var fin = box({ x: r.x, y: r.y - dy, w: r.w, h: r.h }, el), st = seat(fin), lead = Math.max(d ? d - 420 : 0, d ? 200 : 60);
+    words(T(o.l.say)); var fin = box({ x: r.x, y: r.y - dy, w: r.w, h: r.h }, el); mode = null; try { mode = pick(fin, el, texts(P, dy)); } catch (e) { mode = null; } var st = seat(fin, mode), lead = Math.max(d ? d - 420 : 0, d ? 200 : 60);
     after(lead, function () { if (jump) jump = null; flip = st.right ? -1 : 1; fly(st, 1, function () { arrive(el, o); }); });
   }
   function arrive(el, o) {
     var b = box(rect(P, el), el); aim = el; if (!hole || !veil.classList.contains('on')) { var m = Math.min(40, b.w * .1); hole = { x: b.x + m, y: b.y + m * .4, w: b.w - 2 * m, h: Math.max(12, b.h - m * .8), vx: 0, vy: 0, vw: 0, vh: 0 }; drawVeil(); }
-    veil.classList.add('on'); stick = seat(b); putBub(stick); bub.classList.add('on'); mood('speak');
+    veil.classList.add('on'); stick = seat(b, mode); putBub(stick); bub.classList.add('on'); mood('speak');
     var ws = bub.querySelectorAll('.w'), gap = 70; [].forEach.call(ws, function (w, i) { after(quiet() ? 1 : 120 + i * gap, function () { w.classList.add('on'); }); });
     var n = bub.textContent.length, say = quiet() ? 0 : ws.length * gap, read = say + Math.max(2500, 800 + n * 100) - say * .5;
     after(say + 200, function () { mood('idle'); }); after(Math.max(say + 1300, read), function () { step(K + 1); });
