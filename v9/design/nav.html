@@ -11,7 +11,7 @@
  * 설정 화면에서: HG_PREFS.apply({theme:'dark'}) (바로 반영, 저장 안 함) · HG_PREFS.set({theme:'dark'}) (반영 + 저장) */
 (function () {
   var R = document.documentElement, KEY = 'nv4-set', W = window;
-  var OK = { theme: ['auto', 'light', 'dark'], motion: ['full', 'less'], text: ['md', 'lg'] };
+  var OK = { theme: ['auto', 'light', 'dark'], motion: ['full'], text: ['md'] };   /* 12-04 설정에서 움직임 · 글자 크기를 뺌 → 예전에 저장한 줄이기 · 크게도 기본으로(기기의 움직임 줄이기 설정은 그대로 따름) */
   var cur = { theme: 'auto', motion: 'full', text: 'md' }, boot = null, ready = false;
   /* ── 움직임: matchMedia 감싸기 ── */
   var MM = W.matchMedia, mm = MM ? function (q) { return MM.call(W, q); } : null;
@@ -10634,15 +10634,12 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
     gear.innerHTML = '<svg class="gi gi-set" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + P.gear + '</svg>'; gm.parentNode.insertBefore(gear, gm); }
   var OPTS = [
     ['lang', '언어', '메뉴와 답 언어', [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh', '中文']]],
-    ['theme', '화면', '자동은 기기 설정을 따라요', [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']]],
-    ['voice', '소리', '답을 소리로 읽어 줘요', [['on', '켬'], ['off', '끔']]],
-    ['motion', '움직임', '허기와 화면 움직임', [['full', '기본'], ['less', '줄이기']]],
-    ['text', '글자 크기', '대화 글자', [['md', '기본'], ['lg', '크게']]]
-  ];
+    ['theme', '화면', '자동은 기기 설정을 따라요', [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']]]
+  ];   /* 12-04 사용자 "설정은 언어랑 화면 설정만": 소리 · 움직임 · 글자 크기 줄 뺌(소리는 위 버튼 줄에서) */
   var set = document.createElement('section'); set.className = 'nv4-pane nv4-set'; set.id = 'nv4-set'; set.setAttribute('aria-hidden', 'true'); set.setAttribute('aria-labelledby', 'nv4-set-h');
   set.innerHTML = '<div class="nv4-sh"><h2 id="nv4-set-h" data-t="set" tabindex="-1">설정</h2></div><ul class="nv4-opts">' +
     OPTS.map(function (o, k) { return '<li class="nv4-opt" style="--k:' + k + '"><div class="nv4-ol"><b id="nv4-l-' + o[0] + '" data-t="o_' + o[0] + '">' + o[1] + '</b></div><div class="nv4-seg" role="radiogroup" aria-labelledby="nv4-l-' + o[0] + '" data-k="' + o[0] + '" style="--n:' + o[3].length + ';--i:0"><span class="th" aria-hidden="true"></span>' +
-      o[3].map(function (c, i) { return '<button type="button" role="radio" data-v="' + c[0] + '"' + (o[0] === 'lang' ? ' lang="' + c[0] + '"' : ' data-t="v_' + o[0] + '_' + c[0] + '"') + ' aria-checked="' + (i === 0) + '">' + c[1] + '</button>'; }).join('') + '</div></li>'; }).join('') + '</ul>';
+      o[3].map(function (c, i) { return '<button type="button" role="radio" data-v="' + c[0] + '"' + (o[0] === 'lang' ? ' lang="' + c[0] + '" data-i18n-skip translate="no"' : ' data-t="v_' + o[0] + '_' + c[0] + '"') + ' aria-checked="' + (i === 0) + '">' + c[1] + '</button>'; }).join('') + '</div></li>'; }).join('') + '</ul>';
   views.appendChild(set);
   // 차례 등장 순서(사이트 방식 --i · --n)를 새 항목에 맞춤
   var mis = [].slice.call(side.querySelectorAll('.mi')); mis.forEach(function (el, i) { el.style.setProperty('--i', i); el.style.setProperty('--n', mis.length); });
