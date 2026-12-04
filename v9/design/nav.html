@@ -5642,6 +5642,13 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var t0 = null;
     IN.addEventListener('touchstart', function (e) { var p = e.touches[0]; t0 = p ? [p.clientX, p.clientY] : null; }, { passive: true });
     function req() { if (!raf) raf = requestAnimationFrame(update); }
+    // 12-04 HG-KBBAR 사용자 "저거 없게 해줘": 아이폰은 페이지에 입력 칸이 여럿이면 키보드 위에 칸 사이를 오가는 막대(위 · 아래 · 체크)를 띄움 → 질문창을 누를 때 다른 입력 칸을 잠깐 inert로 빼서 질문창 하나만 남김. 다른 칸을 누르면 바로 풀어 줌
+    var NAV = [];
+    function navOff() { if (!on() || NAV.length) return; document.querySelectorAll('input:not([type=hidden]),textarea,select,[contenteditable="true"]').forEach(function (el) { if (el !== IN && !el.inert && !el.closest('[inert]')) { el.inert = true; NAV.push(el); } }); }
+    function navOn() { if (!NAV.length) return; NAV.forEach(function (el) { el.inert = false; }); NAV = []; }
+    IN.addEventListener('touchstart', navOff, { passive: true }); IN.addEventListener('focus', navOff);
+    IN.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== IN) navOn(); }, 0); });
+    document.addEventListener('touchstart', function (e) { var t = e.target; if (NAV.length && t !== IN && t.closest && t.closest('input,textarea,select,label,[contenteditable],.cx-cf,.cx-fd')) navOn(); }, { capture: true, passive: true });   // 연락 창 칸을 누르면 바로 다시 쓸 수 있게
     if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', function () { if (lockY != null && on() && window.scrollY) window.scrollTo(0, 0); req(); }); }
     // 손가락으로 누를 때: 브라우저 기본 포커스(자동 스크롤)를 막고 스크롤 없이 직접 포커스
     IN.addEventListener('touchend', function (e) {
