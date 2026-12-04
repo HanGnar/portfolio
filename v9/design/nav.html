@@ -10741,7 +10741,7 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
     if (instant) g.classList.add('nv4-th-now'); g.style.setProperty('--i', i); if (instant) { getComputedStyle(g.querySelector('.th')).translate; g.classList.remove('nv4-th-now'); } }
   function pick(g, v) { g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.v === v); }); }
   function segAll() { set.querySelectorAll('.nv4-seg').forEach(function (g) { var k = g.dataset.k;
-      if (k === 'voice' && vb) pick(g, vb.getAttribute('aria-pressed') === 'true' ? 'on' : 'off'); else if (ST[k]) pick(g, ST[k]);
+      if (k === 'voice' && vb) pick(g, vb.getAttribute('aria-pressed') === 'true' ? 'on' : 'off'); else if (ST[k]) pick(g, ST[k]); else if (k === 'theme' && window.HG_PREFS) pick(g, HG_PREFS.get().theme);   /* 12-04 기본 밝게: 저장한 값이 없으면 지금 화면(밝게)에 표시 */
       seg(g, true); }); }
   set.addEventListener('click', function (e) { var b = e.target.closest('.nv4-seg button'); if (!b) return; e.stopPropagation();
     var g = b.closest('.nv4-seg'), k = g.dataset.k, v = b.dataset.v; if (b.getAttribute('aria-checked') === 'true') return;
