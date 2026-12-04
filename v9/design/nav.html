@@ -7348,7 +7348,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      o: dir 'out'(버튼 → 창) / 'in', btn · seat = 버튼 · 창 자리 몸 중심, c0 = 출발 몸 중심(중간에 되돌릴 때), s0 · s1 크기, O 발밑, oc 발밑 → 몸 중심 */
   var PAN_T = { pre: .14, fly: .52, post: .34 };
   function panArc(o) {
-    var out = o.dir === 'out', B = o.btn, S = o.seat, pre = o.c0 ? 0 : PAN_T.pre, fly = PAN_T.fly, land = out ? PAN_T.post : .06, D = pre + fly + land;
+    var out = o.dir === 'out', B = o.btn, S = o.seat, pre = o.c0 && !o.rest ? 0 : PAN_T.pre, fly = PAN_T.fly, land = out ? PAN_T.post : .06, D = pre + fly + land;
     var P0 = o.c0 || (out ? B : S), P3 = out ? S : B;
     /* 3판 점프(12-02 사용자 "허기가 이동하는 게 약간 잡아 끌리는 것 같아서 어색 … 더 자연스럽게"): 2판은 사인 곡선(천천히 출발 · 천천히 멈춤)에 몸 모양이 거의 그대로라 줄에 끌려가 보였음.
        옆으로는 거의 같은 빠르기(던진 공처럼), 위아래는 중력 포물선. 꼭대기는 두 자리 중 높은 쪽보다 최대 14px 위(버튼이 화면 맨 위라 화면 밖으로 안 나가게).
@@ -7366,7 +7366,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       if (t < pre) { c = P0; s = o.s0;
         if (out) op = 0; else { var q = Math.pow(t / pre, 1.6); sx = 1 + q * .08; sy = 1 - q * .13; } }   // 열기: 버튼 그림이 둥글게 모이는 동안 숨어 있음 / 닫기: 창 자리에서 점점 깊게 웅크림
       else if (t < pre + fly) { var l = (t - pre) / fly, pl = px(l), fy = -A * l + Bq * l * l, vy = (-A + 2 * Bq * l), st = Math.abs(vy) / vmax, pop;
-        if (o.c0) pop = 0;   // 중간에 되돌림: 지금 모양 그대로 출발
+        if (o.c0 && !o.rest) pop = 0;   // 중간에 되돌림: 지금 모양 그대로 출발
         else if (out) pop = l < .14 ? Math.sin(Math.PI * l / .14) : 0;   // 열기: 버튼 그림과 같은 모양 · 크기로 시작 → 눌렸다 튀어 나감
         else { pop = Math.max(0, 1 - l / .12); pop *= pop; }   // 닫기: 웅크린 모양에서 이어 튀어 나감
         var cu = l > .8 ? (l - .8) / .2 : 0, calm = out ? 1 : 1 - cu * cu * (3 - 2 * cu);   // 닫기: 끝 20% 동안 늘어남 · 기울기를 0으로(버튼 그림이 같은 모양으로 이어받게)
@@ -7479,6 +7479,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var cur = null, chA = el.querySelector('.hugi-char') || el;
     panT.forEach(clearTimeout); panT = [];
     if (panAn) { try { var r0 = chA.getBoundingClientRect(); if (r0.width) cur = r0; } catch (e) {} try { panAn.onfinish = null; panAn.cancel(); } catch (e) {} panAn = null; }
+    var rest = false; if (!open && !cur && window.HG_PANELFROM && Date.now() - window.HG_PANELFROM.t < 300) { cur = window.HG_PANELFROM.r; rest = true; }   // 12-04 HG-GUIDEX: AI 설명 중 닫으면 화면에 나와 있던 허기 자리에서 출발
+    window.HG_PANELFROM = null;
     home(); var less = R2.getAttribute('data-motion') === 'less';
     var vb = btn.querySelector('svg') || btn;
     if (open && !cur && !R2.classList.contains('hgb-gone')) { R2.style.setProperty('--gai-w', btn.getBoundingClientRect().width + 'px'); panHome = { r: vb.getBoundingClientRect(), w: innerWidth }; }   // 닫을 때 돌아갈 버튼 자리(내비 줄 · 버튼 자리가 제자리일 때)
@@ -7501,7 +7503,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var st = cur ? { c: bodyC(cur), s: cur.width / b.width } : null;
     var tick = function (an, ms, fn) { var f = function () { if (panAn !== an) return; if ((an.currentTime || 0) >= ms - 4) fn(); else requestAnimationFrame(f); }; requestAnimationFrame(f); };
     R2.classList.add('hgb-fly');   // 이 동안 버튼 자리 · 내비 줄 · 본문이 허기와 같은 시간 · 곡선으로 움직임
-    var sim = panArc({ dir: open ? 'out' : 'in', btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : (open ? spill : 1), s1: open ? 1 : spill, O: O, oc: oc });
+    var sim = panArc({ dir: open ? 'out' : 'in', rest: rest, btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : (open ? spill : 1), s1: open ? 1 : spill, O: O, oc: oc });
     var an = panAn = el.animate(sim.kf, { duration: sim.dur, easing: 'linear', fill: 'forwards' });
     if (open) {
       if (!st) { R2.classList.add('m-hugi-morph'); var P0 = btnPill(); if (P0) btnWidth(P0.W, P0.h, sim.pre * 1000, false); btnKick(.6, -1.2); }   // 준비: 버튼 그림이 둥글게 모임
@@ -10027,16 +10029,16 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function loop() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
   /* 뛰어 옮김: 옆은 거의 같은 빠르기 · 위아래는 중력 포물선(HG-PANARC 3판과 같은 생각). 웅크림 → 늘어남 → 눌렸다 출렁 */
-  function fly(to, s1, done) {
+  function fly(to, s1, done, air) {   // air: 날던 중에 새 곳으로(웅크림 · 출발 눌림 없이 그대로 이어감, 12-04 HG-GUIDEX)
     var dx = to.x - pos.x, dy = to.y - pos.y, dist = Math.hypot(dx, dy);
     if (quiet()) { pos.x = to.x; pos.y = to.y; pos.s = s1; jump = null; after(1, done); return; }
     var up = Math.max(26, Math.min(90, dist * .16)), apex = Math.max(60 + FW, Math.min(pos.y, to.y) - up), hu = Math.max(0, pos.y - apex), A = 2 * hu + 2 * Math.sqrt(Math.max(0, hu * (hu + dy))), B = dy + A;
-    jump = { t: 0, pre: 130, d: Math.max(460, Math.min(900, 400 + dist * .5)), post: 380, x: pos.x, y: pos.y, s: pos.s, dx: dx, dy: dy, s1: s1, A: A, B: B, vm: Math.max(1, Math.abs(A), Math.abs(2 * B - A)), done: done, id: run, land: false };
+    jump = { t: 0, pre: air ? 0 : 130, air: !!air, d: Math.max(460, Math.min(900, 400 + dist * .5)), post: 380, x: pos.x, y: pos.y, s: pos.s, dx: dx, dy: dy, s1: s1, A: A, B: B, vm: Math.max(1, Math.abs(A), Math.abs(2 * B - A)), done: done, id: run, land: false };
   }
   function leap(dt) {
     var j = jump; j.t += dt; var t = j.t, sg = j.dx < 0 ? -1 : 1;
     if (t < j.pre) { var q = Math.sin(t / j.pre * Math.PI / 2); pos.sx = 1 + .08 * q; pos.sy = 1 - .13 * q; pos.r = 0; return; }
-    if (t < j.pre + j.d) { var l = (t - j.pre) / j.d, px = .85 * l + .15 * (1 - Math.cos(Math.PI * l)) / 2, vy = -j.A + 2 * j.B * l, st = Math.abs(vy) / j.vm, pop = Math.max(0, 1 - l / .12); pop *= pop;
+    if (t < j.pre + j.d) { var l = (t - j.pre) / j.d, px = .85 * l + .15 * (1 - Math.cos(Math.PI * l)) / 2, vy = -j.A + 2 * j.B * l, st = Math.abs(vy) / j.vm, pop = j.air ? 0 : Math.max(0, 1 - l / .12); pop *= pop;
       pos.x = j.x + j.dx * px; pos.y = j.y - j.A * l + j.B * l * l; pos.s = j.s + (j.s1 - j.s) * px; pos.sx = (1 - .07 * st) * (1 - pop) + 1.08 * pop; pos.sy = (1 + .1 * st) * (1 - pop) + .87 * pop;
       var an = Math.atan2(vy, Math.abs(j.dx) || 1) * 180 / Math.PI; pos.r = (Math.abs(j.dx) > 12 ? sg : 0) * (Math.max(-12, Math.min(12, an * .3)) + 3 * Math.sin(Math.PI * l)) * (1 - l * l * l); return; }
     if (!j.land) { j.land = true; pos.x = j.x + j.dx; pos.y = j.y + j.dy; pos.s = j.s1; if (j.id === run) { after(40, j.done); } }
@@ -10067,7 +10069,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (Math.abs(dy) > 3) { d = quiet() ? 1 : Math.max(480, Math.min(1150, 420 + Math.abs(dy) * .4)); scr = { c: P, a: s0, b: s0 + dy / z, t: 0, d: d }; }
     if (Math.abs(dy) > 240 || !hole) veil.classList.remove('on'); else if (!quiet()) aim = el;
     words(T(o.l.say)); var fin = box({ x: r.x, y: r.y - dy, w: r.w, h: r.h }, el); mode = null; try { mode = pick(fin, el, texts(P, dy)); } catch (e) { mode = null; } var st = seat(fin, mode), lead = Math.max(d ? d - 420 : 0, d ? 200 : 60);
-    after(lead, function () { if (jump) jump = null; flip = st.right ? -1 : 1; fly(st, 1, function () { arrive(el, o); }); });
+    after(lead, function () { var air = !!(jump && !jump.land); if (jump) jump = null; flip = st.right ? -1 : 1; fly(st, 1, function () { arrive(el, o); }, air); });
   }
   function arrive(el, o) {
     var b = box(rect(P, el), el); aim = el; if (!hole || !veil.classList.contains('on')) { var m = Math.min(40, b.w * .1); hole = { x: b.x + m, y: b.y + m * .4, w: b.w - 2 * m, h: Math.max(12, b.h - m * .8), vx: 0, vy: 0, vw: 0, vh: 0 }; drawVeil(); }
@@ -10090,7 +10092,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (!on) { if (then) then(); return; } if (P && K < P.lines.length) KEEP = { id: P.id, body: P.doc.body, D: P.D.firstElementChild, k: Math.max(0, K) };
     run++; unnudge(); timers = []; scr = null; aim = null; stick = null; hole = null; hideB(); veil.classList.remove('on');
     var end = function () { on = false; P = null; jump = null; hw.classList.remove('on'); R0.classList.remove('hgg-out'); status(false); tell(); if (then) then(); }, h = now ? null : home();
-    if (!h) { end(); return; } mood('idle'); flip = 1; jump = null; busyBack = true; fly(h, h.s, function () { busyBack = false; end(); }); loop(); tell();
+    if (!h) { end(); return; } mood('idle'); flip = 1; var air = !!(jump && !jump.land); jump = null; busyBack = true; fly(h, h.s, function () { busyBack = false; end(); }, air); loop(); tell();
   }
   var busyBack = false;
   window.HG_GUIDE = {
@@ -10102,7 +10104,9 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   };
   window.addEventListener('load', function () { setTimeout(build, 2200); });   // 처음 켤 때 멈칫하지 않게 미리 만듦
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && on) { e.stopPropagation(); e.preventDefault(); window.HG_GUIDE.stop(); } }, true);
-  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('#hgb .hgb-x'); if (on && x) { e.stopPropagation(); e.preventDefault(); busyBack = false; stop(false, function () { x.click(); }); } }, true);   // 창을 닫으면 허기가 먼저 돌아온 뒤 닫힘
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('#hgb .hgb-x'); if (on && x) { e.stopPropagation(); e.preventDefault(); busyBack = false;
+    var c = hw.querySelector('.hugi-char'), r = c && c.getBoundingClientRect(); mood('idle'); flip = 1; drawH(); r = c && c.getBoundingClientRect() || r;
+    stop(true, function () { if (r && r.width) window.HG_PANELFROM = { r: r, t: Date.now() }; x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }); } }, true);   // 12-04 HG-GUIDEX: 창을 닫으면 허기가 지금 자리에서 바로 내비 버튼으로 날아감(같은 순간 창 허기로 바꿔 끼움)
 })();
 /* HG-GUIDE-END */</script>
 <script>/* HG-SEE-BEGIN · 12-02 사용자 "사이드 채팅창은 이용자가 보고 있는 화면을 함께 볼 수 있도록 … 우리도 같이 보고 답해줄 수 있어야 돼" · "항상 실시간으로 같이 볼 필요는 없고 사용자가 물어봤을 때" ·
