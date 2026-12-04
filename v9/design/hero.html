@@ -6077,7 +6077,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
     // 연락 카드 · 12-04 HG-CONTACT-CTX 사용자 "대화 맥락을 읽고 … 연락하고 싶은 맥락을 읽히면 그냥 연락 시트를 다 줘야지": AI가 붙인 연락 행동도 연락 뜻으로 봄, 방문자가 연락을 말하면 행동이 없어도 붙임
     var ctQ = RE.CONTACT.test(q), ctAI = !!(a.act && (a.act[0] === 'contact' || (a.act[0] === 'scroll' && a.act[1] === 'contact')));
-    if (ctQ && !a.act && d.contactMail && !priv) { a.act = ['contact', '']; ctAI = true; }
+    var ctT = /연락\s?(하기|창|처)|연락(하실|해 주|주시|주세요|드리면)/.test(s(a.text));   // HG-CONTACT-CTX2: 답 글이 연락 방법을 안내함
+    if ((ctQ || ctT) && !ctAI && (!a.act || ctT) && d.contactMail && !priv) { a.act = ['contact', '']; ctAI = true; }
     if (!dataFor('contact', inp)) no('contact', a.act && (a.act[0] === 'contact' || a.act[1] === 'contact') ? 'no-mail-data' : 'no-data');
     else if (!ctQ && !ctAI && !RE_ASKME.test(q)) no('contact', 'no-intent');
     else if (priv) no('contact', 'block:private');
@@ -6189,6 +6190,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (got.mail) ['contact', 'goto', 'cards', 'gallery', 'profile', 'ask', 'out', 'split', 'stats'].forEach(function (x) { off(x, 'mail'); });
     if (got.ask) ['profile', 'gallery', 'cards', 'goto'].forEach(function (x) { if (!picked[x]) off(x, 'ask'); });
     if (got.goto) { if (!picked.cards) off('cards', 'goto'); if (got.goto.type === 'contact' || got.goto.target === 'contact') { if (got.contact) off('goto', 'contact'); else off('contact', 'goto'); } }
+    if (got.contact) ['cards', 'gallery'].forEach(function (x) { if (!picked[x]) off(x, 'contact'); });   // HG-CONTACT-CTX2: 연락 창 옆에 상관없는 사진 · 카드를 붙이지 않음
     if (got.out || got.split) ['cards', 'gallery', 'profile'].forEach(function (x) { if (!picked[x]) off(x, got.out ? 'out' : 'split'); });
 
     /* 5) 개수: 큰 붙임 1(새 서버 답에서 서버가 고른 것은 종류가 다르면 2개까지 — 표 · 역량 상자 · 영상도 셈) · 작은 붙임 2 */
