@@ -2004,10 +2004,10 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 .cx-draft{position:relative;display:inline-flex;align-items:center;gap:var(--s-2);height:36px;padding:0 var(--s-4) 0 7px;border-radius:999px;color:var(--label);font:var(--t-callout);letter-spacing:var(--ls-callout);white-space:nowrap;transition:transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out)}
 .cx-draft .cx-dface{width:22px;height:22px;border-radius:50%;flex:none;transition:scale var(--d3) var(--spring)}
 .cx-draft .cx-dl1,.cx-draft .cx-dl2{transition:opacity var(--d2) var(--ease-out)}
-.cx-draft .cx-dl2{position:absolute;left:36px;top:50%;translate:0 -50%;display:inline-flex;align-items:center;gap:6px;opacity:0;color:var(--label-2)}
+.cx-draft .cx-dl2{display:none;align-items:center;gap:6px;color:var(--label-2)}   /* 12-04 사용자 "초안 쓰기 중일 때 버튼 나가는 오류": 쓰는 중 글이 absolute라 버튼 밖으로 36px 삐져나옴 → 글 흐름 안에 두고 버튼이 글에 맞게 넓어짐 */
 .cx-draft .cx-dd{display:inline-flex;gap:3px}.cx-draft .cx-dd i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.3}
 .cx-draft.cx-busy{pointer-events:none}
-.cx-draft.cx-busy .cx-dl1{opacity:0}.cx-draft.cx-busy .cx-dl2{opacity:1}
+.cx-draft.cx-busy .cx-dl1{display:none}.cx-draft.cx-busy .cx-dl2{display:inline-flex;animation:cxDl2In var(--d2) var(--ease-out) both}@keyframes cxDl2In{from{opacity:0}to{opacity:1}}
 .cx-draft.cx-busy .cx-dd i{animation:cxDot 1.2s var(--ease-out) infinite}.cx-draft .cx-dd i:nth-child(2){animation-delay:.15s}.cx-draft .cx-dd i:nth-child(3){animation-delay:.3s}
 .cx-draft.cx-busy .cx-dface{animation:cxDNod 1.2s var(--ease-out) infinite}
 @keyframes cxDNod{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -2px;rotate:-6deg}60%{translate:0 0;rotate:4deg}}
