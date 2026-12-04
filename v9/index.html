@@ -8201,28 +8201,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 })();
 </script>
 <script src="hugi/hugi.js" defer></script>
-<style>/* HG-4D-BEGIN · 11-15 4차 덧붙임(점검_4차_시트대비.md 1 · 2 · 4 · 5번). index.html 맨 끝(지금 파일에는 <style>/* HG-QA1204{ · 12-04 사용자 "전체 반응형 및 어긋난 거나 인터랙션 등 사람이 보기에 정상적인지 … 전체 QA" · "모바일 아니어도 전체 QA" — QA 6갈래(HPP3)에서 찾은 것 */
-:root { --ui-gutter-t: 32px; --ui-gutter-m: 20px; }   /* 소개 · 역량 · 이력 · 연락 · 바닥 양옆 여백: 쓰는 곳은 있는데 정의가 없어 1080 이하에서 0이던 것(프로젝트 목록 여백과 같게) */
-.ans .body { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }   /* 띄어 쓰지 않은 긴 영어 · 주소가 있으면 답 글 칸 전체가 오른쪽으로 늘어나 잘리던 것 */
-.ans .body table { overflow-wrap: normal; }
-@media (max-width: 640px) {
-  .ans .body .tbl { padding-top: 40px; }   /* 폰: 표 복사 · 크게 보기 버튼이 머리 줄 글을 가리지 않게(대화 창과 같게) */
-  .ans .body .tbl::before { display: none; }
-  .ans .body th, .ans .body td { word-break: keep-all; }   /* '24.5초'가 '24.' / '5초'로 끊기지 않게 */
-  .hjab .ab-cards { grid-template-columns: minmax(0, 1fr); }   /* 카드가 글 폭만큼 넓어져 페이지가 옆으로 밀리던 것(사파리 일본어 · 중국어) */
-  #projects .pj-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }   /* 분류 버튼 줄이 길면(영어) 줄 안에서만 옆으로 밂 */
-  #projects .pj-seg::-webkit-scrollbar { display: none; }
-}
-html:lang(ja) body *, html:lang(zh-CN) body * { word-break: normal !important; }   /* 일본어 · 중국어는 낱말 사이 띄어쓰기가 없어 keep-all이면 줄이 안 바뀜 */
-html:lang(ja) body :is(h1, h2, h3) { word-break: auto-phrase !important; }   /* 일본어 제목이 낱말 중간에서 끊기지 않게(크롬) */
-#hg-tip { max-width: min(280px, calc(100vw - 24px)); }
-#hg-tip::before { left: calc(50% + var(--tx, 0px)); }   /* 말풍선은 화면 안으로, 꼬리는 버튼을 가리킴 */
-#side { overflow-x: clip; }
-@media (any-pointer: coarse) {
-  #projects .pj-seg button { min-height: 44px; }   /* 손가락으로 누르는 칸 44 */
-  .hs-src::after { content: ""; position: absolute; inset: -8px 0; }
-}
-/* }HG-QA1204 */</style>
+<style>/* HG-4D-BEGIN · 11-15 4차 덧붙임(점검_4차_시트대비.md 1 · 2 · 4 · 5번). index.html 맨 끝(지금 파일에는 
 </body>가 없음 → 마지막 <script src="hugi/hugi.js" defer> 줄 뒤)에 이 <style>과 아래 <script>를 그대로 붙임.
  * 기존 함수 · 규칙은 고치지 않고 밖에서 붙임(클릭 위임 · MutationObserver). 이름은 모두 hg4d-. 값은 대화 영역 시트(chat_tpl.html · 인터랙션.md 3 · 10 · 10-1 · 12-1 · 12-2 · 13) */
 
@@ -10419,3 +10398,25 @@ document.addEventListener('DOMContentLoaded', function () {
   check();
 });
 /* HG-POWER-END */</script>
+<style>/* HG-QA1204{ · 12-04 사용자 "전체 반응형 및 어긋난 거나 인터랙션 등 사람이 보기에 정상적인지 … 전체 QA" · "모바일 아니어도 전체 QA" — QA 6갈래(HPP3)에서 찾은 것 */
+:root { --ui-gutter-t: 32px; --ui-gutter-m: 20px; }   /* 소개 · 역량 · 이력 · 연락 · 바닥 양옆 여백: 쓰는 곳은 있는데 정의가 없어 1080 이하에서 0이던 것(프로젝트 목록 여백과 같게) */
+.ans .body { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }   /* 띄어 쓰지 않은 긴 영어 · 주소가 있으면 답 글 칸 전체가 오른쪽으로 늘어나 잘리던 것 */
+.ans .body table { overflow-wrap: normal; }
+@media (max-width: 640px) {
+  .ans .body .tbl { padding-top: 40px; }   /* 폰: 표 복사 · 크게 보기 버튼이 머리 줄 글을 가리지 않게(대화 창과 같게) */
+  .ans .body .tbl::before { display: none; }
+  .ans .body th, .ans .body td { word-break: keep-all; }   /* '24.5초'가 '24.' / '5초'로 끊기지 않게 */
+  .hjab .ab-cards { grid-template-columns: minmax(0, 1fr); }   /* 카드가 글 폭만큼 넓어져 페이지가 옆으로 밀리던 것(사파리 일본어 · 중국어) */
+  #projects .pj-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }   /* 분류 버튼 줄이 길면(영어) 줄 안에서만 옆으로 밂 */
+  #projects .pj-seg::-webkit-scrollbar { display: none; }
+}
+html:lang(ja) body *, html:lang(zh-CN) body * { word-break: normal !important; }   /* 일본어 · 중국어는 낱말 사이 띄어쓰기가 없어 keep-all이면 줄이 안 바뀜 */
+html:lang(ja) body :is(h1, h2, h3) { word-break: auto-phrase !important; }   /* 일본어 제목이 낱말 중간에서 끊기지 않게(크롬) */
+#hg-tip { max-width: min(280px, calc(100vw - 24px)); }
+#hg-tip::before { left: calc(50% + var(--tx, 0px)); }   /* 말풍선은 화면 안으로, 꼬리는 버튼을 가리킴 */
+#side { overflow-x: clip; }
+@media (any-pointer: coarse) {
+  #projects .pj-seg button { min-height: 44px; }   /* 손가락으로 누르는 칸 44 */
+  .hs-src::after { content: ""; position: absolute; inset: -8px 0; }
+}
+/* }HG-QA1204 */</style>
