@@ -7690,7 +7690,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var root = $('#hugi-root'), ch = root && root.querySelector('.hugi-char'), Pb = btnPill();
     if (RM || !a || !a.width || !ch || !ch.offsetParent || !root.animate) { R2.classList.add('m-hugi-gone', 'm-hugi-out'); return; }
     var sg = ch.offsetParent.getBoundingClientRect(), c = root.getBoundingClientRect();
-    var b0 = { left: sg.left + ch.offsetLeft, top: sg.top + ch.offsetTop, width: ch.offsetWidth, height: ch.offsetHeight }; b0.bottom = b0.top + b0.height;
+    var b0 = { left: sg.left + ch.offsetLeft, top: sg.top + ch.offsetTop, width: ch.offsetWidth, height: ch.offsetHeight };
+    var akd = { x: 0, y: 0 };
+    try { var ak = $('#ask'); ak.getAnimations().forEach(function (an) { if (an.transitionProperty !== 'transform') return; var k = an.effect.getKeyframes(), to = k[k.length - 1].transform, cur = getComputedStyle(ak).transform, M1 = new DOMMatrix(!to || to === 'none' ? undefined : to), M0 = new DOMMatrix(!cur || cur === 'none' ? undefined : cur); akd.x = M1.m41 - M0.m41; akd.y = M1.m42 - M0.m42; }); } catch (e) {}   // 12-05 HG-HEROFLY2 사용자 "허기 다시 돌아올 때 끊기는 인터랙션": 질문창(#ask)이 0.6초 동안 130px 아래로 미끄러지는데 출발 때 자리를 겨눠 높게 앉았다가 이어받을 때 130px 툭 떨어짐 → 미끄러진 뒤 자리를 겨눔
+    b0.bottom = b0.top + b0.height;
     if (!b0.width) { R2.classList.add('m-hugi-gone', 'm-hugi-out'); return; }
     var hw = getComputedStyle(root).getPropertyValue('--hg-w');
     document.body.appendChild(root); root.classList.add('hg-dock');
@@ -7699,13 +7702,13 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var bodyC = function (r) { return { x: r.left + r.width * .5013, y: r.top + r.height * .5864 }; };
     var pc = { x: a.left + a.width / 2, y: a.top + a.height * 245 / 520 }, mc = bodyC(b0), O = { x: b0.left + b0.width / 2, y: b0.bottom }, oc = { x: mc.x - O.x, y: mc.y - O.y };
     root.style.transformOrigin = (O.x - c.left) + 'px ' + (O.y - c.top) + 'px';
-    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: mc, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 4, settle: .4 });
+    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: { x: mc.x + akd.x, y: mc.y + akd.y }, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 4, settle: .4 });
     var live = function () { return R2.classList.contains('hg-intro'); };
     R2.classList.add('m-hugi-morph'); if (Pb) btnWidth(Pb.W, Pb.h, A * 1000, false); btnKick(.6, -1.2);
     setTimeout(function () { if (!live()) return; R2.classList.add('m-hugi-out'); try { if (window.HUGI) window.HUGI.set('wow'); } catch (e) {} }, A * 1000);
     setTimeout(function () { btnRound(false); R2.classList.remove('m-hugi-morph'); if (live()) R2.classList.add('m-hugi-gone'); }, A * 1000 + 90);
     var an = root.animate(sim.kf, { duration: sim.dur, easing: 'linear', fill: 'forwards' });
-    an.onfinish = function () { if (!live()) return; introRestore(); try { if (window.HUGI) window.HUGI.set('idle'); } catch (e) {} };
+    an.onfinish = function () { if (!live()) return; var q0 = ch.getBoundingClientRect(); introRestore(); try { if (window.HUGI) window.HUGI.set('idle'); } catch (e) {} var q1 = ch.getBoundingClientRect(), ddx = q0.left - q1.left, ddy = q0.top - q1.top; if (q0.width && q1.width && (Math.abs(ddx) > 1 || Math.abs(ddy) > 1) && Math.abs(ddx) < 200 && Math.abs(ddy) < 200) root.animate([{ transform: 'translate(' + ddx + 'px,' + ddy + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }); };   // HG-HEROFLY2: 그래도 남는 몇 px(질문창 안 배치 차이)는 이어받을 때 0.22초에 부드럽게 맞춤(툭 떨어지지 않게)
   };   // 11-18 HG-PAGE: 인사 중에 메뉴로 아래 화면에 가면 인사를 끝내 허기 버튼이 나오게(질문 없이 가도 허기 버튼으로 대화를 이어 감)
   function introSkip() {   // 이동 없이 바로 일반 화면(모션 줄이기 · 그림 없음일 때만 introDock이 부름)
     var R2 = document.documentElement; if (!R2.classList.contains('hg-intro')) return;
