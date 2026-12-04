@@ -5818,7 +5818,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   /* ── 질문 글 판단(의도) ──────────────────────────────── */
   var RE = {
     // 연락 · 채용 의사, 한정민만 답할 것(처우 · 입사 시기 · 개인 사정)
-    CONTACT: /(연락(처|\s?(은|을|이|는|좀|하고|하기|해|드려|어떻게|하려|할|해도|드리|드릴|주세요|줘|방법|수단|창구|가능|받을|하면|하는\s?법|하는\s?방법))|컨택|이메일|메일\s?주소|전화|연봉|처우|급여|입사\s?(가능|시기|날|일)|언제부터\s?(일|출근|근무|합류)|합류\s?(가능|시기)|면접\s?(제안|일정|보|잡|요청|진행|모시|가능|기회|을\s?보|을\s?잡)|채용\s?(제안|절차|하고\s?싶|의사|진행)|협업\s?(제안|하고\s?싶|요청|문의)|같이\s?일\s?(하고|해\s?보고|할\s?수)|만나\s?(고\s?싶|볼\s?수|뵙)|뵙고\s?싶|커피\s?챗|스카우트|오퍼|모시고\s?싶|개인\s?사정|contact|e-?mail|salary|interview|hire|hiring)/i,
+    CONTACT: /(연락(?!\s?(체계|망|알림|관계|두절))|연락(처|\s?(은|을|이|는|좀|하고|하기|해|드려|어떻게|하려|할|해도|드리|드릴|주세요|줘|방법|수단|창구|가능|받을|하면|하는\s?법|하는\s?방법))|컨택|이메일|메일\s?주소|전화|연봉|처우|급여|입사\s?(가능|시기|날|일)|언제부터\s?(일|출근|근무|합류)|합류\s?(가능|시기)|면접\s?(제안|일정|보|잡|요청|진행|모시|가능|기회|을\s?보|을\s?잡)|채용\s?(제안|절차|하고\s?싶|의사|진행)|협업\s?(제안|하고\s?싶|요청|문의)|같이\s?일\s?(하고|해\s?보고|할\s?수)|만나\s?(고\s?싶|볼\s?수|뵙)|뵙고\s?싶|커피\s?챗|스카우트|오퍼|모시고\s?싶|개인\s?사정|contact|e-?mail|salary|interview|hire|hiring)/i,
     // 메일 초안을 써 달라는 말(사이트가 이때만 mode: "mail"을 붙임)
     MAIL_WORD: /(메일|이메일|e-?mail)/i,
     MAIL_DO: /(써|쓰기|작성|초안|만들어)/,
@@ -6071,12 +6071,14 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (has(prev, 'ask')) { no('ask', 'repeat'); if (a.ask) got.askAsNext = a.ask.options.slice(0, 3); }   // 연속 두 번 금지(Worker 규칙을 화면도 지킴)
     else ok('ask', { team: !a.ask && a.askTeam });
 
-    // 연락 카드
+    // 연락 카드 · 12-04 HG-CONTACT-CTX 사용자 "대화 맥락을 읽고 … 연락하고 싶은 맥락을 읽히면 그냥 연락 시트를 다 줘야지": AI가 붙인 연락 행동도 연락 뜻으로 봄, 방문자가 연락을 말하면 행동이 없어도 붙임
+    var ctQ = RE.CONTACT.test(q), ctAI = !!(a.act && (a.act[0] === 'contact' || (a.act[0] === 'scroll' && a.act[1] === 'contact')));
+    if (ctQ && !a.act && d.contactMail && !priv) { a.act = ['contact', '']; ctAI = true; }
     if (!dataFor('contact', inp)) no('contact', a.act && (a.act[0] === 'contact' || a.act[1] === 'contact') ? 'no-mail-data' : 'no-data');
-    else if (!RE.CONTACT.test(q) && !RE_ASKME.test(q)) no('contact', 'no-intent');
+    else if (!ctQ && !ctAI && !RE_ASKME.test(q)) no('contact', 'no-intent');
     else if (priv) no('contact', 'block:private');
     else if (RE.IMPERSONATE.test(q)) no('contact', 'block:impersonate');
-    else if (has(prev, 'contact') && !RE_ASKME.test(q)) no('contact', 'repeat');
+    else if (has(prev, 'contact') && !RE_ASKME.test(q) && !ctQ) no('contact', 'repeat');
     else ok('contact');
 
     // 화면 이동
@@ -6182,7 +6184,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (got.mail) delete got.askAsNext;
     if (got.mail) ['contact', 'goto', 'cards', 'gallery', 'profile', 'ask', 'out', 'split', 'stats'].forEach(function (x) { off(x, 'mail'); });
     if (got.ask) ['profile', 'gallery', 'cards', 'goto'].forEach(function (x) { if (!picked[x]) off(x, 'ask'); });
-    if (got.goto) { if (!picked.cards) off('cards', 'goto'); if (got.goto.type === 'contact' || got.goto.target === 'contact') off('contact', 'goto'); }
+    if (got.goto) { if (!picked.cards) off('cards', 'goto'); if (got.goto.type === 'contact' || got.goto.target === 'contact') { if (got.contact) off('goto', 'contact'); else off('contact', 'goto'); } }
     if (got.out || got.split) ['cards', 'gallery', 'profile'].forEach(function (x) { if (!picked[x]) off(x, got.out ? 'out' : 'split'); });
 
     /* 5) 개수: 큰 붙임 1(새 서버 답에서 서버가 고른 것은 종류가 다르면 2개까지 — 표 · 역량 상자 · 영상도 셈) · 작은 붙임 2 */
