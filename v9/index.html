@@ -7681,6 +7681,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (!introBack) return; var R2 = document.documentElement, th = $('#thread'), hero = $('#hero');
     if ((hero && hero.classList.contains('chat')) || (th && th.children.length)) { introBack = false; return; }
     introBack = false;
+    try { if (window.scrollY) window.scrollTo({ top: 0, left: window.scrollX, behavior: 'instant' }); } catch (e) {}   // 12-05 HG-HEROSCROLL · 사용자 "페럴랙스 프로젝트 눌렀다 히어로로 돌아올 때 허기가 끊겨": 프로젝트 화면 스크롤(13px)이 남은 채 돌아와 비행 중에 페이지가 맨 위로 감 → 허기가 13px 높이 앉았다가 0.6초 뒤 따로 미끄러짐. 재기 전에 첫 화면 자리(맨 위)로 먼저 맞춤
     /* 12-05 HG-HEROFLY · 사용자 "프로젝트 페이지에서 첫 히어로 페이지 들어갈 때 허기 인터랙션 이상해": 위 허기 버튼이 갑자기 사라지고 허기가 질문창 위에 움직임 없이 나타남(첫 프레임은 프로젝트 화면 표정 그대로)
        → 메뉴 열 때와 같이 버튼이 꾹 눌렸다가 허기가 튀어나와 질문창 위 자리로 날아가 앉음. 날아가는 중 다시 아래 화면으로 가면 introSkip이 멈추고 버튼을 되살림 */
     var btn = $('#g-ai'), a = null;
