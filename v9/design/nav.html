@@ -2499,7 +2499,7 @@ function cxInit(cf,O){O=O||{};
   var post=function(u,o){return fetch(SRV+u,o).then(function(r){return r.ok?r.json():Promise.reject(r.status)})};
   var upFile=function(f){return post('/contact?op=start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.name,mime:f.type||'',size:f.size})}).then(function(s){
       var g=s.gran||8388608,off=0;return (function step(){var end=Math.min(f.size,off+g),fin=end>=f.size;
-        return post('/contact?op=put&id='+encodeURIComponent(s.id)+'&off='+off+(fin?'&fin=1':''),{method:'POST',headers:{'content-type':'application/octet-stream'},body:f.slice(off,end)}).then(function(o){off=end;if(!fin)return step();if(!o||!o.key)throw 'fin';return {key:o.key,name:f.name,size:f.size}})})()})};
+        return post('/contact?op=put&id='+encodeURIComponent(s.id)+'&off='+off+(fin?'&fin=1':''),{method:'POST',headers:{'content-type':'application/octet-stream'},body:f.slice(off,end)}).then(function(o){off=end;if(!fin)return step();if(!o||!o.key)throw 'fin';return {key:o.key,name:f.name,size:f.size,m:o.m||''}/* HG-CT-META 영수증 */})})()})};
   var realSend=function(){if(!FILES.every(function(f){return f.slice}))return Promise.reject('demo');
     return FILES.reduce(function(p,f){return p.then(function(a){return upFile(f).then(function(x){a.push(x);return a})})},Promise.resolve([])).then(function(files){
       var b=cur();return post('/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:fName.value.trim(),mail:fMail.value.trim(),purpose:(b?CD.pv[pbs.indexOf(b)]:'')+(etcV()?' · '+etcV():''),msg:ta.value,lang:document.documentElement.lang||'ko',files:files})})}).then(function(o){if(!o||!o.ok)throw o})};
