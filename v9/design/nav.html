@@ -3755,6 +3755,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   window.HG_FAIL = function () { var l = (window.HG_LANG && window.HG_LANG()) || 'ko'; return ({ ko: ['제가 답을 가져오지 못했어요. 연결이 잠깐 붐벼서 그래요. 아래 버튼을 누르면 바로 다시 가져올게요.', '다시 가져오기'], en: ["Sorry, I couldn't fetch an answer — the connection is busy right now. Tap below and I'll try again.", 'Try again'], ja: ['すみません、回答を取得できませんでした。混み合っているようです。下のボタンでもう一度取りに行きます。', 'もう一度'], zh: ['抱歉，我没能取到回答，连接有点拥挤。点下面的按钮，我马上再试一次。', '再试一次'] })[l] || ['', '']; };
   window.HG_LANG = window.HG_LANG || function () { try { var v = JSON.parse(localStorage.getItem('nv4-set') || '{}'); v = String((v && v.lang) || '').toLowerCase().slice(0, 2); return /^(en|ja|zh)$/.test(v) ? v : 'ko'; } catch (e) { return 'ko'; } };
   function hgLangOut() { try { var v = window.HG_LANG ? window.HG_LANG() : 'ko'; return /^(en|ja|zh)$/.test(v) ? v : null; } catch (e) { return null; } }   // 서버에 보낼 값(ko면 null = 칸을 안 넣음)
+  var HG_PICK_T = 0; function hgPickNow() { return Date.now() - HG_PICK_T < 1500; }   // 12-04 방금 [data-q] 버튼(추천 · 바로 가기 · 선택지)을 눌렀는지
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-q]'); if (b) HG_PICK_T = Date.now(); }, true);   // 12-04 눌린 버튼만 기록(동작은 그대로)
+  document.addEventListener('mousedown', function (e) { var b = e.target && e.target.closest && e.target.closest('#sug [data-q]'); if (b) HG_PICK_T = Date.now(); }, true);   // 12-04 추천 목록은 mousedown으로 물음
 
   /* ── 작은 도구 ─────────────────────────────────────── */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -4380,7 +4383,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (opt.file) body.file = opt.file;
     var shP = !opt.file && vw0 && window.HG_SEE ? window.HG_SEE.grab(q) : null;   /* HG-SEE 12-02: 화면을 가리켜 물을 때만 지금 화면 캡처 */
     if (opt.mode) body.mode = opt.mode;
-    var lg = hgLangOut(); if (lg) body.lang = lg;   // 11-18 답 언어(ko면 넣지 않음)
+    var lg = hgLangOut(); if (lg) body.lang = lg; if (hgPickNow()) { body.pick = 1; if (!lg) body.lang = 'ko'; }   // 11-18 답 언어(ko면 넣지 않음) · 12-04 버튼으로 물으면 버튼 글 언어와 상관없이 설정 언어로(pick)
     return (shP || Promise.resolve(null)).then(function (sh) { if (sh) body.file = sh; return fetch(AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, signal: ctl.signal, body: JSON.stringify(body) }); })   // QA 11-17 속도: 사전 요청(OPTIONS) 없이 바로
       .then(function (r) {
         if (!r.ok) return null;
