@@ -10,7 +10,7 @@
 (function () {
   var R = document.documentElement, KEY = 'nv4-set', W = window;
   var OK = { theme: ['auto', 'light', 'dark'], motion: ['full'], text: ['md'] };   /* 12-04 설정에서 움직임 · 글자 크기를 뺌 → 예전에 저장한 줄이기 · 크게도 기본으로(기기의 움직임 줄이기 설정은 그대로 따름) */
-  var cur = { theme: 'auto', motion: 'full', text: 'md' }, boot = null, ready = false;
+  var cur = { theme: 'light', motion: 'full', text: 'md' }, boot = null, ready = false;   /* 12-04 사용자 "자동은 선택으로 해주고 일단 기본은 라이트로": 저장한 값이 없으면 밝게, 자동은 설정에서 고를 때만 */
   /* ── 움직임: matchMedia 감싸기 ── */
   var MM = W.matchMedia, mm = MM ? function (q) { return MM.call(W, q); } : null;
   var HAS = /\(\s*prefers-reduced-motion\s*(?::\s*[a-z-]+\s*)?\)/i, ALL = /\(\s*prefers-reduced-motion\s*(?::\s*([a-z-]+)\s*)?\)/gi;
