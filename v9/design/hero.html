@@ -4220,7 +4220,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function closeDetail() {
     if (D.hidden || closing) return;
     document.body.style.overflow = '';
-    var end = function () { closing = null; D.hidden = true; D.innerHTML = ''; D.classList.remove('is-frame'); };
+    var end = function () { closing = null; D.hidden = true; D.innerHTML = ''; D.classList.remove('is-frame');
+      setTimeout(function () { if (D.hidden && !(window.HG_PAGE && window.HG_PAGE.on()) && window.HG_INTRO_BACK) { try { window.HG_INTRO_BACK(); } catch (e) {} } }, 0); };   // 12-04 HG-HEROBACK2: 묻기 전에 프로젝트 상세를 열었다 닫고 첫 화면으로 오면 허기를 질문창 위 원래 자리로
     if (RM) end();
     else { closing = D.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(18px)' }], { duration: 220, easing: 'cubic-bezier(.3, 0, .8, .15)' }); closing.onfinish = end; }
     if (history.state && history.state.hgDetail) { navBack = true; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
