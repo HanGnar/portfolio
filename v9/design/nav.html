@@ -48,7 +48,7 @@
   if (mm) W.matchMedia = function matchMedia(q) { q = String(q); return HAS.test(q) ? new MQ(q) : mm(q); };
   /* ── 적용 ── */
   function attr(el, n, v) { if (v == null) { if (el.hasAttribute(n)) el.removeAttribute(n); } else if (el.getAttribute(n) !== v) el.setAttribute(n, v); }
-  function frame(f) { try { var d = f.contentDocument; if (d && d.documentElement) attr(d.documentElement, 'data-theme', cur.theme === 'auto' ? null : cur.theme); } catch (e) {} }   // 상세 안 코레일 페이지(같은 주소)도 같은 화면 설정
+  function frame(f) { try { if (f.classList.contains('pframe')) return; var d = f.contentDocument; if (d && d.documentElement) attr(d.documentElement, 'data-theme', cur.theme === 'auto' ? null : cur.theme); } catch (e) {} }   // 상세 안 코레일 페이지(같은 주소)도 같은 화면 설정
   function frames() { if (document.querySelectorAll) Array.prototype.forEach.call(document.querySelectorAll('iframe'), frame); }
   function read() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; } }
   function apply(p) {
@@ -4221,7 +4221,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     }
     D.classList.toggle('is-frame', id === 'korail' || id === 'parallax');   /* HG-PLXPRES */
     if (D.hidden) lastFocus = document.activeElement;
-    D.hidden = false; document.body.style.overflow = 'hidden'; D.scrollTop = 0;
+    D.hidden = false; document.body.style.overflow = 'hidden'; D.scrollTop = 0; if (id === 'parallax') plxFit(); else D.classList.remove('plx-fit');   // HG-PLXFIT
     curDetail = id;   /* QA 11-17: 상세를 열면 기록을 하나 쌓아, 폰 · 브라우저 뒤로 가기가 사이트를 떠나지 않고 상세만 닫게 함 */
     /* 12-02 사용자 "코레일톡 프로젝트는 사이트 주소가 바뀌네 안 바뀌게 해야지": 주소(#id)는 그대로 두고 기록만 쌓음(뒤로 가기는 상세만 닫음) */
     if (!(history.state && history.state.hgDetail === id)) { var dDep = history.state && history.state.hgDetail ? (history.state.hgDepth || 1) + 1 : 1; history.pushState({ hgDetail: id, hgDepth: dDep }, '', location.pathname + location.search); }   /* 12-05 HG-DBACK 사용자 "뒤로가기 누르면 바로 뒤로 안가지로 한 번에 프로젝트나 히어로 페이지로": 다음 프로젝트로 넘어가도 기록을 쌓아 뒤로 가기는 앞 프로젝트로(전엔 덮어써서 건너뜀) */
@@ -4229,7 +4229,11 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else $('[data-close]', D).focus({ preventScroll: true });
   }
   var closing = null, curDetail = null, navBack = false;
-  var PLX_V = '20261206a';   /* HG-PLXPRES: PARALLAX 발표용 웹 판(바꿀 때 올림) */
+  var PLX_V = '20261206b';   /* HG-PLXPRES: PARALLAX 발표용 웹 판(바꿀 때 올림) · HG-PLXHQ 사본 판 */
+  function plxFit() { var f = D.querySelector('iframe.pframe'); if (!f) return; var W = innerWidth, H = innerHeight, touch = matchMedia('(pointer: coarse)').matches, fit = W < 1000 || (touch && Math.min(W, H) < 600);   /* 12-06 HG-PLXFIT: 사용자 "모바일은 화면을 자르지 말고 그냥 그대로 줄여서 보이게" — 폰에선 데스크톱 화면 1440×900을 통째로 줄여 가운데에 */
+    D.classList.toggle('plx-fit', fit); if (!fit) { f.removeAttribute('style'); return; } var k = Math.min(W / 1440, (H - 56) / 900);   // 위 56은 목록 · 홈 버튼 자리(가로 폰에서 버튼이 화면을 가리지 않게)
+    f.style.cssText = 'position:absolute;flex:none;width:1440px;height:900px;left:' + ((W - 1440 * k) / 2).toFixed(1) + 'px;top:' + Math.max(56, (H - 900 * k) / 2).toFixed(1) + 'px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')'; }
+  addEventListener('resize', function () { if (!D.hidden) plxFit(); });
   var KOR_V = '20261206a';   /* 코레일톡 세부 페이지 판(바꿀 때 올림 — GitHub가 10분 저장해 이전 판이 열리지 않게 · 12-06 HG-KORV2 직관안 2) */
   /* 코레일톡 세부 페이지(같은 출처 iframe) 안에서 Esc → 상세 창 닫기 */
   window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.hgKorail === 'close') closeDetail(); });
@@ -9818,6 +9822,8 @@ html[data-motion="less"] .hgg-veil, html[data-motion="less"] .hgg-b, html[data-m
 #top, #contact, .detail { transition: none; }
 .detail.is-frame { transition: none; background: var(--ui-bg, #FBFBFD); }   /* 12-02 iframe 상세는 폭을 한 번만 바꾸고 iframe을 옮겨 움직임(panPush) — 옮기는 동안 드러나는 틈도 iframe 바탕색 */
 .detail.is-frame .kframe { will-change: transform; }
+.detail.is-frame .pframe { will-change: auto; }   /* 12-06 HG-PLXHQ: PARALLAX 사이트는 고정 배율로 굳히지 않음(흐려짐 방지) */
+.detail.plx-fit { background: var(--ui-bg, #FBFBFD); }   /* HG-PLXFIT: 줄인 화면 위아래 빈 곳 */
 .hdr .wrap { transition: transform var(--hgb-d) var(--hgb-ease); }
 html.hgb-fly #g-ai { transition: width var(--hgb-d) var(--hgb-ease), margin var(--hgb-d) var(--hgb-ease), opacity 0s; }
 html.hgb-gone #g-ai { width: 0 !important; margin-left: -8px; }
@@ -11038,7 +11044,7 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
       });
     } finally { OBS.forEach(function (o) { o.takeRecords(); }); BUSY = false; }
   }
-  function frame(f) { try { var d = f.contentDocument; if (!d || !d.body || !/^https?:|^file:/.test(d.location.protocol)) return; d.documentElement.lang = htmlLang(); hook(d); walkAll(d); } catch (e) {} }
+  function frame(f) { try { if (f.classList.contains('pframe')) return; var d = f.contentDocument; if (!d || !d.body || !/^https?:|^file:/.test(d.location.protocol)) return; d.documentElement.lang = htmlLang(); hook(d); walkAll(d); } catch (e) {} }
   function htmlLang() { return { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-CN' }[CUR]; }
   function walkAll(doc) { BUSY = true; try { walk(doc); } finally { OBS.forEach(function (o) { o.takeRecords(); }); BUSY = false; } }
   function apply(l) {
@@ -11065,7 +11071,7 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.nv4-seg[data-k="lang"] button[data-v]'); if (b) setTimeout(function () { W.HG_I18N.apply(b.getAttribute('data-v')); }, 0); }, true);
   /* 글자 크기: 상세 안 코레일톡 페이지(같은 주소 iframe)에도 같은 크기 */
   var CSS = 'html[data-text="lg"] body{zoom:1.125}';
-  function fr(f) { try { var d = f.contentDocument; if (!d || !d.documentElement) return; var lg = document.documentElement.getAttribute('data-text') === 'lg';
+  function fr(f) { try { if (f.classList.contains('pframe')) return; var d = f.contentDocument; if (!d || !d.documentElement) return; var lg = document.documentElement.getAttribute('data-text') === 'lg';
     if (lg) d.documentElement.setAttribute('data-text', 'lg'); else d.documentElement.removeAttribute('data-text');
     if (!d.getElementById('hg-i18n-fs')) { var s = d.createElement('style'); s.id = 'hg-i18n-fs'; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); } } catch (x) {} }
   function all() { [].forEach.call(document.querySelectorAll('iframe'), fr); }

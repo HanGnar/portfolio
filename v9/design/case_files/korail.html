@@ -805,6 +805,11 @@ html.rv-js .rv:not(.in){filter:none!important;translate:0 12px}
 }
 @media (any-pointer:coarse){.smap-l button{min-height:44px;text-align:left}}
 
+/* 12-06 HG-KORV2: 알약 고르기 줄이 폰 폭보다 길면(영어 등) 줄 안에서 옆으로 밀기 — 페이지가 가로로 넘치지 않게 */
+.sg{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.sg::-webkit-scrollbar{display:none}
+.sg>button{flex:none}
+
 /* ══ 허기 안내 8판(2026-11-19): 짚어 주기 — 구절은 진하게 + 하늘색 띠(애플 비전 프로), 덩어리는 간격 띄운 링 + 허기 얼굴(노션 AI), 단계 밖은 바탕색 베일, 유리 말풍선(애플 인텔리전스) ══
    층: 베일 27 · 띠 · 링 28 · 얼굴 29 · 상단 바 30(허기 버튼은 늘 또렷) · 말풍선 32. 색은 토큰만. */
 :root{--ht-ink:#4285F4;--ht-mark:rgba(66,133,244,.22);--ht-veil:rgba(251,251,253,.58)}
