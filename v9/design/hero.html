@@ -4200,7 +4200,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       '<div class="dnext"><p class="meta">다음 프로젝트</p><button class="go" type="button" data-open="' + next.id + '">' + esc(next.name) + '<span class="ms" aria-hidden="true">arrow_forward</span></button></div></div>';
     if (id === 'parallax') {
       D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">PARALLAX</span></div></div>' +
-        '<iframe class="kframe pframe" src="parallax/web/g.html?v=' + PLX_V + '" title="PARALLAX 상세"></iframe>';   /* 12-06 HG-PLXPRES: 사용자 "발표용 웹을 본문으로 통째로 쓰자" — 팀 발표용 웹(parallax-presentation /web/g.html)을 v9/parallax/에 복사해 코레일톡처럼 띄움. 옛 틀 plx-tpl · initPlx는 되돌릴 때 쓰려고 남김 */
+        '<iframe class="kframe pframe" src="https://parallax.ai.kr/" title="PARALLAX 상세" allow="autoplay; fullscreen" allowfullscreen></iframe>';   /* 12-06 HG-PLXLIVE: 사용자 "이거 웹 이전 버전인데 최신거 없니?" · "영상이랑 프로토타입도 같이 잘 나올 수 있도록" — 팀 최신 사이트 parallax.ai.kr(발표 · 3D 영상 · 디자인 · 프로토타입 · 엔딩)를 직접 띄움. 이전 HG-PLXPRES 사본은 parallax/web/g.html?v= + PLX_V, 옛 틀 plx-tpl · initPlx도 되돌릴 때 쓰려고 남김 */
       focusSec = null;
     }
     /* 11-18 HPP3: 코레일톡은 디자인 시트 세부 페이지(시트/case → web_build.py → case_files/korail.html, deploy_sheets.py가 design/case_files/로 올림)를 상세 창 안에 띄움. 근거 카드 단계 → 페이지 단계(s1~s6) */
@@ -4346,7 +4346,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      대화 화면(히어로)을 떠나 아래 화면 · 프로젝트 상세(코레일톡은 같은 주소 iframe 안)를 보고 있을 때만, 화면 이름과 지금 보이는 글 약 800자를 질문과 함께 보냄. 읽기만 함 */
   /* HG-DETAIL 12-03: 코레일톡 상세에서 1.2초 넘게 본 단계(s1~s6). 안 본 단계를 다음 질문으로 권할 때 씀 */
   var HG_PASS = {};
-  setInterval(function () { try { var Dd = document.getElementById('detail'); if (!Dd || Dd.hidden || !curDetail || document.hidden) return; var kf = Dd.querySelector('iframe.kframe'); if (!kf || !kf.contentDocument) return;
+  setInterval(function () { try { var Dd = document.getElementById('detail'); if (!Dd || Dd.hidden || !curDetail || document.hidden) return; var kf = Dd.querySelector('iframe.kframe:not(.pframe)'); if (!kf || !kf.contentDocument) return;   /* HG-PLXLIVE: 다른 주소인 PARALLAX 사이트는 1.2초마다 읽지 않음(사파리 보안 기록) */
     var vh = kf.contentWindow.innerHeight, c = null; [].forEach.call(kf.contentDocument.querySelectorAll('section.st[id]'), function (e) { var r = e.getBoundingClientRect(); if (r.top < vh * .5 && r.bottom > vh * .4) c = e.id; });
     if (c && c === HG_PASS._c) (HG_PASS[curDetail] = HG_PASS[curDetail] || {})[c] = 1; HG_PASS._c = c; } catch (e) {} }, 1200);
   function hgView() {
