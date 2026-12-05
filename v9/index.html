@@ -4196,7 +4196,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       '<div class="dnext"><p class="meta">다음 프로젝트</p><button class="go" type="button" data-open="' + next.id + '">' + esc(next.name) + '<span class="ms" aria-hidden="true">arrow_forward</span></button></div></div>';
     if (id === 'parallax') {
       D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">PARALLAX</span></div></div>' +
-        '<iframe class="kframe pframe" src="https://parallax.ai.kr/" title="PARALLAX 상세" allow="autoplay; fullscreen" allowfullscreen></iframe>';   /* 12-06 HG-PLXLIVE: 사용자 "이거 웹 이전 버전인데 최신거 없니?" · "영상이랑 프로토타입도 같이 잘 나올 수 있도록" — 팀 최신 사이트 parallax.ai.kr(발표 · 3D 영상 · 디자인 · 프로토타입 · 엔딩)를 직접 띄움. 이전 HG-PLXPRES 사본은 parallax/web/g.html?v= + PLX_V, 옛 틀 plx-tpl · initPlx도 되돌릴 때 쓰려고 남김 */
+        '<iframe class="kframe pframe" src="parallax/site/index.html?v=' + PLX_V + '" title="PARALLAX 상세" allow="autoplay; fullscreen" allowfullscreen></iframe>';   /* 12-06 HG-PLXHQ: 사용자 "화질은 프로토타입부터 영상 장표까지 다 안좋으니깐 다 좋게" — parallax.ai.kr 사본(v9/parallax/site)에 화질 낮추는 설정을 풀어 띄움(폰은 4K 영상 대신 1200). 팀 사이트 직접은 https://parallax.ai.kr/ */   /* 12-06 HG-PLXLIVE: 사용자 "이거 웹 이전 버전인데 최신거 없니?" · "영상이랑 프로토타입도 같이 잘 나올 수 있도록" — 팀 최신 사이트 parallax.ai.kr(발표 · 3D 영상 · 디자인 · 프로토타입 · 엔딩)를 직접 띄움. 이전 HG-PLXPRES 사본은 parallax/web/g.html?v= + PLX_V, 옛 틀 plx-tpl · initPlx도 되돌릴 때 쓰려고 남김 */
       focusSec = null;
     }
     /* 11-18 HPP3: 코레일톡은 디자인 시트 세부 페이지(시트/case → web_build.py → case_files/korail.html, deploy_sheets.py가 design/case_files/로 올림)를 상세 창 안에 띄움. 근거 카드 단계 → 페이지 단계(s1~s6) */
@@ -4225,7 +4225,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else $('[data-close]', D).focus({ preventScroll: true });
   }
   var closing = null, curDetail = null, navBack = false;
-  var PLX_V = '20261206b';   /* HG-PLXPRES: PARALLAX 발표용 웹 판(바꿀 때 올림) · HG-PLXHQ 사본 판 */
+  var PLX_V = '20261206c';   /* HG-PLXPRES: PARALLAX 발표용 웹 판(바꿀 때 올림) · HG-PLXHQ 사본 판 */
   function plxFit() { var f = D.querySelector('iframe.pframe'); if (!f) return; var W = innerWidth, H = innerHeight, touch = matchMedia('(pointer: coarse)').matches, fit = W < 1000 || (touch && Math.min(W, H) < 600);   /* 12-06 HG-PLXFIT: 사용자 "모바일은 화면을 자르지 말고 그냥 그대로 줄여서 보이게" — 폰에선 데스크톱 화면 1440×900을 통째로 줄여 가운데에 */
     D.classList.toggle('plx-fit', fit); if (!fit) { f.removeAttribute('style'); return; } var k = Math.min(W / 1440, (H - 56) / 900);   // 위 56은 목록 · 홈 버튼 자리(가로 폰에서 버튼이 화면을 가리지 않게)
     f.style.cssText = 'position:absolute;flex:none;width:1440px;height:900px;left:' + ((W - 1440 * k) / 2).toFixed(1) + 'px;top:' + Math.max(56, (H - 900 * k) / 2).toFixed(1) + 'px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')'; }
