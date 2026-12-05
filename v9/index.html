@@ -7692,7 +7692,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
        → 메뉴 열 때와 같이 버튼이 꾹 눌렸다가 허기가 튀어나와 질문창 위 자리로 날아가 앉음. 날아가는 중 다시 아래 화면으로 가면 introSkip이 멈추고 버튼을 되살림 */
     var btn = $('#g-ai'), a = null;
     try { var v = btn && (btn.querySelector('svg') || btn); if (v && !R2.classList.contains('m-hugi-gone')) a = v.getBoundingClientRect(); } catch (e) {}
-    R2.classList.add('hg-intro'); introRestore();
+    R2.classList.add('hg-intro'); introRestore(); try { var HG1 = window['HUGI']; if (HG1 && HG1['fit']) HG1['fit'](); } catch (e) {}   // 12-06 HG-HEROFIT: 아래 화면에 있는 동안 resize가 오면 허기 몸 크기(--w)가 숨은 상태 값 96px로 맞춰짐 → 돌아올 때 184px로 다시 맞춘 뒤 자리 · 크기를 잼(전엔 96px로 재고 날아가는 중 184px가 돼 버튼의 1.9배 크기로 튀어나옴)
     try { if (window.HUGI) window.HUGI.set('idle'); } catch (e) {}   // 프로젝트 화면 표정(secProject)을 들고 오지 않게
     var root = $('#hugi-root'), ch = root && root.querySelector('.hugi-char'), Pb = btnPill();
     if (RM || !a || !a.width || !ch || !ch.offsetParent || !root.animate) { R2.classList.add('m-hugi-gone', 'm-hugi-out'); return; }
@@ -7709,7 +7709,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var bodyC = function (r) { return { x: r.left + r.width * .5013, y: r.top + r.height * .5864 }; };
     var pc = { x: a.left + a.width / 2, y: a.top + a.height * 245 / 520 }, mc = bodyC(b0), O = { x: b0.left + b0.width / 2, y: b0.bottom }, oc = { x: mc.x - O.x, y: mc.y - O.y };
     root.style.transformOrigin = (O.x - c.left) + 'px ' + (O.y - c.top) + 'px';
-    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: { x: mc.x + akd.x, y: mc.y + akd.y }, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 4, settle: .4 });
+    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: { x: mc.x + akd.x, y: mc.y + akd.y }, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 4, settle: .4, model: 'curve' });
     var live = function () { return R2.classList.contains('hg-intro'); };
     R2.classList.add('m-hugi-morph'); if (Pb) btnWidth(Pb.W, Pb.h, A * 1000, false); btnKick(.6, -1.2);
     setTimeout(function () { if (!live()) return; R2.classList.add('m-hugi-out'); try { if (window.HUGI) window.HUGI.set('wow'); } catch (e) {} }, A * 1000);
