@@ -2777,6 +2777,11 @@ if(rd&&RD&&RD.series&&RD.series.length){var sv=$('svg',rd),tg=$('.rd-tg',rd),rs=
   ax.forEach(function(a,i){var p=pt(i,mx),q=pt(i,mx*1.16);sv.appendChild(el('line',{class:'ax',x1:0,y1:0,x2:p[0],y2:p[1]}));
     var t=el('text',{class:'lb2',x:q[0],y:q[1]+4,'text-anchor':Math.abs(q[0])<8?'middle':(q[0]>0?'start':'end')});t.textContent=a;sv.appendChild(t)});
   RD.series.forEach(function(s){sv.appendChild(el('polygon',{class:'sh',points:pts(s.values)}))});
+  /* 12-06 HG-KORV2d: 축 이름이 번역돼 길어지면(영어 등) 그림 틀(viewBox)을 그만큼 넓혀 화면 밖으로 잘리지 않게 — 한국어처럼 안에 들면 원래 틀 그대로 */
+  var VB0=(sv.getAttribute('viewBox')||'-215 -150 430 300').split(/\s+/).map(Number);
+  function fitVB(){try{var x0=VB0[0],y0=VB0[1],x1=VB0[0]+VB0[2],y1=VB0[1]+VB0[3];[].forEach.call(sv.querySelectorAll('.lb2'),function(t){var b=t.getBBox();if(!b.width)return;x0=Math.min(x0,b.x-8);x1=Math.max(x1,b.x+b.width+8);y0=Math.min(y0,b.y-4);y1=Math.max(y1,b.y+b.height+4)});var hw=Math.max(-x0,x1);sv.setAttribute('viewBox',(-hw)+' '+y0+' '+(2*hw)+' '+(y1-y0))}catch(e){}}
+  fitVB();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVB);
+  if('MutationObserver' in window)[].forEach.call(sv.querySelectorAll('.lb2'),function(t){new MutationObserver(fitVB).observe(t,{childList:true,characterData:true,subtree:true})});
   var ref=el('polygon',{class:'ref',points:pts(RD.series[0].values)});sv.appendChild(ref);
   var zero=ax.map(function(){return 0}),now=zero.slice(),act=el('polygon',{class:'act',points:pts(now)});sv.appendChild(act);
   var dts=ax.map(function(){var c=el('circle',{class:'dt',r:3.5,cx:0,cy:0});sv.appendChild(c);return c});
