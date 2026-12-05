@@ -5585,7 +5585,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     shy: ['praised', 'shy'], private: ['privateQ'], nervous: ['interviewQ'], panic: ['corrected'], sulky: ['teased'], unsure: ['vagueQ'],
     bye: ['goodbye', 'wave'], oops: ['notknow'], sad: ['refuse'], angry: ['angry'], alert: ['doubt'], play: ['wink', 'cheer', 'laugh']
   };
-  var HG_ONCE = { wink: 1, cheer: 1 }, HG_USED = {}, HG_RECENT = [], HG_MOOD_PREV = null, HG_SURE_N = 0;   // 윙크 · 신남은 한 대화에 한 번, 바로 앞 두 번에 쓴 상태는 다시 고르지 않음
+  var HG_ONCE = { wink: 1, cheer: 1, laugh: 1 }, HG_USED = {}, HG_RECENT = [], HG_MOOD_PREV = null, HG_SURE_N = 0;   // 윙크 · 신남은 한 대화에 한 번, 바로 앞 두 번에 쓴 상태는 다시 고르지 않음
   var HG_LONG = /^(sleepy|hungry|dizzy)$/;   // 이 셋은 2.5초 안전장치를 걸지 않는다(졸림 · 배고픔 · 어지러움)
   // mood → 대표 반응 하나(없으면 null). 앞 두 번에 쓴 반응 · 한 대화 한 번(윙크 · 신남)을 피한다. 반응은 여기서 부르지 않고 키만 돌려준다
   var HG_PRIO = /^(oops|alert|sad|angry)$/;   // 우선 반응: 모름 · 거절 · 오류 계열. 앞 두 번에 쓴 반응 피하기와 한 답 큰 반응 한도에 걸리지 않는다(앞 질문에서 notknow를 썼어도 이번 모름에는 다시 쓴다)
@@ -8191,6 +8191,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       emo = E; emoUntil = performance.now() + (E.hold ? 1e9 : V.emoMs); wake(); return true; }
     var api = {
       set: function (k) {
+        if (k !== 'idle' && window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) k = 'idle';   // HG-RULE 12-06: 보낸 질문에 한 반응과 같은 무리면 같은 차례 안에서 다시 하지 않음
         if (k === 'idle') { mode = 'idle'; persist.mode = 'idle'; if (!emo || !emo.hold) { /* 감정은 끝까지 */ } else emo = null; if (emo && emo.hold) emo = null; wake(); return; }
         if (k === 'thinking') { mode = 'thinking'; persist.mode = mode; emo = null; wake(); return; }
         if (k === 'listening') { mode = 'listening'; persist.mode = mode; wake(); return; }
@@ -8200,7 +8201,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       },
       typing: function (tx) { if (tx != null) api.tint(tx); if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
       speak: function (m) { var g = 'calm'; try { g = (window.HUGI && window.HUGI.speakGroup) ? window.HUGI.speakGroup(m) : (SP[m] ? m : 'calm'); } catch (e) {} if (!SP[g]) g = SP[m] ? m : 'calm'; persist.group = g; if (mode !== 'speaking') { mode = 'speaking'; persist.mode = mode; spk.eyes = null; } wake(); },
-      react: function (k, m) { if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
+      react: function (k, m) { if (window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) { if (m && mode === 'speaking') api.speak(m); return; } if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
       tint: function (tx) { var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} clearTimeout(api._ti); api._ti = setTimeout(function () { persist.tint = r && r.tint; wake(); }, 320); },   // HG-EXPR 12-06
       sent: function (tx) { clearTimeout(api._ti); persist.tint = null; var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} mode = 'thinking'; persist.mode = mode; emo = null; if (r && r.react && r.react !== 'search' && !RM) startEmo(r.react); wake(); return r && r.react; },   // 보낸 질문 반응 → 생각 중
       get state() { return special || (emo && emo.eye) || mode; },
@@ -8289,7 +8290,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   });
 })();
 </script>
-<script src="hugi/hugi.js?v=20261206x" defer></script>
+<script src="hugi/hugi.js?v=20261206r" defer></script>
 <style>/* HG-4D-BEGIN · 11-15 4차 덧붙임(점검_4차_시트대비.md 1 · 2 · 4 · 5번). index.html 맨 끝(지금 파일에는 
 </body>가 없음 → 마지막 <script src="hugi/hugi.js" defer> 줄 뒤)에 이 <style>과 아래 <script>를 그대로 붙임.
  * 기존 함수 · 규칙은 고치지 않고 밖에서 붙임(클릭 위임 · MutationObserver). 이름은 모두 hg4d-. 값은 대화 영역 시트(chat_tpl.html · 인터랙션.md 3 · 10 · 10-1 · 12-1 · 12-2 · 13) */
