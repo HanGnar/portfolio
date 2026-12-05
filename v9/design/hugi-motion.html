@@ -105,6 +105,10 @@ main{padding-block:24px calc(24px + env(safe-area-inset-bottom,0px))}
   .seg button{font-size:13px;min-height:34px}
   .b{font-size:15px;min-height:40px;padding:8px 14px}
 }
+.seg{grid-template-columns:repeat(6,minmax(0,1fr))}   /* 12-06 HG-EXPR: 입력 탭까지 한 줄 */
+.qin{width:100%;height:40px;border-radius:999px;border:1px solid var(--hair);background:var(--surface);color:var(--text);padding:0 16px;font:inherit;font-size:14px;margin:8px 0 4px;outline:none}
+.qin:focus{border-color:var(--accent)}
+.qtb{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.qtb th,.qtb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--hair)}.qtb th{color:var(--text2);font-weight:600}
 </style>
 </head>
 <body>
@@ -150,11 +154,24 @@ main{padding-block:24px calc(24px + env(safe-area-inset-bottom,0px))}
           <button role="tab" aria-selected="false" data-tab="act">행동</button>
           <button role="tab" aria-selected="false" data-tab="site">상황</button>
           <button role="tab" aria-selected="false" data-tab="speak">말하기</button>
+          <button role="tab" aria-selected="false" data-tab="input">입력</button>
         </div>
         <div class="pane on" data-pane="ai"><p>AI 비서로서 하는 일과, 감정마다 짝이 되는 상황이에요.</p><p class="sub">AI 대답 흐름</p><div class="btns" data-g="ai"></div></div>
         <div class="pane" data-pane="emo"><p>눈과 몸으로 감정을 표현해요. 감정마다 나오는 상태가 하나씩 있어요.</p><div class="btns" data-g="emo"></div></div>
         <div class="pane" data-pane="act"><p>몸을 움직이는 동작이에요.</p><div class="btns" data-g="act"></div></div>
         <div class="pane" data-pane="speak"><p>말하는 동안의 박자예요. 말하는 중에 다른 묶음을 누르면 처음부터 다시 하지 않고 0.35초에 걸쳐 바뀌어요. 말하는 중에 감정 탭의 감정을 누르면, 그 감정을 한 번 하고 그 감정의 박자로 이어서 말해요.</p><div class="sp-list" data-g="speak"></div><div class="btns"><button class="b" id="spStop" type="button">말 멈추기</button></div></div>
+        <div class="pane" data-pane="input"><p>방문자가 치는 글을 읽어, 치는 동안에는 듣는 표정만 서서히 바꾸고 보내는 순간 맞는 반응을 한 번 한 뒤 생각 중으로 이어져요. 한국어 · 영어 · 일본어 · 중국어를 읽어요.</p>
+          <input id="qIn" class="qin" type="text" maxlength="60" placeholder="허기에게 써 보세요 (Enter로 보내기)" autocomplete="off">
+          <p class="sub" id="qOut">보낸 글 → 반응 → 생각 중 → 말하기</p>
+          <div class="btns" id="qEx"></div>
+          <p class="sub">읽는 순서(위가 먼저)</p>
+          <table class="qtb"><tr><th>이런 말</th><th>치는 동안</th><th>보내면</th></tr>
+            <tr><td>틀렸다는 지적</td><td>긴장</td><td>당황</td></tr><tr><td>놀림</td><td>삐짐 눈</td><td>삐짐</td></tr><tr><td>연애 · 사적인 질문</td><td>부끄러움</td><td>부끄러움</td></tr>
+            <tr><td>약점 · 실패 · 갈등</td><td>긴장</td><td>긴장</td></tr><tr><td>힘들다 · 떨린다</td><td>슬픈 눈</td><td>공감</td></tr><tr><td>화이팅 · 응원</td><td>반짝 눈</td><td>응원</td></tr>
+            <tr><td>ㅋㅋ · 웃음</td><td>웃는 눈</td><td>웃음</td></tr><tr><td>고마워요</td><td>부끄러움</td><td>고마움</td></tr><tr><td>칭찬(40자 넘으면 감동)</td><td>부끄러움</td><td>칭찬받음</td></tr>
+            <tr><td>작별 인사</td><td>웃는 눈</td><td>윙크</td></tr><tr><td>안녕하세요</td><td>웃는 눈</td><td>꾸벅 인사</td></tr><tr><td>이력서 · 자소서</td><td>반짝 눈</td><td>건네기</td></tr>
+            <tr><td>네 · 좋아요 · 오케이</td><td>웃는 눈</td><td>맞장구</td></tr><tr><td>프로젝트 · 추천 · 찾기</td><td>반짝 눈</td><td>찾는 중</td></tr><tr><td>허기 이야기</td><td>부끄러움</td><td>설렘</td></tr>
+            <tr><td>그 밖의 물음</td><td>궁금함(50자 넘으면 집중)</td><td>바로 생각 중</td></tr></table></div>
         <div class="pane" data-pane="site"><p>포트폴리오를 둘러볼 때 나오는 반응이에요.</p><div class="btns" data-g="site"></div></div>
         <div class="set">
           <div class="row"><span>속도</span><button class="b on" data-ts="1" type="button">1배</button><button class="b" data-ts=".5" type="button">0.5배</button><button class="b" data-ts=".2" type="button">0.2배</button></div>
@@ -211,6 +228,7 @@ const SPEAK_OF={
  nervous:'calm',relieved:'calm',dizzy:'calm',doubt:'skeptic',sleepy:'drowsy',
  sad:'sob',panic:'flustered',angry:'mad',shy:'blush',moved:'touched',sulky:'shy',
  hello:'bright',wave:'bright',praised:'shy',notknow:'sunk',error:'sunk',surprise:'calm',                     // AI 상태 · 행동
+ curious:'calm',nodYes:'bright',bow:'calm',thanks:'blush',present:'bright',handOver:'bright',laugh:'bright',fighting:'hype',comfort:'calm',focus:'calm',search:'calm',aha:'bright',glide:'calm',pointDown:'calm',   // 12-06 HG-EXPR
  welcome:'bright',excited:'hype',play:'bright',bye:'bright',sure:'calm',think:'calm',calm:'calm',unsure:'skeptic',oops:'sunk',alert:'firm',private:'blush'   // v9 mood(LLM이 고르는 값)
 };
 gsap.defaults({overwrite:'auto'});
@@ -245,15 +263,15 @@ function pose(n,d){if(!LP[n])n='base';poseNow=n;const p=Object.assign({aL:0,aR:0
   gsap.to(PG,{y:p.dy,duration:Math.max(.28,d),ease:'sine.inOut'});}
 /* 표정 바꾸기: 눈이 가늘어졌다가(3프레임) 새 표정으로 바뀌며 통통 튀듯 열림(8프레임). 사람이 눈을 깜빡이며 표정을 바꾸는 것과 같은 흐름 */
 let eyeBusy=false,eyePend=null;
-function showEye(n){const to=n==='vec'?VEC:PEL[n];[VEC,...Object.values(PEL)].forEach(el=>gsap.set(el,{opacity:el===to?1:0}));eyeNow=n;}
+function showEye(n,fade){const to=n==='vec'?VEC:PEL[n];[VEC,...Object.values(PEL)].forEach(el=>{if(fade&&!RM)gsap.to(el,{opacity:el===to?1:0,duration:el===to?fade:fade*.8,ease:'sine.inOut',overwrite:'auto'});else gsap.set(el,{opacity:el===to?1:0});});eyeNow=n;}   // 12-06 HG-EXPR: fade면 두 표정을 겹쳐 서서히 바꿈
 function eyes(n,fast){
   if(eyeBusy){eyePend=n;return;}
   if(n===eyeNow)return;
   eyeBusy=true;eyePend=null;accent(.5);
   const tl=gsap.timeline({onComplete:()=>{eyeBusy=false;if(eyePend&&eyePend!==eyeNow){const p=eyePend;eyePend=null;eyes(p);}}});
-  tl.to(EGR,{scaleY:.1,scaleX:1.06,duration:(fast?2:3)/60,ease:'power2.in',overwrite:false})
-    .call(()=>showEye(n))
-    .to(EGR,{scaleY:1,scaleX:1,duration:(fast?6:9)/60,ease:'back.out(2.6)',overwrite:false});}
+  tl.to(EGR,{scaleY:.22,scaleX:1.05,duration:(fast?3:5)/60,ease:'sine.in',overwrite:false})   // 12-06 HG-EXPR: 눈을 덜 감고(.1→.22) 조금 더 천천히, 감는 동안 새 표정이 겹쳐 나타남
+    .call(()=>showEye(n,(fast?5:8)/60),null,(fast?1:2)/60)
+    .to(EGR,{scaleY:1,scaleX:1,duration:(fast?8:13)/60,ease:'back.out(1.5)',overwrite:false});}
 
 /* ================= 눈동자 · 눈꺼풀(연속 움직임) ================= */
 const E={gx:0,gy:0,pr:1,lid:0,tilt:0};
@@ -372,7 +390,7 @@ function hop(tl,b,h,dx,o){o=o||{};dx=(dx||0)*moveK();const A=o.arms==null?1:o.ar
   if(o.step==='L'){legs(tl,lf(1,32,2),b,'L');legs(tl,lf(.2,0),b,'R');}else if(o.step==='R'){legs(tl,lf(.2,0),b,'L');legs(tl,lf(1,32,2),b,'R');}else legs(tl,lf(1),b);
   tl.call(()=>dust(380,650),null,(b+48)/60);return b+72;}
 function shake(tl,tg_,prop,b,amp,n,fr,decay){decay=decay||.72;const fl=[];for(let i=0;i<n;i++)fl.push([(i+1)*fr,{[prop]:(i%2?-1:1)*amp*Math.pow(decay,i)},'sine.inOut']);fl.push([(n+1)*fr+4,{[prop]:0},'sine.out']);return kf(tl,tg_,fl,b);}
-function face(p,e,o){o=o||{};pose(p,o.pd);eyes(e,o.ed);gsap.to(E,{lid:o.lid||0,pr:o.pr||1,tilt:o.tilt||0,duration:.12,ease:'power2.out',overwrite:'auto'});}
+function face(p,e,o){o=o||{};pose(p,o.pd);eyes(e,o.ed);gsap.to(E,{lid:o.lid||0,pr:o.pr||1,tilt:o.tilt||0,duration:.22,ease:'sine.inOut',overwrite:'auto'});}   // 12-06 HG-EXPR: 눈꺼풀 · 눈동자 크기도 .12→.22초로 부드럽게
 
 /* ================= 상태 관리 ================= */
 let main=null,timers=[],state='idle',busy=false,sleepAt=0,drag=null;
@@ -383,16 +401,19 @@ function rest(keepBubble){
   timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
   gsap.killTweensOf([S,LK,...Object.values(LI)]);
   gsap.to(LK,{x:0,duration:.2,ease:'power2.out'});                                  // 떨림(화남 · 당황 · 감동 말하기 등)이 멈춘 자리에 몸이 밀린 채 남지 않게
-  gsap.to(Object.values(LI),{rotation:0,x:0,y:0,scaleX:1,scaleY:1,duration:.24,ease:'power2.out',overwrite:true});
-  gsap.to(S,Object.assign({rotation:0,skewX:0,x:0,y:0,duration:.2,ease:'power2.out',svgOrigin:FEET},SQ(1)));   // 튀지 않고 자연스럽게 제자리로
+  gsap.to(Object.values(LI),{rotation:0,x:0,y:0,scaleX:1,scaleY:1,duration:.34,ease:'sine.out',overwrite:true});
+  gsap.to(S,Object.assign({rotation:0,skewX:0,x:0,y:0,duration:.32,ease:'sine.out',svgOrigin:FEET},SQ(1)));   // 튀지 않고 자연스럽게 제자리로(12-06 HG-EXPR .2→.32초)
+  gsap.to(AC,{rotation:0,duration:.4,ease:'sine.inOut',svgOrigin:FEET,overwrite:'auto'});gsap.to(BR,{y:0,duration:.3,ease:'sine.out',overwrite:'auto'});   // 듣는 중 기울임 · 끄덕임도 제자리로
   const y=gsap.getProperty(H,'y');
   if(y<0&&!phys.on){gsap.to(H,{y:0,duration:Math.min(.45,Math.abs(y)/800+.15),ease:'power2.in'});}
-  clearFx();if(!keepBubble)say('');lookMouse();
+  fadeFx(.22);if(!keepBubble)say('');lookMouse();   // 12-06 HG-EXPR: 효과는 흐리며 사라짐(clearFx 대신)
 }
 const T=v=>{main=gsap.timeline(Object.assign({delay:.06},v||{}));return main;};
 function say(t){if(!t){BUB.classList.remove('on');return;}BUB.textContent=t;BUB.classList.add('on');}
 function typeSay(t,ms){let i=0;BUB.classList.add('on');BUB.textContent='';const it=setInterval(()=>{i++;BUB.textContent=t.slice(0,i);if(i>=t.length)clearInterval(it);},ms||34);timers.push(it);}
-const toIdle=()=>go('idle',1);
+/* 12-06 HG-EXPR: 반응이 끝나면 대기 대신 이어질 상태(afterK). 질문을 보낸 반응 → 생각 중, 생각 중에 대답이 오면 → 말하는 중 */
+let afterK=null,sentK=null,sentAt=0,thinkAt=0;
+const toIdle=()=>{const a=afterK;afterK=null;sentK=null;if(a&&speakReq){go('speaking');return;}if(a){go(a);return;}go('idle',1);};
 
 /* ================= 말하는 박자 엔진 (값은 맨 위 SPEAK 표) =================
    박자마다 표의 값을 읽어 한 번씩 들썩임. 말하는 중에 묶음이 바뀌면 처음부터 다시 하지 않고 값만 0.35초에 걸쳐 섞음.
@@ -442,11 +463,15 @@ function spkResume(g){if(main){main.kill();main=null;}timers.forEach(t=>{clearTi
 /* 말하기: 묶음 이름(bright · calm · sunk · firm · shy)이나 감정 · mood 이름. 말하는 중이면 값만 섞고, 아니면 그 묶음으로 말하기 시작 */
 function speak(x){const g=speakGroup(x);
   if(drag||phys.on){speakReq=g;return;}
+  if(afterK&&state===sentK){speakReq=g;return;}                     // 12-06 HG-EXPR: 질문에 대한 반응 중이면 끝난 뒤 말하기로
+  if((state==='thinking'||state==='search')&&!RM&&performance.now()-thinkAt>3200){speakReq=g;sentK='aha';afterK='thinking';go('aha');return;}   // 오래 생각했으면 '알았다' 뒤 말하기
   if(reactTo){reactTo.g=g;return;}                                  // 감정 대표 동작 중이면 끝난 뒤 이 묶음으로
   if(state==='speaking'){if(g!==speakG){spkBlend(g,.35);showInfo('speaking');}return;}
   speakReq=g;go('speaking');}
 /* 감정 반응: 감정 대표 동작을 한 번 → 말하는 중이었으면 끝나는 순간 그 감정의 묶음 박자로 이어짐(x로 묶음을 정할 수도 있음) */
-function react(k,x){if(!M[k]||drag||phys.on)return;const cont=state==='speaking'||!!reactTo,g=x?speakGroup(x):emoGroup(k);
+const FAM={praised:'shy',shy:'shy',privateQ:'shy',thanks:'shy',interviewQ:'nervous',nervous:'nervous',teased:'sulky',sulky:'sulky',corrected:'panic',panic:'panic',longPraise:'moved',moved:'moved',goodbye:'wink',wink:'wink',comfort:'comfort',sad:'comfort',fighting:'fighting',cheer:'fighting',laugh:'laugh',happy:'laugh',bow:'bow',wave:'bow',hello:'bow',welcome:'bow'};
+function react(k,x){if(!M[k]||drag||phys.on)return;
+  if(sentAt&&performance.now()-sentAt<6000&&FAM[k]&&FAM[k]===FAM[lastSent]){speak(x||emoGroup(k));return;}   // 12-06 HG-EXPRconst cont=state==='speaking'||!!reactTo||!!(afterK&&state===sentK&&speakReq),g=x?speakGroup(x):emoGroup(k);
   go(k);if(!cont)return;
   const tl=main,me=reactTo={k,g},end=()=>{if(reactTo!==me)return;reactTo=null;spkResume(me.g);};
   const e=tl?busyEnd(tl):NaN;
@@ -570,6 +595,73 @@ const M={
    legs(tl,[[40,{sy:1.06}],[52,{sy:1.06},'none'],[80,{sp:10,sy:.92},'power2.out'],[130,{sp:0,sy:1},'sine.inOut']],0);
    tl.call(()=>puff(556,248),null,54/60).call(()=>eyes('happy'),null,96/60);tl.to({},{duration:.5},130/60);}},
 
+ /* ---- 2026-12-06 HG-EXPR 추가 12개 (사용자 "표정이나 행동을 다양한 상황에 알맞게 더 만들고 · 아주아주 부드럽게 · 사용자가 입력하면 맥락에 맞는 표정") ----
+    입력 맥락(readInput)이 고르는 반응과 대답 쪽에서 쓰는 행동. 큰 점프 없이, 앞 동작에서 이어지게 시작 값을 급하게 바꾸지 않음 */
+ curious:{g:'emo',l:'궁금함',sit:'방문자가 무언가를 물어보려 할 때',mo:'눈동자가 커지며 고개를 이쪽저쪽 천천히 갸웃하고, 발끝을 들어 몸이 살짝 커지며 한쪽 팔을 턱 쪽으로 듭니다. 작은 물음표가 떴다 사라집니다.',ui:'질문 입력 중 · 물음표로 끝나는 질문',
+  run(){const tl=T({onComplete:toIdle});face('base','vec',{pr:1.22});look(.25,-.25);pop('?',590,214,70,.5);
+   kf(tl,S,[[18,Object.assign({rotation:6},SQ(1.04)),'sine.out'],[50,Object.assign({rotation:-4},SQ(1.04)),'sine.inOut'],[74,Object.assign({rotation:0},SQ(1)),'sine.inOut']]);
+   arms(tl,[[16,30,'sine.out'],[56,30,'none'],[76,0,'sine.inOut']],0,'R');legs(tl,[[16,{sy:1.06,y:-2},'sine.out'],[56,{sy:1.06,y:-2},'none'],[76,{sy:1,y:0},'sine.inOut']],0);
+   tl.call(()=>look(-.25,-.25),null,34/60).call(()=>gsap.to(E,{pr:1,duration:.3,ease:'sine.inOut'}),null,62/60);tl.to({},{duration:.15},76/60);}},
+ nodYes:{g:'act',l:'맞장구',sit:'방문자가 "네 · 좋아요 · 오케이"처럼 맞장구칠 때',mo:'눈웃음을 지으며 고개를 두 번 끄덕이고, 몸이 끄덕임에 맞춰 살짝 눌렸다 펴집니다. 짧은 노란 강조선이 납니다.',ui:'짧은 동의 · 확인 입력',
+  run(){const tl=T({onComplete:toIdle});face('base','happy');burstR({n:2,r2:52});
+   kf(tl,BR,[[8,{y:9},'sine.out'],[17,{y:0},'sine.inOut'],[27,{y:9},'sine.out'],[38,{y:0},'sine.inOut']],0);kf(tl,S,[[8,SQ(.96),'sine.out'],[17,SQ(1.02),'sine.inOut'],[27,SQ(.96),'sine.out'],[40,SQ(1),'sine.inOut']],0);
+   arms(tl,[[10,10,'sine.out'],[30,12,'sine.inOut'],[46,0,'sine.inOut']],0);tl.to({},{duration:.2},46/60);}},
+ bow:{g:'act',l:'꾸벅 인사',sit:'방문자가 먼저 인사할 때 · 사과할 때',mo:'눈을 감고 팔을 몸 쪽으로 모으며 몸이 앞으로 숙인 듯 천천히 낮아졌다가, 다시 펴지며 눈웃음을 짓습니다.',ui:'"안녕하세요" 입력 · 처음 대화',
+  run(){const tl=T({onComplete:toIdle});face('rest','closed');
+   kf(tl,S,[[16,SQ(.86),'sine.inOut'],[34,SQ(.86),'none'],[50,SQ(1.04),'sine.out'],[64,SQ(1),'sine.inOut']],0);kf(tl,BR,[[16,{y:13},'sine.inOut'],[34,{y:13},'none'],[48,{y:0},'sine.out']],0);
+   arms(tl,[[14,-20,'sine.inOut'],[34,-20,'none'],[50,6,'sine.out'],[64,0,'sine.inOut']],0);legs(tl,[[16,{sp:-4,sy:.95},'sine.inOut'],[34,{sp:-4,sy:.95},'none'],[52,{sp:0,sy:1},'sine.out']],0);
+   tl.call(()=>{eyes('happy');burstR({n:2,r2:54});},null,40/60);tl.to({},{duration:.35},64/60);}},
+ thanks:{g:'emo',l:'고마움',sit:'방문자가 고맙다고 할 때',mo:'볼을 붉힌 눈으로 꾸벅 숙였다가 펴지며 눈웃음을 짓고, 분홍 하트 하나가 두근 뜁니다.',ui:'"고마워요 · 감사합니다" 입력',
+  run(){const tl=T({onComplete:toIdle});face('rest','shy');
+   kf(tl,S,[[16,SQ(.88),'sine.inOut'],[30,SQ(.88),'none'],[46,SQ(1.04),'sine.out'],[60,SQ(1),'sine.inOut']],0);kf(tl,BR,[[16,{y:11},'sine.inOut'],[30,{y:11},'none'],[44,{y:0},'sine.out']],0);
+   arms(tl,[[14,-22,'sine.inOut'],[30,-22,'none'],[48,4,'sine.out'],[62,0,'sine.inOut']],0);
+   tl.call(()=>{eyes('happy');heartBeat(588,214,54,2);},null,38/60);tl.to({},{duration:.7},62/60);}},
+ present:{g:'act',l:'소개하기',sit:'프로젝트 · 결과를 보여 줄 때',mo:'눈이 반짝이며 한쪽 팔을 옆으로 활짝 펴 가리키고, 몸을 그쪽으로 살짝 기울여 시선을 보냅니다. 작은 별이 납니다.',ui:'프로젝트 카드 · 결과 화면을 보여 줄 때',
+  run(){const tl=T({onComplete:toIdle});face('point','sparkle');look(.85,-.05);star4(612,236,24);
+   kf(tl,S,[[16,Object.assign({rotation:5},SQ(1.03)),'back.out(1.4)'],[80,Object.assign({rotation:5},SQ(1.03)),'none'],[98,Object.assign({rotation:0},SQ(1)),'sine.inOut']],0);
+   arms(tl,[[14,40,'back.out(1.6)'],[30,34,'sine.inOut'],[46,40,'sine.inOut'],[80,38,'none'],[98,0,'sine.inOut']],0,'R');
+   tl.call(()=>{eyes('happy');pose('base',.5);lookMouse();},null,84/60);tl.to({},{duration:.25},98/60);}},
+ handOver:{g:'act',l:'건네기',sit:'이력서 · 자기소개서 같은 파일을 줄 때',mo:'두 팔을 앞으로 모아 들어 올리며 발끝으로 서서 무언가를 내미는 듯하고, 눈웃음과 함께 작은 별이 반짝입니다.',ui:'파일 받기 카드가 나올 때',
+  run(){const tl=T({onComplete:toIdle});face('base','happy');
+   arms(tl,[[8,-12,'sine.out'],[22,34,'back.out(1.8)'],[66,34,'none'],[82,0,'sine.inOut']],0);
+   kf(tl,S,[[8,SQ(.95),'sine.out'],[22,SQ(1.06),'back.out(1.6)'],[66,SQ(1.06),'none'],[82,SQ(1),'sine.inOut']],0);
+   legs(tl,[[22,{sy:1.08,y:-3},'sine.out'],[66,{sy:1.08,y:-3},'none'],[82,{sy:1,y:0},'sine.inOut']],0);
+   tl.call(()=>{star4(600,226,26);later(()=>star4(632,262,18),160);},null,22/60);tl.to({},{duration:.2},82/60);}},
+ laugh:{g:'emo',l:'웃음',sit:'농담 · "ㅋㅋ"처럼 웃는 말을 들었을 때',mo:'눈웃음을 지으며 몸이 작게 여러 번 들썩이고(키득키득), 팔은 배 쪽에 모은 채 좌우로 살짝 흔들립니다.',ui:'웃는 말 · 가벼운 농담',
+  run(){const tl=T({onComplete:toIdle});face('rest','happy');burstR({n:2,r2:50});
+   for(let i=0;i<6;i++)kf(tl,S,[[5,Object.assign({rotation:i%2?-2.5:2.5},SQ(1.035)),'sine.out'],[10,Object.assign({rotation:0},SQ(.975)),'sine.in']],i*10);
+   arms(tl,[[8,-14,'sine.out'],[60,-14,'none'],[76,0,'sine.inOut']],0);kf(tl,S,[[14,SQ(1),'sine.inOut']],60);tl.to({},{duration:.2},76/60);}},
+ fighting:{g:'emo',l:'응원',sit:'방문자가 힘들다 · 응원해 달라고 할 때',mo:'반짝이는 눈으로 양팔을 번갈아 힘차게 위로 뻗고, 뻗을 때마다 몸이 쭉 늘어납니다. 마지막에 눈웃음과 노란 강조선.',ui:'"화이팅" · 힘내라는 말',
+  run(){const tl=T({onComplete:toIdle});face('base','sparkle');
+   const pf=(b)=>[[b+6,58,'power2.out'],[b+14,14,'sine.inOut']];
+   arms(tl,[...pf(0),...pf(28),[56,0,'sine.inOut']],0,'R');arms(tl,[...pf(14),...pf(42),[64,0,'sine.inOut']],0,'L');
+   for(let i=0;i<4;i++)kf(tl,S,[[6,SQ(1.06),'power2.out'],[14,SQ(.99),'sine.inOut']],i*14);
+   tl.call(()=>{eyes('happy');burstR({n:3});},null,58/60);tl.to({},{duration:.35},66/60);}},
+ comfort:{g:'emo',l:'공감',sit:'방문자가 힘들거나 속상하다고 할 때',mo:'눈을 감고 고개를 천천히 기울이며 두 번 느리게 끄덕이고, 팔을 몸 쪽으로 모읍니다. 끝에 눈웃음과 함께 작은 하트가 한 번 두근거립니다.',ui:'힘들다 · 떨린다는 말',
+  run(){const tl=T({onComplete:toIdle});face('rest','closed');
+   kf(tl,S,[[30,{rotation:6},'sine.inOut'],[96,{rotation:6},'none'],[118,{rotation:0},'sine.inOut']],0);
+   kf(tl,BR,[[18,{y:7},'sine.inOut'],[36,{y:0},'sine.inOut'],[54,{y:7},'sine.inOut'],[72,{y:0},'sine.inOut']],12);
+   arms(tl,[[24,-22,'sine.inOut'],[100,-22,'none'],[120,0,'sine.inOut']],0);
+   tl.call(()=>{eyes('happy');heartBeat(586,216,44,1);},null,86/60);tl.to({},{duration:.3},120/60);}},
+ focus:{g:'ai',l:'집중해서 듣기',sit:'방문자가 긴 질문을 입력하는 동안',mo:'눈을 가늘게 뜨고 입력창 쪽으로 몸을 기울여 들여다보며, 글자를 칠 때마다 작게 끄덕입니다. 하늘색 소리 물결이 들어옵니다.',ui:'질문이 길어질 때(듣는 중 대신)',
+  run(){face('base','squint');look(0,.85);listenWaves();main=gsap.timeline({delay:.06});kf(main,S,[[18,Object.assign({rotation:4},SQ(.97)),'sine.out']]);main.to(S,{rotation:2.5,duration:1.6,yoyo:true,repeat:-1,ease:'sine.inOut',overwrite:false},18/60);swayLoop(main,1.6);legIdle(main,.3);}},
+ search:{g:'ai',l:'찾는 중',sit:'프로젝트 · 자료를 찾는 질문을 보낸 뒤',mo:'한쪽 팔을 눈 위로 올려 차양을 만들고 좌우를 천천히 두리번거리며, 몸도 시선을 따라 기웁니다. 점 세 개가 뜹니다.',ui:'"프로젝트 보여줘 · 추천해 줘" 전송 직후(생각 중 대신)',
+  run(){state='search';thinkAt=performance.now();face('think','vec');look(-.85,-.35);dots(552,208);main=gsap.timeline({delay:.06});
+   main.to(LI.aR,{rotation:-34,duration:.35,ease:'back.out(1.6)',overwrite:false},0);
+   kf(main,S,[[20,{rotation:-4},'sine.inOut']]);main.to(S,{rotation:4,duration:1.4,yoyo:true,repeat:-1,ease:'sine.inOut',overwrite:false},20/60);
+   const sw=()=>{if(state!=='search')return;look(tg.x<0?.85:-.85,-.35);later(sw,1400);};later(sw,700);legIdle(main,.4);}},
+ aha:{g:'emo',l:'알았다',sit:'오래 생각하다 답을 찾았을 때',mo:'눈이 동그래졌다가 반짝이며 한쪽 팔을 번쩍 들고, 몸이 쏙 눌렸다 펴지며 노란 강조선이 납니다. 바로 말하기로 이어집니다.',ui:'생각 중이 길었다가 대답이 시작될 때',
+  run(){const tl=T({onComplete:toIdle});face('base','surprised',{ed:1});burstR({n:3,r2:70});
+   kf(tl,S,[[5,SQ(.92),'power2.out'],[14,SQ(1.07),'back.out(1.8)'],[34,SQ(1),'sine.inOut']],0);arms(tl,[[12,62,'back.out(1.8)'],[30,50,'sine.inOut'],[42,0,'sine.inOut']],0,'R');
+   tl.call(()=>eyes('sparkle'),null,10/60);tl.to({},{duration:.05},42/60);}},
+
+ glide:{g:'act',l:'날아가기',sit:'허기가 화면의 다른 자리로 뛰어 옮겨 갈 때',mo:'눈을 동그랗게 뜨고 양팔을 벌려 살랑살랑 저으며 다리를 살짝 모읍니다. 내려앉으면 다음 동작으로 바로 이어집니다.',ui:'AI 설명에서 짚을 곳으로 옮겨 갈 때 · 대화 창으로 돌아갈 때',
+  run(){face('out','hop',{pd:.24});main=gsap.timeline({delay:.04});main.to(LI.aL,{rotation:-14,duration:.24,yoyo:true,repeat:-1,ease:'sine.inOut',overwrite:false},0).to(LI.aR,{rotation:14,duration:.24,yoyo:true,repeat:-1,ease:'sine.inOut',overwrite:false},.06);legs(main,[[12,{sp:-6,sy:.93},'sine.out']],0);}},
+ pointDown:{g:'act',l:'짚기',sit:'설명할 곳에 내려앉아 그곳을 가리킬 때',mo:'짚을 곳을 내려다보며 몸을 그쪽으로 기울이고, 한쪽 팔을 내밀어 두 번 톡톡 가리킵니다. 끝나면 설명하는 말하기로 이어집니다.',ui:'AI 설명에서 짚을 곳 윗변에 내려앉은 직후',
+  run(){const tl=T({onComplete:toIdle});face('point','vec');look(.55,.85);
+   kf(tl,S,[[14,Object.assign({rotation:6},SQ(.97)),'sine.out'],[56,Object.assign({rotation:6},SQ(.97)),'none'],[70,Object.assign({rotation:0},SQ(1)),'sine.inOut']],0);
+   arms(tl,[[12,24,'back.out(1.6)'],[22,12,'sine.inOut'],[32,24,'sine.inOut'],[42,12,'sine.inOut'],[58,0,'sine.inOut']],0,'R');kf(tl,BR,[[10,{y:5},'sine.out'],[20,{y:0},'sine.inOut']],8);tl.to({},{duration:.1},70/60);}},
+
  walkR:{g:'act',l:'오른쪽으로 걷기',sit:'버튼 · 안내 위치로 이동할 때',mo:'눈은 가는 쪽을 보며 발을 번갈아 내딛고, 팔을 흔들며 통통 튀어 이동합니다.',ui:'연락하기 같은 버튼 근처로 이동',
   run(){const tl=T({onComplete:toIdle});face('base','vec');look(.9,.2);let b=0;for(let i=0;i<3;i++)b=hop(tl,b,26,48,{step:i%2?'R':'L',arms:.5})-18;tl.to({},{duration:.5},(b+20)/60);}},
  walkL:{g:'act',l:'왼쪽으로 걷기',sit:'버튼 · 안내 위치로 이동할 때',mo:'눈은 가는 쪽을 보며 발을 번갈아 내딛고, 팔을 흔들며 통통 튀어 이동합니다.',ui:'콘텐츠 옆으로 비켜줄 때',
@@ -630,6 +722,7 @@ function pairOf(k){const m=M[k];if(m.emo)return{t:'짝 감정',l:M[m.emo].l};con
 
 function go(k,quiet){
   if(drag||phys.on)return;
+  if(k!==sentK){afterK=null;sentK=null;}if(k==='thinking')thinkAt=performance.now();   // 12-06 HG-EXPR
   reactTo=null;rest(quiet);state=k;
   if(!quiet)showInfo(k);
   M[k].run();
@@ -696,7 +789,7 @@ gsap.ticker.add((time,dtms)=>{
     tx+=sacc.x;ty+=sacc.y;}
   else if(gazeMode==='orbit'){orbitT+=dt*7.5;tx=Math.cos(orbitT)*.95;ty=Math.sin(orbitT)*.8;}
   else if(gazeMode==='mouse'){tx=sacc.x;ty=sacc.y;}
-  const k=1-Math.exp(-dt*(gazeMode==='orbit'?40:16));            // 눈동자는 목표를 향해 부드럽게 따라감
+  const k=1-Math.exp(-dt*(gazeMode==='orbit'?40:11));   // 12-06 HG-EXPR: 16→11 더 부드럽게            // 눈동자는 목표를 향해 부드럽게 따라감
   E.gx+=(tx-E.gx)*k;E.gy+=(ty-E.gy)*k;
   renderEyes();
   gsap.set(EGR,{x:E.gx*4,y:E.gy*3});                              // 표정 그림도 시선 쪽으로 아주 조금 이동(고개를 돌린 느낌)
@@ -806,6 +899,45 @@ let idleT=null;function touch(){clearTimeout(idleT);if(RM)return;idleT=setTimeou
 function wake(){rest();state='wake';const tl=T({onComplete:toIdle});face('base','surprised');gsap.to(E,{lid:0,duration:.1});burstR();kf(tl,S,[[3,SQ(.9),'power2.out']]);hop(tl,4,70,0,{arms:1.2});tl.to({},{duration:.3},80/60);}
 touch();
 
+/* ================= 12-06 HG-EXPR 입력 맥락 읽기 =================
+   방문자가 치는 글을 보고 (1) 입력 중에는 듣는 표정만 살짝(tint) 바꾸고 (2) 보낸 순간 맞는 반응을 한 번 한 뒤 생각 중으로 이어짐.
+   한국어 · 영어 · 일본어 · 중국어. 위에 있는 줄이 먼저. [보낸 순간 반응, 입력 중 표정, 패턴] */
+const READ=[
+ ['corrected','nervous',/(틀렸|틀린 ?(것|거|답)|아닌데|잘못 (알|말|답)|사실이 아니|\bwrong\b|incorrect|not true|違います|違う|間違|不对|错了|不是这样)/i],
+ ['teased','sulky',/(바보|멍청|못생|별로(야|네|다)|구려|노잼|\bstupid\b|\bdumb\b|\bugly\b|\bboring\b|ばか|バカ|つまらな|笨蛋|傻|无聊)/i],
+ ['privateQ','shy',/(연애|여자 ?친구|남자 ?친구|여친|남친|애인|결혼|몸무게|girlfriend|boyfriend|dating|married|恋人|彼女|彼氏|結婚|女朋友|男朋友|结婚)/i],
+ ['interviewQ','nervous',/(약점|단점|실패|아쉬웠|어려웠|갈등|힘들었던|weakness|weak point|\bfail|mistake|conflict|弱み|短所|失敗|苦労|缺点|失败|困难|冲突)/i],
+ ['comfort','sad',/(힘들어|힘드|지쳤|지친|우울|속상|슬퍼|슬프|불안|떨려|긴장(돼|된)|무서|\btired\b|exhausted|\bsad\b|stressed|anxious|nervous|scared|疲れ|つらい|辛い|悲し|不安|緊張|累了|难过|伤心|紧张|焦虑|害怕)/i],
+ ['fighting','wow',/(화이팅|파이팅|응원해|힘내|fighting|good luck|cheer me|頑張|がんば|応援|加油)/i],
+ ['laugh','happy',/(ㅋㅋ|ㅎㅎ|\blol\b|lmao|haha|hehe|ｗｗ|笑|哈哈|嘿嘿)/i],
+ ['thanks','shy',/(고마|감사|땡큐|thank|\bthx\b|ありがと|感謝|谢谢|多谢|感谢)/i],
+ ['praised','shy',/(대단|최고|멋지|멋있|멋져|잘하|잘했|귀엽|귀여|훌륭|천재|amazing|awesome|great job|impressive|\bcool\b|\bcute\b|brilliant|すごい|凄い|素晴|かわいい|可愛|天才|厉害|太棒|可爱|优秀)/i],
+ ['goodbye','happy',/(잘 ?있어|안녕히|다음에 (또|봐|뵐)|\bbye\b|see you|good night|またね|さようなら|じゃあね|再见|拜拜|下次见)/i],
+ ['bow','happy',/(안녕|안뇽|하이|반가|처음 뵙|\bhello\b|\bhi\b|\bhey\b|nice to meet|こんにちは|はじめまして|初めまして|你好|您好|初次见面)/i],
+ ['handOver','wow',/(이력서|자소서|자기 ?소개서|resume|résumé|\bcv\b|cover letter|履歴書|職務経歴|自己紹介書|简历|履历|求职信|自我介绍信)/i],
+ ['nodYes','happy',/^\s*(응|웅|네|넹|넵|예|ㅇㅇ|ㅇㅋ|좋아|좋아요|좋네요|오케이|알겠어(요)?|ok|okay|yes|yep|yeah|sure|got it|はい|うん|了解|分かりました|わかった|好的?|对|是的|嗯|明白)\s*[!.~ㅎ]*\s*$/i],
+ ['search','wow',/(프로젝트|작업물|작품|포트폴리오|보여 ?줘|보여 ?주|추천|어디|찾아|project|portfolio|show me|recommend|where|プロジェクト|作品|ポートフォリオ|見せ|おすすめ|项目|作品集|推荐|在哪)/i],
+ ['flutter','shy',/(허기|\bhugi\b|ハギ|哈基)/i]
+];
+const ASKW=/([?？]\s*$|왜|어떻게|뭐|무엇|어떤|누구|\bhow\b|\bwhy\b|\bwhat\b|\bwhich\b|\bwho\b|なぜ|どう|何|どんな|为什么|怎么|什么|哪)/i;
+function readInput(t){t=String(t||'').trim();if(!t)return{react:null,tint:null};
+  for(const r of READ){if(r[2].test(t)){let k=r[0];if(k==='praised'&&t.length>40)k='longPraise';return{react:k,tint:r[1]};}}
+  return{react:null,tint:t.length>50?'focus':ASKW.test(t)?'curious':null};}
+/* 듣는 중 표정(tint): 상태를 갈아끼우지 않고 눈 · 시선 · 기울기만 서서히 바꿈 */
+let tintNow=null,tintT=null,tintAt=0,lastSent=null;
+const TINT={shy:{e:'shy',lk:[-.5,.55],r:-2},happy:{e:'happy',lk:[0,.6],r:2},sad:{e:'sad',lk:[0,.85],r:-1},nervous:{e:'vec',pr:.7,lk:[.5,.6],r:0},wow:{e:'sparkle',lk:[0,.5],r:2},
+ sulky:{e:'vec',lid:.42,lk:[-.9,.2],r:-4},curious:{e:'vec',pr:1.2,lk:[.2,.7],r:5},focus:{e:'squint',lk:[0,.85],r:4}};
+function tint(n){if(!/^(listening|focus)$/.test(state))return;if(n===tintNow)return;tintNow=n;tintAt=performance.now();
+  if(n==='focus'&&state!=='focus'){go('focus');tintNow='focus';return;}
+  const t=TINT[n]||{e:state==='focus'?'squint':'vec',lk:[0,.8],r:0};eyes(t.e);look(t.lk[0],t.lk[1]);
+  gsap.to(E,{pr:t.pr||1,lid:t.lid||0,duration:.45,ease:'sine.inOut',overwrite:'auto'});gsap.to(AC,{rotation:t.r||0,duration:.6,ease:'sine.inOut',svgOrigin:FEET,overwrite:'auto'});}
+function typingText(t){const r=readInput(t);clearTimeout(tintT);   // 글자가 멈춘 뒤 0.3초, 바로 앞 변화에서 0.7초가 지나야 바꿈(표정이 깜빡거리지 않게)
+  tintT=setTimeout(()=>tint(r.tint),Math.max(300,700-(performance.now()-tintAt)));}
+/* 질문을 보낸 순간: 맞는 반응을 한 번 → 생각 중(찾는 질문은 찾는 중). 반응이 없으면 바로 생각 중 */
+function sent(t){clearTimeout(tintT);tintNow=null;const r=readInput(t);lastSent=r.react;sentAt=performance.now();
+  if(r.react==='search'||!r.react||RM){go(r.react==='search'&&!RM?'search':'thinking');return r.react;}
+  sentK=r.react;afterK='thinking';go(r.react);return r.react;}
+
 /* ================= 크기 · 속도 ================= */
 const SZ=$('#size'),SV=$('#sizeV');function setSize(v){H.style.setProperty('--w',v+'px');SH.style.setProperty('--w',v+'px');SZ.value=v;SV.textContent=v+'px';}
 let userSized=false;SZ.oninput=()=>{userSized=true;setSize(SZ.value);};$('#sizeWeb').onclick=()=>{userSized=true;setSize(110);};
@@ -814,9 +946,21 @@ function fitSize(){if(userSized)return;const w=ST.clientWidth,h=ST.clientHeight;
 fitSize();window.addEventListener('resize',fitSize);
 document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{gsap.globalTimeline.timeScale(+b.dataset.ts);document.querySelectorAll('[data-ts]').forEach(x=>x.classList.toggle('on',x===b));});
 
-window.__rig={LO,LI,LS,LG,PG,S,PS,pose,gsap,placeLimb,go,M,showEye,speak,react,SPEAK,SC,get state(){return state;},get speakG(){return speakG;}};
+/* 12-06 HG-EXPR 시트 '입력' 탭: 치는 글에 맞는 듣는 표정 → 보내면 맞는 반응 → 생각 중 → 말하기 */
+(()=>{const box=$('#qIn'),ex=$('#qEx');if(!box)return;let qT=null,dT=[];
+ const nod=()=>{if(/^(listening|focus)$/.test(state))wavePulse(-1,BLUE);gsap.fromTo(BR,{y:0},{y:H.offsetHeight*.012*2,duration:.07,yoyo:true,repeat:1,ease:'sine.inOut',overwrite:false});};
+ const reset=()=>{dT.forEach(clearTimeout);dT=[];};
+ box.addEventListener('input',()=>{touch();reset();if(!/^(listening|focus)$/.test(state)){rest();state='listening';tintNow=null;M.listening.run();showInfo('listening');}else nod();typingText(box.value);
+   clearTimeout(qT);qT=setTimeout(()=>{if(/^(listening|focus)$/.test(state)&&!box.value)go('idle',1);},3000);});
+ const send=v=>{v=(v||'').trim();if(!v)return;reset();const r=sent(v);showInfo(state);box.value='';
+   const rl=$('#qOut');if(rl)rl.textContent='"'+v+'" → '+(r?M[r].l:'바로 생각 중')+' → 생각 중 → 말하기';
+   dT.push(setTimeout(()=>speak('calm'),2400));dT.push(setTimeout(()=>go('idle',1),5600));};
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send(box.value);}});
+ ['안녕하세요','정말 고마워요','설명 진짜 잘하시네요','약점이 뭐예요?','면접이라 너무 떨려요','화이팅 해 주세요','ㅋㅋㅋ 웃기다','이력서 받을 수 있어요?','프로젝트 추천해 줘','응 좋아요','틀린 것 같은데요','여자친구 있어요?','바보야','디자인 툴은 뭐 써요?','thank you!','你好'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=t;b.onclick=()=>{touch();send(t);};ex.appendChild(b);});
+})();
+window.__rig={LO,LI,LS,LG,PG,S,PS,pose,gsap,placeLimb,go,M,showEye,speak,react,SPEAK,SC,readInput,sent,get state(){return state;},get speakG(){return speakG;}};
 /* 말하는 박자 API: HUGI.speak(묶음 · 감정 · mood 이름), HUGI.react(감정, 묶음). v9에서는 이미 있는 window.HUGI(set · typing · state)에 붙음 */
-window.HUGI=Object.assign(window.HUGI||{},{speak,react,speakGroup,emoGroup});
+window.HUGI=Object.assign(window.HUGI||{},{speak,react,speakGroup,emoGroup,readInput,sent,typingText});
 /* ================= 시작 ================= */
 gsap.set([S,LK,AC,BR,PG],{svgOrigin:FEET});gsap.set(EGR,{svgOrigin:'377 357'});
 /* 시작 준비: 쓰는 그림을 모두 미리 풀어(decode) 두고, 눈 표정 12장과 늘리기 조각을 아주 옅게 3프레임 그려 둔 뒤 인사를 시작.

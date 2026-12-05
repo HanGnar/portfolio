@@ -158,8 +158,14 @@ h2{font-size:13px;margin:4px 0 0;color:var(--mu);font-weight:600;letter-spacing:
     nervous: { eye: 'surprised', tremble: 1 }, interviewQ: { eye: 'surprised', tremble: 1 }, panic: { eye: 'surprised', shake: 1 }, corrected: { eye: 'surprised', shake: 1 },
     sulky: { eye: 'squint', turn: 1 }, teased: { eye: 'squint', turn: 1 }, wave: { eye: 'happy', wave: 1 }, hello: { eye: 'happy', wave: 1 }, secContact: { eye: 'happy', wave: 1 },
     sleepy: { eye: 'closed', sink: 1, hold: 1 }, sleeping: { eye: 'closed', sink: 1, hold: 1 }, longIdle: { eye: 'closed', sink: 1, hold: 1 },
-    dizzy: { dizzy: 1 }, shaken: { dizzy: 1 }, tapSpam: { eye: 'angry', shake: 1 }
+    dizzy: { dizzy: 1 }, shaken: { dizzy: 1 }, tapSpam: { eye: 'angry', shake: 1 },
+    /* HG-EXPR 12-06: 허기와 같은 새 반응 12개(버튼 안에서 뛰지 않는 몸짓으로) */
+    curious: { eye: 'wow', tilt: 5, look: [.3, -.3] }, nodYes: { eye: 'happy', bounce: 2 }, bow: { eye: 'closed', sink: 1, then: 'happy' }, thanks: { eye: 'shy', sink: 1, then: 'happy' },
+    present: { eye: 'sparkle', swell: .05, arms: 1, look: [.8, 0] }, handOver: { eye: 'happy', swell: .06, arms: 1 }, laugh: { eye: 'happy', tremble: 1 }, fighting: { eye: 'sparkle', bounce: 2, arms: 1 },
+    comfort: { eye: 'closed', tilt: 5, then: 'happy' }, aha: { eye: 'surprised', swell: .08, then: 'sparkle' }, glide: { eye: 'hop', arms: 1 }, pointDown: { eye: 'vec', tilt: 5, look: [.5, .8] }
   };
+  /* HG-EXPR 12-06: 입력 중 표정(허기 TINT와 같은 이름) */
+  var TINTB = { shy: { e: 'shy', lk: [-.6, .4] }, happy: { e: 'happy' }, sad: { e: 'sad', lk: [0, .8] }, nervous: { e: 'surprised' }, wow: { e: 'sparkle' }, sulky: { e: 'squint', lk: [.9, .1], r: 4 }, curious: { e: 'wow', r: 4 }, focus: { e: 'squint', lk: [.15, .7] } };
 
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function img(href, x, y, w, h, parent) { var e = el('image', { x: x, y: y, width: w, height: h }, parent); e.setAttribute('href', href); e.setAttributeNS('http://www.w3.org/1999/xlink', 'href', href); return e; }
@@ -249,7 +255,8 @@ h2{font-size:13px;margin:4px 0 0;color:var(--mu);font-weight:600;letter-spacing:
 
     function setEye(n) {
       if (n === eyeNow) return; eyeNow = n;
-      vec.style.display = n === 'vec' ? '' : 'none';
+      if (!setEye.tr) { setEye.tr = 1; var tr = RM ? '' : 'opacity .18s cubic-bezier(.37,0,.63,1)'; vec.style.transition = tr; EYES.forEach(function (k) { PEL[k].style.transition = tr; }); }   // HG-EXPR 12-06: 두 눈 그림을 겹쳐 서서히 바꿈(한순간 바뀌지 않게)
+      vec.style.display = ''; vec.style.opacity = n === 'vec' ? 1 : 0;
       EYES.forEach(function (k) { PEL[k].style.opacity = k === n ? 1 : 0; });
     }
     function setSpring(k, tgt, kk, z) { var s = S[k]; s.t = tgt; if (kk) { s.k = kk; s.z = z; } }
@@ -268,7 +275,7 @@ h2{font-size:13px;margin:4px 0 0;color:var(--mu);font-weight:600;letter-spacing:
       var m = mode;
       if (m === 'thinking' && !RM) { var th = (now - t0) / 1000 * 2.6; look = [Math.sin(th) * .55, -.8]; T.rot += Math.sin(th) * V.state.thinkRot; T.sy -= V.state.thinkSink; }   // 생각 중: 눈은 위를 두리번, 몸은 아주 살짝 기울기만(아이콘이 생각 중을 알림)
       else if (m === 'thinking') look = [0, -.8];
-      else if (m === 'listening') { look = [.15, .65]; T.ty += V.state.listenDy; T.rot += V.state.listenRot; }   // 입력 중: 질문창 쪽을 보며 살짝 기울어 귀 기울이기
+      else if (m === 'listening') { look = [.15, .65]; T.ty += V.state.listenDy; T.rot += V.state.listenRot; var tb = persist.tint && TINTB[persist.tint]; if (tb) { eye = tb.e; if (tb.lk) look = tb.lk; T.rot += tb.r || 0; } }   // HG-EXPR: 치는 글에 맞는 듣는 표정   // 입력 중: 질문창 쪽을 보며 살짝 기울어 귀 기울이기
       else if (m === 'speaking' && !RM) {
         var g = SP[persist.group] || SP.calm;
         if (now >= spk.next) {
@@ -402,9 +409,11 @@ h2{font-size:13px;margin:4px 0 0;color:var(--mu);font-weight:600;letter-spacing:
         if (k === 'loading') { mode = 'thinking'; wake(); return; }
         startEmo(k);
       },
-      typing: function () { if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
+      typing: function (tx) { if (tx != null) api.tint(tx); if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
       speak: function (m) { var g = 'calm'; try { g = (window.HUGI && window.HUGI.speakGroup) ? window.HUGI.speakGroup(m) : (SP[m] ? m : 'calm'); } catch (e) {} if (!SP[g]) g = SP[m] ? m : 'calm'; persist.group = g; if (mode !== 'speaking') { mode = 'speaking'; persist.mode = mode; spk.eyes = null; } wake(); },
       react: function (k, m) { if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
+      tint: function (tx) { var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} clearTimeout(api._ti); api._ti = setTimeout(function () { persist.tint = r && r.tint; wake(); }, 320); },   // HG-EXPR 12-06
+      sent: function (tx) { clearTimeout(api._ti); persist.tint = null; var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} mode = 'thinking'; persist.mode = mode; emo = null; if (r && r.react && r.react !== 'search' && !RM) startEmo(r.react); wake(); return r && r.react; },   // 보낸 질문 반응 → 생각 중
       get state() { return special || (emo && emo.eye) || mode; },
       relayout: function () { layout(); },   // 11-14 v9 세션: 메뉴 복귀 때 V.pill 가로를 바꿔 가며 다시 그려 '가운데부터 늘어나기'에 씀
       _rig: { S: S, V: V }
@@ -482,7 +491,7 @@ var IMG={"body_core.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXwAAAF
 var btn=document.getElementById('g-ai'), log=document.getElementById('log');
 var api=HUGIBTN_MAKE(btn,{src:function(n){return IMG[n];},onActivate:function(){log.textContent='클릭 → 질문창에 포커스를 줍니다(사이트에서는 질문창으로 이동하고 질문창 옆 허기가 손을 흔듭니다)';}});
 function chips(id,items,fn){var r=document.getElementById(id);items.forEach(function(it){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=it[0];b.addEventListener('click',function(){fn(it[1]);});r.appendChild(b);});}
-chips('r2',[['기쁨','happy'],['신남','cheer'],['눈 반짝','wow'],['슬픔','sad'],['화남','angry'],['부끄러움','praised'],['윙크','wink'],['의심','doubt'],['모르는 질문','notknow'],['설렘','flutter'],['뿌듯함','proud'],['감동','moved'],['긴장','nervous'],['당황','panic'],['삐짐','sulky'],['안도','relieved'],['졸림','sleepy'],['어지러움','dizzy'],['손 흔들기','wave']],function(k){stopLine();api.set(k);});
+chips('r2',[['기쁨','happy'],['신남','cheer'],['눈 반짝','wow'],['슬픔','sad'],['화남','angry'],['부끄러움','praised'],['윙크','wink'],['의심','doubt'],['모르는 질문','notknow'],['설렘','flutter'],['뿌듯함','proud'],['감동','moved'],['긴장','nervous'],['당황','panic'],['삐짐','sulky'],['안도','relieved'],['졸림','sleepy'],['어지러움','dizzy'],['손 흔들기','wave'],['궁금함','curious'],['맞장구','nodYes'],['꾸벅 인사','bow'],['고마움','thanks'],['소개하기','present'],['건네기','handOver'],['웃음','laugh'],['응원','fighting'],['공감','comfort'],['알았다','aha'],['날아가기','glide'],['짚기','pointDown']],function(k){stopLine();api.set(k);});
 chips('r3',[['밝음','bright'],['차분','calm'],['가라앉음','sunk'],['단호','firm'],['수줍음','shy'],['슬픔','sob'],['화남','mad'],['부끄러움','blush'],['졸림','drowsy'],['신남','hype'],['당황','flustered'],['의심','skeptic'],['감동','touched']],function(k){stopLine();api.speak(k);});
 /* 감정 → 말하는 박자(허기_모션 SPEAK_OF와 같음) · 예시 문장 */
 var SAY=[
