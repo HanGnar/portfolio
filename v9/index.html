@@ -5481,7 +5481,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var A = document.createElement('div'); A.className = 'ans';
     A.innerHTML = '<div class="body"><span class="dots" aria-label="생각하는 중"><i></i><i></i><i></i></span></div>'; TH.appendChild(A);
     var body = A.firstChild; if (TH) TH.scrollTo({ top: TH.scrollHeight, behavior: RM ? 'auto' : 'smooth' });
-    hg('thinking');
+    try { if (window.HUGI && window.HUGI.sent) { window.HUGI.sent(shown || q); if (window.HUGI_PANEL && window.HUGI_PANEL.sent) window.HUGI_PANEL.sent(shown || q); if (window.HUGI_ORB) { if (window.HUGI_ORB.sent) window.HUGI_ORB.sent(shown || q); else window.HUGI_ORB.set('thinking'); } } else hg('thinking'); } catch (e) { hg('thinking'); }   // HG-EXPR 12-06: 보낸 질문에 맞는 반응(고마움 · 꾸벅 · 긴장 · 웃음 · 찾는 중 …) 뒤 생각 중
     // 문장별 감정 말하기: {m}(첫 문장 감정) · 문장마다 오는 mood · 최종 답의 sentences[i].mood로 문장이 처음 나타나는 순간 박자를 바꾼다.
     // 큰 반응은 첫 문장과 문장 사이에서만, 한 답에 최대 2번. 문장 중간에는 아무것도 바꾸지 않는다(HUGI.speak는 값만 섞음)
     var SM = { any: false, first: false, cur: null, seen: 0, reacts: 0, moods: [], sents: null, done: {}, fix: {}, lateUntil: 0 };
@@ -5549,7 +5549,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       TURNS.push({ role: 'user', content: q }, { role: 'assistant', content: raw });
       if (real) { var pr9 = parse(raw), c9 = []; (raw.match(/\[\[([\w-]+)\]\]/g) || []).forEach(function (x) { x = x.slice(2, -2); if (c9.indexOf(x) < 0) c9.push(x); }); HIST.push({ q: shown || q, a: pr9.said.join(' '), c: c9.slice(0, 8), n: (pr9.next || []).slice(0, 3), p: hgParts(pr9), g: (pr9.imgs && pr9.imgs.length ? pr9.imgs : pr9.img ? [pr9.img] : []) }); if (HIST.length > 12) HIST.shift(); }   /* 11-19 c = 그 답이 쓴 근거 카드 · n = 보여 준 다음 질문(서버가 같은 주제 · 같은 버튼을 다시 안 냄) */   // 못 받은 답(미리 쓴 답 · 끊김 안내)은 대화 기록에 넣지 않는다: 다음 답이 그쪽으로 끌려가지 않게
       SAVED.push({ q: q, shown: shown || '', raw: raw }); saveChat();
-      if (SM.any) { HG_END = null; hgSafeIdle(1000); } else hgEnd(q, raw);   // 마무리: 1초 뒤 기본으로(반응이 재생 중이면 끝난 뒤)
+      var hgF = false; try { hgF = real && !!parse(raw).file; } catch (e) {}
+      if (hgF) { HG_END = null; hgReact('handOver', 'bright'); hgSafeIdle(1000); }   // HG-EXPR 12-06: 파일 카드가 나오면 두 팔로 건네기
+      else if (SM.any) { HG_END = null; hgSafeIdle(1000); } else hgEnd(q, raw);   // 마무리: 1초 뒤 기본으로(반응이 재생 중이면 끝난 뒤)
       try { if (ERRED && real) { ERRED = false; if (!SM.any && !HG_END) hg('reconnect'); } } catch (e) {}   // 오류 뒤 첫 성공 답: 다시 연결됨(안도)
       done(raw);
     }).catch(function (e) {
@@ -5565,15 +5567,15 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   /* 허기 캐릭터 상태(hugi/hugi.js가 늦게 실렸으면 그냥 넘어감). 이름은 허기_모션/기능정의.md 2-1 */
   var HG_END = null;
   // GNB 구슬 속 작은 허기: 뛰는 동작은 구슬 밖으로 10~104px 나가서(11-13 측정) 뛰지 않는 비슷한 감정으로 바꿔 보낸다
-  var ORB_SUB = { praised: 'shy', happy: 'wow', cheer: 'wow', copyOk: 'wow', surprise: 'wow', jump: 'wow', hungry: 'flutter', nudge: 'flutter', answerDone: 'idle', notknow: 'doubt', walkR: 'idle', walkL: 'idle', secContact: 'wave', hello: 'wave' };
-  function hg(k) { if (window.HUGI) window.HUGI.set(k); if (window.HUGI_ORB) window.HUGI_ORB.set(ORB_SUB[k] || k); }   // 질문창 옆 허기와 GNB 구슬 속 허기가 같은 상태
+  var ORB_SUB = { praised: 'shy', happy: 'wow', cheer: 'wow', copyOk: 'wow', surprise: 'wow', jump: 'wow', hungry: 'flutter', nudge: 'flutter', answerDone: 'idle', notknow: 'doubt', walkR: 'idle', walkL: 'idle', secContact: 'wave', hello: 'wave', fighting: 'wow', aha: 'wow' };
+  function hg(k) { if (window.HUGI) window.HUGI.set(k); if (window.HUGI_ORB) window.HUGI_ORB.set(ORB_SUB[k] || k); if (window.HUGI_PANEL) try { window.HUGI_PANEL.set(k); } catch (e) {} }   // HG-EXPR 12-06: 사이드 창 머리의 허기도 같은 상태   // 질문창 옆 허기와 GNB 구슬 속 허기가 같은 상태
   // 답의 감정(mood, LLM이 첫 글자와 함께 보냄) → 허기 반응. 반응 키를 돌려주고, 반응 없이 말하는 중이면 null.
   // [2026-11-13 사용자: 9-2.8 금지(화난 눈 · 눈물 · 졸기 · 하품 · 배고픔 동작)를 모두 풀고 기능정의 2-2 · 2-2-1(감정마다 짝 상태)을 따름] 상태 이름은 허기_모션/기능정의.md 2-2-1.
   // 값 19개: sure · think · calm은 표정 변화 없이 말하는 중(sure는 아래 규칙으로 안도 · 기쁨이 섞임, calm은 귀여운 반응 금지). 서버 mood 목록은 worker.js MOODS와 같게 둘 것.
   var MOOD_HG = {
-    welcome: ['happy', 'flutter', 'wave'], excited: ['flutter', 'wow'], proud: ['showResult'], moved: ['longPraise'],
+    welcome: ['happy', 'flutter', 'wave', 'bow'], excited: ['flutter', 'wow'], proud: ['showResult', 'present'], moved: ['longPraise'],
     shy: ['praised', 'shy'], private: ['privateQ'], nervous: ['interviewQ'], panic: ['corrected'], sulky: ['teased'], unsure: ['vagueQ'],
-    bye: ['goodbye', 'wave'], oops: ['notknow'], sad: ['refuse'], angry: ['angry'], alert: ['doubt'], play: ['wink', 'cheer']
+    bye: ['goodbye', 'wave'], oops: ['notknow'], sad: ['refuse'], angry: ['angry'], alert: ['doubt'], play: ['wink', 'cheer', 'laugh']
   };
   var HG_ONCE = { wink: 1, cheer: 1 }, HG_USED = {}, HG_RECENT = [], HG_MOOD_PREV = null, HG_SURE_N = 0;   // 윙크 · 신남은 한 대화에 한 번, 바로 앞 두 번에 쓴 상태는 다시 고르지 않음
   var HG_LONG = /^(sleepy|hungry|dizzy)$/;   // 이 셋은 2.5초 안전장치를 걸지 않는다(졸림 · 배고픔 · 어지러움)
@@ -5593,7 +5595,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   // 허기에게: 말하기(묶음 박자) · 반응(대표 동작을 한 번 하고 말하는 중이었으면 그 감정 박자로 이어짐). 질문창 옆 허기와 구슬 속 허기가 같이. 옛 hugi.js면 기존 상태 호출로
   var HG_IDLE_T = null, HG_REACT_UNTIL = 0, HG_REACT_AT = 0, HG_REACT_KEY = '';
-  function hgEach(fn) { [window.HUGI, window.HUGI_ORB].forEach(function (h) { if (h) { try { fn(h); } catch (e) {} } }); }
+  function hgEach(fn) { [window.HUGI, window.HUGI_ORB, window.HUGI_PANEL].forEach(function (h) { if (h) { try { fn(h); } catch (e) {} } }); }
   function hgSpeak(m) { hgEach(function (h) { if (h.speak) h.speak(m); else h.set('speaking'); }); }
   function hgReact(k, m) {
     HG_REACT_AT = Date.now(); HG_REACT_KEY = k; HG_REACT_UNTIL = HG_REACT_AT + 2800;   // 반응이 끝나는 대략의 시각(이전에 idle을 걸어 반응을 끊지 않게)
@@ -5661,7 +5663,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   }
   IN.addEventListener('focus', function () { if (!$('#hero').classList.contains('chat')) openSug(); });
   function hasText() { $('#ask-form').classList.toggle('has', !!IN.value.trim() || !!(PENDING && !PENDING.bad)); }
-  IN.addEventListener('input', function () { hasText(); openSug(); if (window.HUGI && !BUSY) window.HUGI.typing(); if (window.HUGI_ORB && !BUSY) window.HUGI_ORB.typing(); });
+  IN.addEventListener('input', function () { hasText(); openSug(); if (window.HUGI && !BUSY) window.HUGI.typing(IN.value); if (window.HUGI_ORB && !BUSY) window.HUGI_ORB.typing(IN.value); if (window.HUGI_PANEL && !BUSY) try { window.HUGI_PANEL.typing(IN.value); } catch (e) {} });   // HG-EXPR 12-06: 치는 글에 맞는 듣는 표정
   IN.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') { e.preventDefault(); if (!sugOpen()) openSug(); moveSug(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveSug(-1); }
@@ -7933,8 +7935,14 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     nervous: { eye: 'surprised', tremble: 1 }, interviewQ: { eye: 'surprised', tremble: 1 }, panic: { eye: 'surprised', shake: 1 }, corrected: { eye: 'surprised', shake: 1 },
     sulky: { eye: 'squint', turn: 1 }, teased: { eye: 'squint', turn: 1 }, wave: { eye: 'happy', wave: 1 }, hello: { eye: 'happy', wave: 1 }, secContact: { eye: 'happy', wave: 1 },
     sleepy: { eye: 'closed', sink: 1, hold: 1 }, sleeping: { eye: 'closed', sink: 1, hold: 1 }, longIdle: { eye: 'closed', sink: 1, hold: 1 },
-    dizzy: { dizzy: 1 }, shaken: { dizzy: 1 }, tapSpam: { eye: 'angry', shake: 1 }
+    dizzy: { dizzy: 1 }, shaken: { dizzy: 1 }, tapSpam: { eye: 'angry', shake: 1 },
+    /* HG-EXPR 12-06: 허기와 같은 새 반응 12개(버튼 안에서 뛰지 않는 몸짓으로) */
+    curious: { eye: 'wow', tilt: 5, look: [.3, -.3] }, nodYes: { eye: 'happy', bounce: 2 }, bow: { eye: 'closed', sink: 1, then: 'happy' }, thanks: { eye: 'shy', sink: 1, then: 'happy' },
+    present: { eye: 'sparkle', swell: .05, arms: 1, look: [.8, 0] }, handOver: { eye: 'happy', swell: .06, arms: 1 }, laugh: { eye: 'happy', tremble: 1 }, fighting: { eye: 'sparkle', bounce: 2, arms: 1 },
+    comfort: { eye: 'closed', tilt: 5, then: 'happy' }, aha: { eye: 'surprised', swell: .08, then: 'sparkle' }, glide: { eye: 'hop', arms: 1 }, pointDown: { eye: 'vec', tilt: 5, look: [.5, .8] }
   };
+  /* HG-EXPR 12-06: 입력 중 표정(허기 TINT와 같은 이름) */
+  var TINTB = { shy: { e: 'shy', lk: [-.6, .4] }, happy: { e: 'happy' }, sad: { e: 'sad', lk: [0, .8] }, nervous: { e: 'surprised' }, wow: { e: 'sparkle' }, sulky: { e: 'squint', lk: [.9, .1], r: 4 }, curious: { e: 'wow', r: 4 }, focus: { e: 'squint', lk: [.15, .7] } };
 
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function img(href, x, y, w, h, parent) { var e = el('image', { x: x, y: y, width: w, height: h }, parent); e.setAttribute('href', href); e.setAttributeNS('http://www.w3.org/1999/xlink', 'href', href); return e; }
@@ -8024,7 +8032,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
     function setEye(n) {
       if (n === eyeNow) return; eyeNow = n;
-      vec.style.display = n === 'vec' ? '' : 'none';
+      if (!setEye.tr) { setEye.tr = 1; var tr = RM ? '' : 'opacity .18s cubic-bezier(.37,0,.63,1)'; vec.style.transition = tr; EYES.forEach(function (k) { PEL[k].style.transition = tr; }); }   // HG-EXPR 12-06: 두 눈 그림을 겹쳐 서서히 바꿈(한순간 바뀌지 않게)
+      vec.style.display = ''; vec.style.opacity = n === 'vec' ? 1 : 0;
       EYES.forEach(function (k) { PEL[k].style.opacity = k === n ? 1 : 0; });
     }
     function setSpring(k, tgt, kk, z) { var s = S[k]; s.t = tgt; if (kk) { s.k = kk; s.z = z; } }
@@ -8043,7 +8052,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       var m = mode;
       if (m === 'thinking' && !RM) { var th = (now - t0) / 1000 * 2.6; look = [Math.sin(th) * .55, -.8]; T.rot += Math.sin(th) * V.state.thinkRot; T.sy -= V.state.thinkSink; }   // 생각 중: 눈은 위를 두리번, 몸은 아주 살짝 기울기만(아이콘이 생각 중을 알림)
       else if (m === 'thinking') look = [0, -.8];
-      else if (m === 'listening') { look = [.15, .65]; T.ty += V.state.listenDy; T.rot += V.state.listenRot; }   // 입력 중: 질문창 쪽을 보며 살짝 기울어 귀 기울이기
+      else if (m === 'listening') { look = [.15, .65]; T.ty += V.state.listenDy; T.rot += V.state.listenRot; var tb = persist.tint && TINTB[persist.tint]; if (tb) { eye = tb.e; if (tb.lk) look = tb.lk; T.rot += tb.r || 0; } }   // HG-EXPR: 치는 글에 맞는 듣는 표정   // 입력 중: 질문창 쪽을 보며 살짝 기울어 귀 기울이기
       else if (m === 'speaking' && !RM) {
         var g = SP[persist.group] || SP.calm;
         if (now >= spk.next) {
@@ -8177,9 +8186,11 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         if (k === 'loading') { mode = 'thinking'; wake(); return; }
         startEmo(k);
       },
-      typing: function () { if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
+      typing: function (tx) { if (tx != null) api.tint(tx); if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
       speak: function (m) { var g = 'calm'; try { g = (window.HUGI && window.HUGI.speakGroup) ? window.HUGI.speakGroup(m) : (SP[m] ? m : 'calm'); } catch (e) {} if (!SP[g]) g = SP[m] ? m : 'calm'; persist.group = g; if (mode !== 'speaking') { mode = 'speaking'; persist.mode = mode; spk.eyes = null; } wake(); },
       react: function (k, m) { if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
+      tint: function (tx) { var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} clearTimeout(api._ti); api._ti = setTimeout(function () { persist.tint = r && r.tint; wake(); }, 320); },   // HG-EXPR 12-06
+      sent: function (tx) { clearTimeout(api._ti); persist.tint = null; var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} mode = 'thinking'; persist.mode = mode; emo = null; if (r && r.react && r.react !== 'search' && !RM) startEmo(r.react); wake(); return r && r.react; },   // 보낸 질문 반응 → 생각 중
       get state() { return special || (emo && emo.eye) || mode; },
       relayout: function () { layout(); },   // 11-14 v9 세션: 메뉴 복귀 때 V.pill 가로를 바꿔 가며 다시 그려 '가운데부터 늘어나기'에 씀
       _rig: { S: S, V: V }
@@ -8266,7 +8277,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   });
 })();
 </script>
-<script src="hugi/hugi.js" defer></script>
+<script src="hugi/hugi.js?v=20261206x" defer></script>
 <style>/* HG-4D-BEGIN · 11-15 4차 덧붙임(점검_4차_시트대비.md 1 · 2 · 4 · 5번). index.html 맨 끝(지금 파일에는 
 </body>가 없음 → 마지막 <script src="hugi/hugi.js" defer> 줄 뒤)에 이 <style>과 아래 <script>를 그대로 붙임.
  * 기존 함수 · 규칙은 고치지 않고 밖에서 붙임(클릭 위임 · MutationObserver). 이름은 모두 hg4d-. 값은 대화 영역 시트(chat_tpl.html · 인터랙션.md 3 · 10 · 10-1 · 12-1 · 12-2 · 13) */
@@ -9208,9 +9219,10 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   var log = el.querySelector('.hgb-log'), form = el.querySelector('.hgb-f'), inp = el.querySelector('.hgb-in');
   var open = false, busy = false, hideT = 0, PH = null;
   var chipsBox = el.querySelector('.hgb-chips'), face = el.querySelector('#hugi-panel');
-  function mood(k) { try { if (PH) { if (k === 'typing') PH.typing(); else PH.set(k); } } catch (e) {}
+  function mood(k) { try { if (PH) { if (k === 'typing') PH.typing(); else if (!(k === 'idle' && window.HUGI_ORB && window.HUGI_ORB.state === 'speaking')) PH.set(k); } } catch (e) {}   // HG-EXPR 12-06: 글이 아직 나오는 중이면 대기로 돌리지 않음(깜빡임 방지)
     var st = el.querySelector('.hgb-st'); if (st && k !== 'typing' && k !== 'wave') { st.textContent = k === 'thinking' ? '생각 중이에요' : k === 'speaking' ? '답하는 중이에요' : '한정민 님의 비서'; st.classList.toggle('hgb-shim', k === 'thinking'); } }   /* HG-SIDE6: 머리 상태 줄 */
-  function makeFace() { if (!PH && window.HUGI_MAKE) { try { PH = window.HUGI_MAKE(face, { prefix: 'hp', hello: false, bubble: false }); } catch (e) { PH = null; } } }
+  function makeFace() { if (!PH && window.HUGI_MAKE) { try { PH = window.HUGI_MAKE(face, { prefix: 'hp', hello: false, bubble: false }); window.HUGI_PANEL = PH; } catch (e) { PH = null; } } }   // HG-EXPR 12-06: 대답 감정 반응(hgEach)도 받음
+
   window.addEventListener('load', function () { setTimeout(function () { el.style.visibility = 'hidden'; el.hidden = false; makeFace(); setTimeout(function () { if (!open) el.hidden = true; el.style.visibility = ''; }, 60); }, 1600); });   // 처음 열 때 멈칫하지 않게 미리 만든다
   function chips() {   // 마지막 답의 이어 묻기, 없으면 첫 화면 추천 질문
     var T = thread(), last = T && Array.prototype.slice.call(T.querySelectorAll(':scope > .ans')).pop(), qs = [];
@@ -9322,7 +9334,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
       setTimeout(watch, 120);
     })();
   });
-  inp.addEventListener('input', function () { el.classList.toggle('has', !!inp.value.trim()); if (!busy && inp.value) { orb('typing'); mood('typing'); } });
+  inp.addEventListener('input', function () { el.classList.toggle('has', !!inp.value.trim()); if (!busy && inp.value) { try { if (window.HUGI_ORB) window.HUGI_ORB.typing(inp.value); if (PH) PH.typing(inp.value); } catch (e) {} } });   // HG-EXPR 12-06: 치는 글에 맞는 듣는 표정
   function sendQ(q) { var F = askHome && document.getElementById('ask-form'), I = document.getElementById('ask-input'); if (F && I) { if (window.HG_MAIN && window.HG_MAIN.busy()) return; I.value = q; if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { cancelable: true })); return; } inp.value = q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); }   /* HG-SIDE8 */
   log.addEventListener('click', function (e) { var b = e.target.closest('.hgb-qk button'); if (!b || busy) return; sendQ(b.dataset.q); });   /* HG-SIDE6: 바로 가기 */
   el.addEventListener('submit', function (e) { if (!e.target || e.target.id !== 'ask-form') return; var T = dock(); if (T) { T.hidden = false; log.hidden = true; } openChatQuiet(); chipsBox.textContent = ''; cw(); }, true);   /* HG-SIDE8 */
@@ -9445,7 +9457,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function loop() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
   /* 뛰어 옮김: 옆은 거의 같은 빠르기 · 위아래는 중력 포물선(HG-PANARC 3판과 같은 생각). 웅크림 → 늘어남 → 눌렸다 출렁 */
-  function fly(to, s1, done, air) {   // air: 날던 중에 새 곳으로(웅크림 · 출발 눌림 없이 그대로 이어감, 12-04 HG-GUIDEX)
+  function fly(to, s1, done, air) { if (!quiet()) mood('glide');   // HG-EXPR 12-06: 옮겨 가는 동안 팔을 벌려 살랑 · air: 날던 중에 새 곳으로(웅크림 · 출발 눌림 없이 그대로 이어감, 12-04 HG-GUIDEX)
     var dx = to.x - pos.x, dy = to.y - pos.y, dist = Math.hypot(dx, dy);
     if (quiet()) { pos.x = to.x; pos.y = to.y; pos.s = s1; jump = null; after(1, done); return; }
     var up = Math.max(26, Math.min(90, dist * .16)), apex = Math.max(60 + FW, Math.min(pos.y, to.y) - up), hu = Math.max(0, pos.y - apex), A = 2 * hu + 2 * Math.sqrt(Math.max(0, hu * (hu + dy))), B = dy + A;
@@ -9489,14 +9501,14 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function arrive(el, o) {
     var b = box(rect(P, el), el); aim = el; if (!hole || !veil.classList.contains('on')) { var m = Math.min(40, b.w * .1); hole = { x: b.x + m, y: b.y + m * .4, w: b.w - 2 * m, h: Math.max(12, b.h - m * .8), vx: 0, vy: 0, vw: 0, vh: 0 }; drawVeil(); }
-    veil.classList.add('on'); stick = seat(b, mode); putBub(stick); bub.classList.add('on'); mood('speak');
+    veil.classList.add('on'); stick = seat(b, mode); putBub(stick); bub.classList.add('on'); mood('speak'); try { if (!quiet() && H.react) H.react('pointDown', 'guide'); } catch (e) {}   // HG-EXPR 12-06: 내려앉으면 짚을 곳을 톡톡 가리킨 뒤 설명
     var ws = bub.querySelectorAll('.w'), gap = 70; [].forEach.call(ws, function (w, i) { after(quiet() ? 1 : 120 + i * gap, function () { w.classList.add('on'); }); });
     var n = bub.textContent.length, say = quiet() ? 0 : ws.length * gap, read = say + Math.max(2500, 800 + n * 100) - say * .5;
     after(say + 200, function () { mood('idle'); }); after(Math.max(say + 1300, read), function () { step(K + 1); });
   }
   function finish() { hole && veil.classList.remove('on'); words(T(DATA.end)); KEEP = null; K = P.lines.length; tell();
     var A = area(), w = bub.offsetWidth, st = { x: Math.max(A.l + 60, A.r - w - 120), y: innerHeight * .62, right: false, under: false }; flip = 1; aim = null;
-    fly(st, 1.15, function () { putBub(st); bub.classList.add('on'); mood('happy'); [].forEach.call(bub.querySelectorAll('.w'), function (x, i) { after(quiet() ? 1 : 120 + i * 70, function () { x.classList.add('on'); }); }); after(3800, function () { stop(false); }); }); }
+    fly(st, 1.15, function () { putBub(st); bub.classList.add('on'); mood('bow'); [].forEach.call(bub.querySelectorAll('.w'), function (x, i) { after(quiet() ? 1 : 120 + i * 70, function () { x.classList.add('on'); }); }); after(3800, function () { stop(false); }); }); }
   /* 시작 · 멈춤(멈추면 창 자리로 뛰어 돌아가고, 같은 상세를 다시 켜면 그 문장부터) */
   function start() {
     var c = ctx(); if (!c || on || !wide()) return false; build(); if (!H) return false; var h = home(); if (!h) return false;
