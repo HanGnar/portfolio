@@ -7484,7 +7484,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function panTargets() {   // 상세가 열려 있어도 뒤의 본문까지 같이 줄여 둠(상세를 닫을 때 본문이 갑자기 작아지지 않게)
     return ['#top', '#contact', '#detail'].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && !e.hidden && e.offsetHeight > 0; }); }
   function panDocTop(el) { var t = 0, e = el; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }
+  function panPf(el) { return el.id === 'detail' && !!el.querySelector('iframe.pframe'); }   /* 12-06 HG-PLXPAN: 사용자 "페럴렉스 세부페이지도 사이드쳇 반응형 잘 작동하게 해줘 오류 안나게 부드럽게 전환되도록" — PARALLAX 사본은 1440 폭 그대로 짜여 있어 0.92배로 줄이면 양옆이 잘리고, 높이를 늘리면 안쪽 화면 높이가 바뀌어 고정 섹션이 다시 배치되며 튐 → 안쪽 크기는 그대로 두고 사이트 전체를 창 왼쪽 자리에 맞춰 통째로 줄인 카드로 */
+  function panFit(el, z) { if (!panPf(el)) return { k: z.k, x: z.dx, y: 0 }; var vw = innerWidth, vh = innerHeight, L = vw - 432 - 32, k = Math.min(1, (L - 32) / vw, (vh - 48) / vh); return { k: k, x: Math.round((L - vw * k) / 2), y: Math.round((vh - vh * k) / 2), pf: 1, r: Math.round(18 / k) }; }
   function panScaleSet(el, z) {   // 지금 크기 · 옮김에서 출발해 목표로
+    var t = panFit(el, z); if (t.pf) { var bg0 = getComputedStyle(el).backgroundColor; el._pz = el._pz || {}; el._pz.on = true; el._pz.fixed = true; el._pz.pf = 1; el.style.transformOrigin = '0px 0px'; el.style.scale = String(t.k); el.style.translate = t.x + 'px ' + t.y + 'px'; el.style.height = ''; el.style.borderRadius = t.r + 'px'; el.style.boxShadow = '0 ' + Math.round(20 / t.k) + 'px ' + Math.round(56 / t.k) + 'px rgba(0, 0, 0, .14), 0 0 0 ' + Math.ceil(innerWidth / t.k) + 'px ' + (/rgba\(.*, 0\)|transparent/.test(bg0) ? 'var(--ui-bg, #FBFBFD)' : 'var(--ui-bg, #FBFBFD)'); return; }
     var fixed = getComputedStyle(el).position === 'fixed', st = el._pz || (el._pz = {});
     if (!st.on) { st.on = true; st.y0 = scrollY; st.ox = innerWidth / 2 - el.getBoundingClientRect().left; st.oy = fixed ? 0 : scrollY - panDocTop(el); st.fixed = fixed; }
     if (st.vw !== innerWidth) { st.vw = innerWidth; st.ox = innerWidth / 2; }
@@ -7492,17 +7495,18 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (fixed) { el.style.height = Math.ceil(innerHeight / z.k) + 'px';   /* 줄어든 만큼 높이를 늘려 화면 아래가 비지 않게(HPP3 확인: 900에서 831까지만 찼음) */
       var bg = getComputedStyle(el).backgroundColor; el.style.boxShadow = '0 0 0 260px ' + (/rgba\(.*, 0\)|transparent/.test(bg) ? 'var(--ui-bg, #FBFBFD)' : bg); }   // 줄어든 화면 아래 · 옆 빈 자리에 뒤 화면이 비치지 않게
   }
-  function panScaleClear(el) { el.style.transformOrigin = el.style.scale = el.style.translate = el.style.boxShadow = el.style.marginBottom = el.style.height = ''; el._pz = null; if (el._pz2) { try { el._pz2.cancel(); } catch (e) {} el._pz2 = null; } }
+  function panScaleClear(el) { el.style.transformOrigin = el.style.scale = el.style.translate = el.style.boxShadow = el.style.marginBottom = el.style.height = el.style.borderRadius = ''; el._pz = null; if (el._pz2) { try { el._pz2.cancel(); } catch (e) {} el._pz2 = null; } }
   function panAnim(el, from, to, d) { try { if (el._pz2) el._pz2.cancel(); } catch (e) {} el._pz2 = el.animate([from, to], { duration: d, easing: 'cubic-bezier(.37, 0, .63, 1)' });
     el._pz2.onfinish = function () { el._pz2 = null; }; }
-  function panCur(el) { var c = getComputedStyle(el); return { scale: c.scale === 'none' ? '1' : c.scale, translate: c.translate === 'none' ? '0px 0px' : c.translate }; }
+  function panCur(el) { var c = getComputedStyle(el), o = { scale: c.scale === 'none' ? '1' : c.scale, translate: c.translate === 'none' ? '0px 0px' : c.translate }; if (el._pz && el._pz.pf) o.borderRadius = c.borderTopLeftRadius || '0px'; return o; }
   function panScale(on, move) {
     var z = on ? panZoom() : null, els = on && z ? panTargets() : [], d = PAN_T.fly * 1000;
     if (on && !z) { ['#top', '#contact', '#detail'].forEach(function (q) { var e = document.querySelector(q); if (e && e._pz) panScaleClear(e); }); panZ.on = true; return; }   // 화면폭이 1100보다 좁아짐: 줄임을 풀고(창이 위에 덮임) 다시 넓어지면 아래 resize가 다시 줄임
     if (on && z) {
       els.forEach(function (el) {
-        var fresh = !el._pz || !el._pz.on, from = fresh ? { scale: '1', translate: '0px 0px' } : panCur(el);
-        panScaleSet(el, z); if (move) panAnim(el, from, { scale: String(z.k), translate: z.dx + 'px 0px' }, d);
+        var fresh = !el._pz || !el._pz.on, from = fresh ? { scale: '1', translate: '0px 0px' } : panCur(el), t = panFit(el, z), to = { scale: String(t.k), translate: t.x + 'px ' + t.y + 'px' };
+        if (t.pf) { to.borderRadius = t.r + 'px'; if (fresh) from.borderRadius = '0px'; }
+        panScaleSet(el, z); if (move) panAnim(el, from, to, d);
       });
       var main = els.filter(function (e) { return !e._pz.fixed; });
       if (main.length) { var st = main[0]._pz, H = document.documentElement.scrollHeight, vh = innerHeight, k = z.k, red = Math.max(0, Math.min((H - st.y0) * (1 - k), H - vh - st.y0)); var ct = document.querySelector('#contact'); if (ct) ct.style.marginBottom = '-' + red.toFixed(0) + 'px'; }   // 줄어든 만큼 문서 끝을 당겨 아래 빈 자리 없앰
@@ -7520,9 +7524,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       mains.forEach(function (el) { el._pz._dy = scrollY - S; });
     }
     ['#top', '#contact', '#detail'].forEach(function (q) { var el = document.querySelector(q); if (!el || !el._pz) return; var f = el._pz._f, dy = el._pz._dy || 0;
-      var tx = (f.translate || '0px').split(' ')[0] || '0px';
-      el.style.scale = '1'; el.style.translate = '0px 0px'; el.style.boxShadow = '';
-      if (move) { panAnim(el, { scale: f.scale, translate: tx + ' ' + dy.toFixed(1) + 'px' }, { scale: '1', translate: '0px 0px' }, d); var an = el._pz2; if (an) an.onfinish = function () { el._pz2 = null; if (!panZ.on) panScaleClear(el); }; }
+      var tx = (f.translate || '0px').split(' ')[0] || '0px', pf = el._pz.pf, fr0 = pf ? { scale: f.scale, translate: f.translate.indexOf(' ') > 0 ? f.translate : f.translate + ' 0px', borderRadius: f.borderRadius || '0px' } : { scale: f.scale, translate: tx + ' ' + dy.toFixed(1) + 'px' }, to0 = { scale: '1', translate: '0px 0px' };
+      el.style.scale = '1'; el.style.translate = '0px 0px'; if (pf && move) to0.borderRadius = '0px'; else el.style.boxShadow = ''; if (pf) el.style.borderRadius = '';   // HG-PLXPAN: 카드 바깥 바탕은 줄어드는 동안 남겨 둠(끝나면 지움)
+      if (move) { panAnim(el, fr0, to0, d); var an = el._pz2; if (an) an.onfinish = function () { el._pz2 = null; if (!panZ.on) panScaleClear(el); }; }
       else panScaleClear(el); });
     panZ.on = false;
   }
