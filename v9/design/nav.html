@@ -4234,7 +4234,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     D.classList.toggle('plx-fit', fit); if (!fit) { f.removeAttribute('style'); return; } var k = Math.min(W / 1440, (H - 56) / 900);   // 위 56은 목록 · 홈 버튼 자리(가로 폰에서 버튼이 화면을 가리지 않게)
     f.style.cssText = 'position:absolute;flex:none;width:1440px;height:900px;left:' + ((W - 1440 * k) / 2).toFixed(1) + 'px;top:' + Math.max(56, (H - 900 * k) / 2).toFixed(1) + 'px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')'; }
   addEventListener('resize', function () { if (!D.hidden) plxFit(); });
-  var KOR_V = '20261206b';   /* 코레일톡 세부 페이지 판(바꿀 때 올림 — GitHub가 10분 저장해 이전 판이 열리지 않게 · 12-06 HG-KORV2 직관안 2) */
+  var KOR_V = '20261206c';   /* 코레일톡 세부 페이지 판(바꿀 때 올림 — GitHub가 10분 저장해 이전 판이 열리지 않게 · 12-06 HG-KORV2 직관안 2) */
   /* 코레일톡 세부 페이지(같은 출처 iframe) 안에서 Esc → 상세 창 닫기 */
   window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.hgKorail === 'close') closeDetail(); });
   function closeDetail() {

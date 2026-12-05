@@ -809,6 +809,8 @@ html.rv-js .rv:not(.in){filter:none!important;translate:0 12px}
 .sg{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .sg::-webkit-scrollbar{display:none}
 .sg>button{flex:none}
+/* 12-06 HG-KORV2c: 방법론 알약 글이 폰 폭보다 길면(일본어 등) 알약 안에서 줄바꿈 — 한 줄일 땐 모양 그대로(높이 28 · 끝 둥금) */
+.chips span{height:auto;min-height:28px;max-width:100%;padding:4px 12px;border-radius:14px;white-space:normal}
 
 /* ══ 허기 안내 8판(2026-11-19): 짚어 주기 — 구절은 진하게 + 하늘색 띠(애플 비전 프로), 덩어리는 간격 띄운 링 + 허기 얼굴(노션 AI), 단계 밖은 바탕색 베일, 유리 말풍선(애플 인텔리전스) ══
    층: 베일 27 · 띠 · 링 28 · 얼굴 29 · 상단 바 30(허기 버튼은 늘 또렷) · 말풍선 32. 색은 토큰만. */
