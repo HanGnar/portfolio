@@ -7180,26 +7180,29 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      · 크기는 버튼의 둥근 몸(지름 = 버튼 높이)에서 허기 몸까지 같은 곡선으로 변해, 바꿔 넣을 때 크기 · 위치가 어긋나지 않는다(전엔 버튼 그림 상자 높이에 맞춰 몸이 1/3 작게 이어받았음).
      · 가는 방향으로 속도만큼 길어지고, 닫기는 가기 전에 반대로 당기며 웅크리고 열기는 도착할 때 눌렸다 출렁인다. 1/480초씩 계산해 1/120초마다 프레임으로 남긴다. */
   function flyCurve(o) {   // 곡선 이동 모델(시작 · 끝 속도 0). o.model === 'curve'로 고를 수 있다
-    var out = o.dir === 'out', H = 1 / 480, A = o.A, T = o.T, tail = out ? o.settle : o.fade, total = A + T + tail;
+    var out = o.dir === 'out', H = 1 / 480, A = o.A, T = o.T, tail = out ? o.settle : o.fade;
+    var HP = out && o.hops ? o.hops : [], HG = o.g || 3000, HD = HP.map(function (h) { return 2 * Math.sqrt(2 * h / HG); }), HT = HD.reduce(function (s, d) { return s + d; }, 0), total = A + T + HT + tail;   // 12-06 HG-HEROBOUNCE: 떨어지듯 닿고 튀는 높이 목록(o.hops)만큼 통통 튐
+    var hitT = [A + T], hitK = [o.land || 0]; HD.forEach(function (d, i) { hitT.push(hitT[i] + d); hitK.push((o.land || 0) * (i ? .3 : .55)); });
     var cl = function (v, a, b) { return v < a ? a : v > b ? b : v; };
     var E = function (u) { u = cl(u, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); };   // 시작 · 끝 속도와 가속도가 0
     var dx = o.c1.x - o.c0.x, dy = o.c1.y - o.c0.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
     var pull = out ? 0 : (o.pull || 0), px0 = -ux * pull, py0 = -uy * pull, sx0 = o.c0.x + px0, sy0 = o.c0.y + py0;
     var pos = function (t) {
       if (t < A) { var q = out ? 0 : E(t / A); return { x: o.c0.x + px0 * q, y: o.c0.y + py0 * q, s: o.s0, u: 0 }; }
-      var u = cl((t - A) / T, 0, 1), fy = o.yFirst ? E(1.16 * u) : E(1.16 * u - .16);   // 세로가 먼저(열기) / 나중(닫기)이라 길이 휜다
+      if (HP.length && t >= A + T) { var tt = t - A - T; for (var hi = 0; hi < HP.length; hi++) { if (tt < HD[hi]) { var sh = tt / HD[hi]; return { x: o.c1.x, y: o.c1.y - 4 * HP[hi] * sh * (1 - sh), s: o.s1, u: 1 }; } tt -= HD[hi]; } return { x: o.c1.x, y: o.c1.y, s: o.s1, u: 1 }; }
+      var u = cl((t - A) / T, 0, 1), fy = HP.length ? u * u : o.yFirst ? E(1.16 * u) : E(1.16 * u - .16);   // 세로가 먼저(열기) / 나중(닫기)이라 길이 휜다. 통통 모드는 중력처럼 점점 빨라져 닿음
       return { x: sx0 + (o.c1.x - sx0) * E(u), y: sy0 + (o.c1.y - sy0) * fy - o.arc * Math.pow(Math.sin(Math.PI * u), 2), s: o.s0 + (o.s1 - o.s0) * E(u), u: u };
     };
     var K = 900, Z = 2 * .3 * 30, KR = 420, ZR = 2 * .26 * Math.sqrt(420);
-    var st = 1, vst = 0, rot = 0, vrot = 0, k = 0, th = 0, prev = pos(0), kicked = false, landed = false, FR = [], n = 0, t = 0;
+    var st = 1, vst = 0, rot = 0, vrot = 0, k = 0, th = 0, prev = pos(0), kicked = false, landed = 0, FR = [], n = 0, t = 0;
     for (; t <= total + 1e-9; n++, t = n * H) {
       var P = pos(t), vx = (P.x - prev.x) / H, vy = (P.y - prev.y) / H, sp = Math.hypot(vx, vy); prev = P;
       if (!kicked && t >= A) { kicked = true; vst += o.kick || 0; }
-      if (out && !landed && t >= A + T) { landed = true; vst -= o.land || 0; }
+      if (out && landed < hitT.length && t >= hitT[landed]) { vst -= hitK[landed]; landed++; }
       var moving = t >= A && t < A + T, tgt = (!out && t < A) ? (o.crouch || 1) : 1, rtgt = moving ? cl(vx / 70, -5, 5) : 0;
       vst += (-K * (st - tgt) - Z * vst) * H; st = cl(st + vst * H, .7, 1.28);
       vrot += (-KR * (rot - rtgt) - ZR * vrot) * H; rot += vrot * H;
-      k += (cl(sp / 6500, 0, .15) - k) * (1 - Math.exp(-H * 30));
+      k += (cl(sp / 6500, 0, HP.length ? .07 : .15) - k) * (1 - Math.exp(-H * 30));
       if (sp > 40) { var tn = Math.atan2(vy, vx), dd = Math.atan2(Math.sin(tn - th), Math.cos(tn - th)); th += dd * (1 - Math.exp(-H * 40)); }
       if (n % 4) continue;
       var sc = P.s, Sx = sc / Math.sqrt(st), Sy = sc * st, a = 1 + k, b = 1 / a, thD = th * 180 / Math.PI;
@@ -7719,7 +7722,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var bodyC = function (r) { return { x: r.left + r.width * .5013, y: r.top + r.height * .5864 }; };
     var pc = { x: a.left + a.width / 2, y: a.top + a.height * 245 / 520 }, mc = bodyC(b0), O = { x: b0.left + b0.width / 2, y: b0.bottom }, oc = { x: mc.x - O.x, y: mc.y - O.y };
     root.style.transformOrigin = (O.x - c.left) + 'px ' + (O.y - c.top) + 'px';
-    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: { x: mc.x + akd.x, y: mc.y + akd.y }, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 4, settle: .4, model: 'curve' });
+    var A = .11, sim = dockFly({ dir: 'out', c0: pc, c1: { x: mc.x + akd.x, y: mc.y + akd.y }, s0: spill, s1: 1, O: O, oc: oc, A: A, T: .5, arc: Math.max(0, Math.min(10, pc.y - Rh / 2 - 4)), yFirst: true, visible0: false, kick: 3, land: 7, settle: .35, hops: [32, 10], g: 3200, model: 'curve' });   // 12-06 HG-HEROBOUNCE 사용자 "네비바에서 히어로 중앙으로 허기 내려오는 경우도 인트로 처럼 통통하게 튕기는 느낌으로"
     var live = function () { return R2.classList.contains('hg-intro'); };
     R2.classList.add('m-hugi-morph'); if (Pb) btnWidth(Pb.W, Pb.h, A * 1000, false); btnKick(.6, -1.2);
     setTimeout(function () { if (!live()) return; R2.classList.add('m-hugi-out'); try { if (window.HUGI) window.HUGI.set('wow'); } catch (e) {} }, A * 1000);
