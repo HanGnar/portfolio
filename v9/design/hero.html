@@ -5589,7 +5589,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     shy: ['praised', 'shy'], private: ['privateQ'], nervous: ['interviewQ'], panic: ['corrected'], sulky: ['teased'], unsure: ['vagueQ'],
     bye: ['goodbye', 'wave'], oops: ['notknow'], sad: ['refuse'], angry: ['angry'], alert: ['doubt'], play: ['wink', 'cheer', 'laugh']
   };
-  var HG_ONCE = { wink: 1, cheer: 1 }, HG_USED = {}, HG_RECENT = [], HG_MOOD_PREV = null, HG_SURE_N = 0;   // 윙크 · 신남은 한 대화에 한 번, 바로 앞 두 번에 쓴 상태는 다시 고르지 않음
+  var HG_ONCE = { wink: 1, cheer: 1, laugh: 1 }, HG_USED = {}, HG_RECENT = [], HG_MOOD_PREV = null, HG_SURE_N = 0;   // 윙크 · 신남은 한 대화에 한 번, 바로 앞 두 번에 쓴 상태는 다시 고르지 않음
   var HG_LONG = /^(sleepy|hungry|dizzy)$/;   // 이 셋은 2.5초 안전장치를 걸지 않는다(졸림 · 배고픔 · 어지러움)
   // mood → 대표 반응 하나(없으면 null). 앞 두 번에 쓴 반응 · 한 대화 한 번(윙크 · 신남)을 피한다. 반응은 여기서 부르지 않고 키만 돌려준다
   var HG_PRIO = /^(oops|alert|sad|angry)$/;   // 우선 반응: 모름 · 거절 · 오류 계열. 앞 두 번에 쓴 반응 피하기와 한 답 큰 반응 한도에 걸리지 않는다(앞 질문에서 notknow를 썼어도 이번 모름에는 다시 쓴다)
@@ -8195,6 +8195,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       emo = E; emoUntil = performance.now() + (E.hold ? 1e9 : V.emoMs); wake(); return true; }
     var api = {
       set: function (k) {
+        if (k !== 'idle' && window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) k = 'idle';   // HG-RULE 12-06: 보낸 질문에 한 반응과 같은 무리면 같은 차례 안에서 다시 하지 않음
         if (k === 'idle') { mode = 'idle'; persist.mode = 'idle'; if (!emo || !emo.hold) { /* 감정은 끝까지 */ } else emo = null; if (emo && emo.hold) emo = null; wake(); return; }
         if (k === 'thinking') { mode = 'thinking'; persist.mode = mode; emo = null; wake(); return; }
         if (k === 'listening') { mode = 'listening'; persist.mode = mode; wake(); return; }
@@ -8204,7 +8205,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       },
       typing: function (tx) { if (tx != null) api.tint(tx); if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
       speak: function (m) { var g = 'calm'; try { g = (window.HUGI && window.HUGI.speakGroup) ? window.HUGI.speakGroup(m) : (SP[m] ? m : 'calm'); } catch (e) {} if (!SP[g]) g = SP[m] ? m : 'calm'; persist.group = g; if (mode !== 'speaking') { mode = 'speaking'; persist.mode = mode; spk.eyes = null; } wake(); },
-      react: function (k, m) { if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
+      react: function (k, m) { if (window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) { if (m && mode === 'speaking') api.speak(m); return; } if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
       tint: function (tx) { var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} clearTimeout(api._ti); api._ti = setTimeout(function () { persist.tint = r && r.tint; wake(); }, 320); },   // HG-EXPR 12-06
       sent: function (tx) { clearTimeout(api._ti); persist.tint = null; var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} mode = 'thinking'; persist.mode = mode; emo = null; if (r && r.react && r.react !== 'search' && !RM) startEmo(r.react); wake(); return r && r.react; },   // 보낸 질문 반응 → 생각 중
       get state() { return special || (emo && emo.eye) || mode; },
@@ -8294,7 +8295,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 })();
 </script>
 <script>document.addEventListener('DOMContentLoaded',function(){
-/* 허기 모션 — HPP_공유/브랜딩/허기_모션/index.html(2026-12-06 04:35 판)을 hugi_port.py로 옮김. 직접 고치지 말고 원본을 고친 뒤 다시 돌린다.
+/* 허기 모션 — HPP_공유/브랜딩/허기_모션/index.html(2026-12-06 05:13 판)을 hugi_port.py로 옮김. 직접 고치지 말고 원본을 고친 뒤 다시 돌린다.
    한 페이지에 허기를 여러 개 띄울 수 있다:
      window.HUGI_MAKE(rootEl, opts) → { set(k), typing(), state, fit() }
        opts.prefix  복사본 안 id 앞머리(기본 'hg' → #hg-stage · #hg-hugi · #hg-shadow · #hg-rig · #hg-bubble · clipPath #hg-cL… #hg-pc0~29)
@@ -8542,7 +8543,8 @@ const T=v=>{main=gsap.timeline(Object.assign({delay:.06},v||{}));return main;};
 function say(t){if(!BUB)return;if(!t){BUB.classList.remove('on');return;}BUB.textContent=t;BUB.classList.add('on');}
 function typeSay(t,ms){if(!BUB)return;let i=0;BUB.classList.add('on');BUB.textContent='';const it=setInterval(()=>{i++;BUB.textContent=t.slice(0,i);if(i>=t.length)clearInterval(it);},ms||34);timers.push(it);}
 /* 12-06 HG-EXPR: 반응이 끝나면 대기 대신 이어질 상태(afterK). 질문을 보낸 반응 → 생각 중, 생각 중에 대답이 오면 → 말하는 중 */
-let afterK=null,sentK=null,sentAt=0,thinkAt=0;
+let afterK=null,sentK=null,sentAt=0,thinkAt=0,sentCalm=false,laughAt=0;
+const AHA_OK=/^(sure|proud|excited|welcome|play|bright|hype)$/;   // 12-06 HG-RULE: '알았다'를 붙여도 되는 답의 마음
 const toIdle=()=>{const a=afterK;afterK=null;sentK=null;if(a&&speakReq){go('speaking');return;}if(a){go(a);return;}go('idle',1);};
 
 /* ================= 말하는 박자 엔진 (값은 맨 위 SPEAK 표) =================
@@ -8594,14 +8596,16 @@ function spkResume(g){if(main){main.kill();main=null;}timers.forEach(t=>{clearTi
 function speak(x){const g=speakGroup(x);
   if(drag||phys.on){speakReq=g;return;}
   if(afterK&&state===sentK){speakReq=g;return;}                     // 12-06 HG-EXPR: 질문에 대한 반응 중이면 끝난 뒤 말하기로
-  if((state==='thinking'||state==='search')&&!RM&&performance.now()-thinkAt>3200){speakReq=g;sentK='aha';afterK='thinking';go('aha');return;}   // 오래 생각했으면 '알았다' 뒤 말하기
+  if((state==='thinking'||state==='search')&&!RM&&!sentCalm&&AHA_OK.test(x)&&performance.now()-thinkAt>3200){speakReq=g;sentK='aha';afterK='thinking';go('aha');return;}   // 오래 생각했으면 '알았다' 뒤 말하기
   if(reactTo){reactTo.g=g;return;}                                  // 감정 대표 동작 중이면 끝난 뒤 이 묶음으로
   if(state==='speaking'){if(g!==speakG){spkBlend(g,.35);showInfo('speaking');}return;}
   speakReq=g;go('speaking');}
 /* 감정 반응: 감정 대표 동작을 한 번 → 말하는 중이었으면 끝나는 순간 그 감정의 묶음 박자로 이어짐(x로 묶음을 정할 수도 있음) */
-const FAM={praised:'shy',shy:'shy',privateQ:'shy',thanks:'shy',interviewQ:'nervous',nervous:'nervous',teased:'sulky',sulky:'sulky',corrected:'panic',panic:'panic',longPraise:'moved',moved:'moved',goodbye:'wink',wink:'wink',comfort:'comfort',sad:'comfort',fighting:'fighting',cheer:'fighting',laugh:'laugh',happy:'laugh',bow:'bow',wave:'bow',hello:'bow',welcome:'bow'};
+const FAM={praised:'shy',shy:'shy',privateQ:'shy',thanks:'shy',interviewQ:'nervous',nervous:'nervous',teased:'sulky',sulky:'sulky',corrected:'panic',panic:'panic',longPraise:'moved',moved:'moved',goodbye:'wink',wink:'wink',comfort:'comfort',sad:'comfort',fighting:'fighting',cheer:'play',laugh:'play',happy:'play',bow:'bow',wave:'bow',hello:'bow',welcome:'bow'};
+function sameFam(k){return !!(sentAt&&lastSent&&performance.now()-sentAt<20000&&M[k]&&k!=='idle'&&!/^(notknow|doubt|refuse|angry|error)$/.test(k));}   // 12-06 HG-RULE: 보낸 질문에 이미 반응했으면 같은 차례 안에서 큰 반응을 더 하지 않음(9-2.7 몸짓 하나 · 9-2.8 연속 금지). 모름 · 의심 · 거절 · 화남 · 오류는 예외
 function react(k,x){if(!M[k]||drag||phys.on)return;
-  if(sentAt&&performance.now()-sentAt<6000&&FAM[k]&&FAM[k]===FAM[lastSent]){speak(x||emoGroup(k));return;}   // 12-06 HG-EXPRconst cont=state==='speaking'||!!reactTo||!!(afterK&&state===sentK&&speakReq),g=x?speakGroup(x):emoGroup(k);
+  if(sameFam(k)){if(state==='speaking'||speakReq||afterK)speak(x||emoGroup(k));return;}   // 12-06 HG-EXPR
+  const cont=state==='speaking'||!!reactTo||!!(afterK&&state===sentK&&speakReq),g=x?speakGroup(x):emoGroup(k);
   go(k);if(!cont)return;
   const tl=main,me=reactTo={k,g},end=()=>{if(reactTo!==me)return;reactTo=null;spkResume(me.g);};
   const e=tl?busyEnd(tl):NaN;
@@ -9032,7 +9036,7 @@ const READ=[
  ['corrected','nervous',/(틀렸|틀린 ?(것|거|답)|아닌데|잘못 (알|말|답)|사실이 아니|\bwrong\b|incorrect|not true|違います|違う|間違|不对|错了|不是这样)/i],
  ['teased','sulky',/(바보|멍청|못생|별로(야|네|다)|구려|노잼|\bstupid\b|\bdumb\b|\bugly\b|\bboring\b|ばか|バカ|つまらな|笨蛋|傻|无聊)/i],
  ['privateQ','shy',/(연애|여자 ?친구|남자 ?친구|여친|남친|애인|결혼|몸무게|girlfriend|boyfriend|dating|married|恋人|彼女|彼氏|結婚|女朋友|男朋友|结婚)/i],
- ['interviewQ','nervous',/(약점|단점|실패|아쉬웠|어려웠|갈등|힘들었던|weakness|weak point|\bfail|mistake|conflict|弱み|短所|失敗|苦労|缺点|失败|困难|冲突)/i],
+ ['calm',null,/(약점|단점|실패|아쉬웠|어려웠|갈등|힘들었던|후회|연봉|급여|월급|처우|희망 ?임금|불만|별로였|weakness|weak point|\bfail|mistake|conflict|regret|salary|compensation|弱み|短所|失敗|苦労|年収|給料|缺点|失败|困难|冲突|薪资|工资)/i],   // 12-06 HG-RULE: 0단계 = 차분 눈만, 귀여운 동작 없음
  ['comfort','sad',/(힘들어|힘드|지쳤|지친|우울|속상|슬퍼|슬프|불안|떨려|긴장(돼|된)|무서|\btired\b|exhausted|\bsad\b|stressed|anxious|nervous|scared|疲れ|つらい|辛い|悲し|不安|緊張|累了|难过|伤心|紧张|焦虑|害怕)/i],
  ['fighting','wow',/(화이팅|파이팅|응원해|힘내|fighting|good luck|cheer me|頑張|がんば|応援|加油)/i],
  ['laugh','happy',/(ㅋㅋ|ㅎㅎ|\blol\b|lmao|haha|hehe|ｗｗ|笑|哈哈|嘿嘿)/i],
@@ -9040,14 +9044,14 @@ const READ=[
  ['praised','shy',/(대단|최고|멋지|멋있|멋져|잘하|잘했|귀엽|귀여|훌륭|천재|amazing|awesome|great job|impressive|\bcool\b|\bcute\b|brilliant|すごい|凄い|素晴|かわいい|可愛|天才|厉害|太棒|可爱|优秀)/i],
  ['goodbye','happy',/(잘 ?있어|안녕히|다음에 (또|봐|뵐)|\bbye\b|see you|good night|またね|さようなら|じゃあね|再见|拜拜|下次见)/i],
  ['bow','happy',/(안녕|안뇽|하이|반가|처음 뵙|\bhello\b|\bhi\b|\bhey\b|nice to meet|こんにちは|はじめまして|初めまして|你好|您好|初次见面)/i],
- ['handOver','wow',/(이력서|자소서|자기 ?소개서|resume|résumé|\bcv\b|cover letter|履歴書|職務経歴|自己紹介書|简历|履历|求职信|自我介绍信)/i],
+ ['','happy',/(이력서|자소서|자기 ?소개서|resume|résumé|\bcv\b|cover letter|履歴書|職務経歴|自己紹介書|简历|履历|求职信|自我介绍信)/i],
  ['nodYes','happy',/^\s*(응|웅|네|넹|넵|예|ㅇㅇ|ㅇㅋ|좋아|좋아요|좋네요|오케이|알겠어(요)?|ok|okay|yes|yep|yeah|sure|got it|はい|うん|了解|分かりました|わかった|好的?|对|是的|嗯|明白)\s*[!.~ㅎ]*\s*$/i],
- ['search','wow',/(프로젝트|작업물|작품|포트폴리오|보여 ?줘|보여 ?주|추천|어디|찾아|project|portfolio|show me|recommend|where|プロジェクト|作品|ポートフォリオ|見せ|おすすめ|项目|作品集|推荐|在哪)/i],
+ ['search','wow',/(추천|보여 ?줘|보여 ?주세요|보여 ?줄래|뭐부터|어디부터|찾아 ?줘|recommend|show me|where (do|should) i start|おすすめ|見せて|推荐|给我看|从哪)/i],   // 12-06 HG-RULE: 추천 · 안내를 부탁할 때만
  ['flutter','shy',/(허기|\bhugi\b|ハギ|哈基)/i]
 ];
 const ASKW=/([?？]\s*$|왜|어떻게|뭐|무엇|어떤|누구|\bhow\b|\bwhy\b|\bwhat\b|\bwhich\b|\bwho\b|なぜ|どう|何|どんな|为什么|怎么|什么|哪)/i;
 function readInput(t){t=String(t||'').trim();if(!t)return{react:null,tint:null};
-  for(const r of READ){if(r[2].test(t)){let k=r[0];if(k==='praised'&&t.length>40)k='longPraise';return{react:k,tint:r[1]};}}
+  for(const r of READ){if(r[2].test(t)){let k=r[0];if(k==='praised'&&t.length>40)k='longPraise';if(k==='laugh'&&laughAt&&performance.now()-laughAt>1500)k='';if(k==='calm')return{react:null,tint:null,calm:true};return{react:k||null,tint:r[1]};}}
   return{react:null,tint:t.length>50?'focus':ASKW.test(t)?'curious':null};}
 /* 듣는 중 표정(tint): 상태를 갈아끼우지 않고 눈 · 시선 · 기울기만 서서히 바꿈 */
 let tintNow=null,tintT=null,tintAt=0,lastSent=null;
@@ -9060,7 +9064,7 @@ function tint(n){if(!/^(listening|focus)$/.test(state))return;if(n===tintNow)ret
 function typingText(t){const r=readInput(t);clearTimeout(tintT);   // 글자가 멈춘 뒤 0.3초, 바로 앞 변화에서 0.7초가 지나야 바꿈(표정이 깜빡거리지 않게)
   tintT=setTimeout(()=>tint(r.tint),Math.max(300,700-(performance.now()-tintAt)));}
 /* 질문을 보낸 순간: 맞는 반응을 한 번 → 생각 중(찾는 질문은 찾는 중). 반응이 없으면 바로 생각 중 */
-function sent(t){clearTimeout(tintT);tintNow=null;const r=readInput(t);lastSent=r.react;sentAt=performance.now();
+function sent(t){clearTimeout(tintT);tintNow=null;const r=readInput(t);lastSent=r.react;sentAt=performance.now();sentCalm=!!r.calm;if(r.react==='laugh'&&!laughAt)laughAt=sentAt;
   if(r.react==='search'||!r.react||RM){go(r.react==='search'&&!RM?'search':'thinking');return r.react;}
   sentK=r.react;afterK='thinking';go(r.react);return r.react;}
 
@@ -9072,7 +9076,7 @@ const IN=document.getElementById('ask-input');let typingT=null;
 function nod(){if(state==='listening')wavePulse(-1,BLUE);gsap.fromTo(BR,{y:0},{y:H.offsetHeight*.012*2,duration:.07,yoyo:true,repeat:1,ease:'sine.inOut',overwrite:false});}
 const KEEP=/^(listening|thinking|speaking|error|loading|focus|search)$/;   // 이어지는 상태는 같은 이름이 다시 와도 처음부터 다시 하지 않음
 const API={
-  set(k){if(!M[k])return;if(afterK&&state===sentK&&/^(thinking|listening|speaking)$/.test(k)){if(k==='speaking')speakReq=speakReq||'calm';return;}   // 12-06 HG-EXPR: 질문 반응 · 알았다 중에는 생각 중 · 말하기 요청을 끝난 뒤로 미룸
+  set(k){if(!M[k])return;if(sameFam(k))k='idle';if(afterK&&state===sentK&&/^(thinking|listening|speaking)$/.test(k)){if(k==='speaking')speakReq=speakReq||'calm';return;}   // 12-06 HG-EXPR: 질문 반응 · 알았다 중에는 생각 중 · 말하기 요청을 끝난 뒤로 미룸
     if(k===state&&(k==='idle'||KEEP.test(k)))return;go(k);},
   home(){if(drag)return;clearTimeout(homeT);homeT=null;phys.on=false;phys.under=false;gsap.killTweensOf(H);rest(true);gsap.set(H,{x:0,y:0});go('idle',1);},   // 11-15 메뉴로 숨는 동안: 걷기 · 떨어짐을 멈추고 가운데 쉬는 자세로(돌아올 때 자리가 어긋나 끊기지 않게)
   typing(t){touch();if(/^(thinking|speaking|search|aha)$/.test(state)||(afterK&&state===sentK))return;
@@ -9081,6 +9085,7 @@ const API={
     clearTimeout(typingT);typingT=setTimeout(()=>{if(/^(listening|focus)$/.test(state)&&!(IN&&IN.value.trim()))go('idle');},3000);},
   sent(t){return sent(t);},   // 12-06 HG-EXPR: 보낸 질문에 맞는 반응 → 생각 중(찾는 질문은 찾는 중)
   readInput(t){return readInput(t);},
+  sameFam(k){return sameFam(k);},   // 12-06 HG-RULE: 내비 허기도 같은 무리 반응을 겹치지 않게
   get state(){return (afterK&&state===sentK)||state==='search'||state==='aha'?'thinking':state==='focus'?'listening':state;},   // 사이트는 반응 · 찾는 중 · 알았다를 생각 중으로, 집중 듣기를 듣는 중으로 봄
   fit(){fitSize();}
 };

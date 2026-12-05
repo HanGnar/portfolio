@@ -1006,6 +1006,7 @@ body.spec [data-spec]::after{content:attr(data-spec);position:absolute;right:0;t
       emo = E; emoUntil = performance.now() + (E.hold ? 1e9 : V.emoMs); wake(); return true; }
     var api = {
       set: function (k) {
+        if (k !== 'idle' && window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) k = 'idle';   // HG-RULE 12-06: 보낸 질문에 한 반응과 같은 무리면 같은 차례 안에서 다시 하지 않음
         if (k === 'idle') { mode = 'idle'; persist.mode = 'idle'; if (!emo || !emo.hold) { /* 감정은 끝까지 */ } else emo = null; if (emo && emo.hold) emo = null; wake(); return; }
         if (k === 'thinking') { mode = 'thinking'; persist.mode = mode; emo = null; wake(); return; }
         if (k === 'listening') { mode = 'listening'; persist.mode = mode; wake(); return; }
@@ -1015,7 +1016,7 @@ body.spec [data-spec]::after{content:attr(data-spec);position:absolute;right:0;t
       },
       typing: function (tx) { if (tx != null) api.tint(tx); if (mode === 'idle' || mode === 'listening') { mode = 'listening'; S.sy.v -= .9; btn.classList.add('hb-key'); clearTimeout(api._kt); api._kt = setTimeout(function () { btn.classList.remove('hb-key'); }, V.state.keyMs); clearTimeout(api._tt); api._tt = setTimeout(function () { if (mode === 'listening') { mode = 'idle'; wake(); } }, 2500); wake(); } },
       speak: function (m) { var g = 'calm'; try { g = (window.HUGI && window.HUGI.speakGroup) ? window.HUGI.speakGroup(m) : (SP[m] ? m : 'calm'); } catch (e) {} if (!SP[g]) g = SP[m] ? m : 'calm'; persist.group = g; if (mode !== 'speaking') { mode = 'speaking'; persist.mode = mode; spk.eyes = null; } wake(); },
-      react: function (k, m) { if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
+      react: function (k, m) { if (window.HUGI && window.HUGI.sameFam && window.HUGI.sameFam(k)) { if (m && mode === 'speaking') api.speak(m); return; } if (!startEmo(k) && mode !== 'speaking') return; if (m && mode === 'speaking') api.speak(m); },
       tint: function (tx) { var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} clearTimeout(api._ti); api._ti = setTimeout(function () { persist.tint = r && r.tint; wake(); }, 320); },   // HG-EXPR 12-06
       sent: function (tx) { clearTimeout(api._ti); persist.tint = null; var r = null; try { r = window.HUGI && window.HUGI.readInput ? window.HUGI.readInput(tx) : null; } catch (e) {} mode = 'thinking'; persist.mode = mode; emo = null; if (r && r.react && r.react !== 'search' && !RM) startEmo(r.react); wake(); return r && r.react; },   // 보낸 질문 반응 → 생각 중
       get state() { return special || (emo && emo.eye) || mode; },
