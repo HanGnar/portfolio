@@ -4191,8 +4191,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       '<div class="dnext"><p class="meta">다음 프로젝트</p><button class="go" type="button" data-open="' + next.id + '">' + esc(next.name) + '<span class="ms" aria-hidden="true">arrow_forward</span></button></div></div>';
     if (id === 'parallax') {
       D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">PARALLAX</span></div></div>' +
-        document.getElementById('plx-tpl').innerHTML.replace('{{NEXT_ID}}', next.id).replace('{{NEXT_NAME}}', esc(next.name));
-      initPlx($('.plx', D));
+        '<iframe class="kframe pframe" src="parallax/web/g.html?v=' + PLX_V + '" title="PARALLAX 상세"></iframe>';   /* 12-06 HG-PLXPRES: 사용자 "발표용 웹을 본문으로 통째로 쓰자" — 팀 발표용 웹(parallax-presentation /web/g.html)을 v9/parallax/에 복사해 코레일톡처럼 띄움. 옛 틀 plx-tpl · initPlx는 되돌릴 때 쓰려고 남김 */
+      focusSec = null;
     }
     /* 11-18 HPP3: 코레일톡은 디자인 시트 세부 페이지(시트/case → web_build.py → case_files/korail.html, deploy_sheets.py가 design/case_files/로 올림)를 상세 창 안에 띄움. 근거 카드 단계 → 페이지 단계(s1~s6) */
     if (id === 'korail') {
@@ -4210,7 +4210,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         '<div class="dnext"><p class="meta">대표 프로젝트</p><button class="go" type="button" data-open="korail">' + esc(BY.korail.name) + '<span class="ms" aria-hidden="true">arrow_forward</span></button></div></div>';
       focusSec = null;
     }
-    D.classList.toggle('is-frame', id === 'korail');
+    D.classList.toggle('is-frame', id === 'korail' || id === 'parallax');   /* HG-PLXPRES */
     if (D.hidden) lastFocus = document.activeElement;
     D.hidden = false; document.body.style.overflow = 'hidden'; D.scrollTop = 0;
     curDetail = id;   /* QA 11-17: 상세를 열면 기록을 하나 쌓아, 폰 · 브라우저 뒤로 가기가 사이트를 떠나지 않고 상세만 닫게 함 */
@@ -4220,6 +4220,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else $('[data-close]', D).focus({ preventScroll: true });
   }
   var closing = null, curDetail = null, navBack = false;
+  var PLX_V = '20261206a';   /* HG-PLXPRES: PARALLAX 발표용 웹 판(바꿀 때 올림) */
   var KOR_V = '20261118a';   /* 코레일톡 세부 페이지 판(바꿀 때 올림 — GitHub가 10분 저장해 이전 판이 열리지 않게) */
   /* 코레일톡 세부 페이지(같은 출처 iframe) 안에서 Esc → 상세 창 닫기 */
   window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.hgKorail === 'close') closeDetail(); });
@@ -9301,7 +9302,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   function mood(k) { try { if (!H) return; if (k === 'speak') H.speak('guide'); else H.set(k); } catch (e) {} }
   /* 무엇을 짚나 */
   function ctx() {
-    var D = $('#detail'); if (!D || D.hidden) return null; var kf = $('iframe.kframe', D), id = kf ? 'korail' : $('.plx', D) ? 'parallax' : null; if (!id || !DATA[id]) return null;
+    var D = $('#detail'); if (!D || D.hidden) return null; var kf = $('iframe.kframe:not(.pframe)', D), id = kf ? 'korail' : $('.plx', D) ? 'parallax' : null; if (!id || !DATA[id]) return null;   /* HG-PLXPRES: 코레일톡 대본이 PARALLAX 발표용 웹에 붙지 않게 */
     var c = { D: D, id: id, stops: DATA[id], kf: kf, lines: [] }; try { c.doc = kf ? kf.contentDocument : document; c.win = kf ? kf.contentWindow : null; if (!c.doc || !c.doc.body) return null; } catch (e) { return null; }
     c.stops.forEach(function (s, i) { s.lines.forEach(function (l) { c.lines.push({ stop: i, l: l }); }); }); return c;
   }

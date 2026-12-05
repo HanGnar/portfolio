@@ -1,0 +1,29 @@
+/* 01 그래프 — web/g14/gr4.html 을 g.html #s1 로 옮김(10/31 김지욱 「이거 기존 웹에 넣어봐」). 코드 g/s1g.js
+   밝은 종이 한 장(#gr4)이 개요 위로 올라와(위 가장자리는 안개처럼 녹음) 붙은 채 그래프가 그려지고, 다 읽으면 제자리에서 불이 꺼지듯 어두워져 02 장면이 켜짐 */
+#gr4{position:relative;height:420vh}
+.gr4-st{position:sticky;top:0;height:100vh;background:var(--day)}
+.gr4-st::before,.gr4-st::after{content:"";position:absolute;left:0;right:0;height:22vh;pointer-events:none}
+.gr4-st::before{bottom:100%;background:linear-gradient(rgba(245,247,251,0),var(--day))}
+.gr4-st::after{top:100%;background:linear-gradient(var(--day),rgba(245,247,251,0))}
+.gr4-in{position:absolute;inset:0;overflow:hidden}
+/* 머리 · 머리글은 바로 앞 「프로젝트 개요」와 같은 자리 · 크기 · 색(10/31 김지욱 — 개요 본문은 edits.css 에서 2.1875vw) */
+#gr4 .kick{position:absolute;left:var(--m);top:15vh;opacity:0}
+.gr4-h{position:absolute;left:var(--m);top:calc(15vh + 3.36vw);font:400 2.1875vw/1.42 var(--sans);letter-spacing:-.035em;color:var(--ink)}
+.gr4-h em,.gr4-h b{font-style:normal;font-weight:500;color:var(--key)}
+.gr4-h .gm{display:block;overflow:hidden;padding:.06em 0 .14em;margin:-.06em 0 -.14em}
+.gr4-h .gm>span{display:block;will-change:transform;transform:translate3d(0,110%,0)}
+/* 출처 줄 「…에 따르면,」 — 가림 칸도 작은 글자 크기로(아니면 올라오기 전 글자 끝이 비침) */
+.gr4-h .gs{font-size:1.45vw;margin-bottom:calc(.35vw - .14em)}
+.gr4-h .gs>span{font:400 1.45vw/1.4 var(--sans);letter-spacing:-.02em;color:var(--g4)}
+/* 곡선 아래 빛은 한 번만 그려 두고(1배), 위 배경색 덮개를 transform 으로만 비켜 드러냄 — 매 틱 mask 를 바꾸면 화면 전체를 다시 칠해 끊김 */
+.gr4-rv{position:absolute;inset:0;overflow:hidden}
+#gr4cv{position:absolute;left:0;top:0;width:100%;height:100%}
+#gr4cover{position:absolute;left:0;top:0;width:400vmax;height:400vmax;transform-origin:0 0;will-change:transform;
+  background:linear-gradient(90deg,rgba(245,247,251,0) 0,rgba(245,247,251,.55) 12vw,var(--day) 24vw)}
+.gr4-ch{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.gr4-pl{position:absolute;display:flex;gap:.55vw;align-items:baseline;white-space:nowrap;padding:.85vw 1.35vw;border-radius:99px;background:#fff;
+  box-shadow:0 0 0 1px rgba(13,24,38,.05),0 .4vw 1.4vw rgba(13,24,38,.07);font:500 1.25vw/1 var(--sans);letter-spacing:-.025em;color:var(--ink);
+  transform:translate(-50%,-50%) scale(.86);opacity:0}
+.gr4-pl b{font:400 1vw/1 var(--sans);letter-spacing:0;color:var(--g5)}
+.gr4-pl.ar{padding:1.1vw 1.8vw;background:var(--key);color:#fff;font-size:1.6vw;box-shadow:0 .6vw 2.2vw rgba(22,71,250,.32)}
+.gr4-pl.ar b{font-size:1.2vw;color:rgba(255,255,255,.72)}
