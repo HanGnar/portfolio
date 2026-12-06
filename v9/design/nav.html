@@ -6464,6 +6464,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (sv.projects) { route = 'E'; cand = uniq(sv.projects.concat(saidP)).filter(function (id) { return projById(d, id); }).sort(function (x, y) { return atT(x) - atT(y); });
       if (cand.length > NUM.CARDS_MAX) { route = 'D'; cand = cand.slice(0, NUM.ROW_MAX); } }   /* 12-04 서버가 정한 프로젝트 · 12-07 HG-CARDSAY(사용자 "텍스트에서도 언급됐으면 같이 밑에 박스에서도 나오게"): 서버 목록 + 답 글에 이름이 나온 프로젝트를 글에 나온 차례로, 3개를 넘으면 가로로 넘기는 카드 줄 */
     if ((!route || (picked.cards && !sv.projects)) && has(a.show, 'projects')) { route = 'E'; cand = uniq(filP.concat(actP, saidP, citedP)).slice(0, NUM.CARDS_MAX); if (!cand.length) cand = (d.projects || []).map(function (p) { return p.id; }).slice(0, NUM.CARDS_MAX); }   /* HG-BRAIN */
+    if (route === 'A' || route === 'C' || (route === 'E' && !sv.projects)) { var allS = uniq(cand.concat(saidP)).sort(function (x, y) { return atT(x) - atT(y); }); if (allS.length > NUM.CARDS_MAX) { route = 'D'; cand = allS.slice(0, NUM.ROW_MAX); } else if (saidP.some(function (id) { return !has(cand, id); })) cand = allS; }   // 12-07 HG-CARDSAY 2: 목록 · 역량 질문도 답 글에 나온 프로젝트를 빠짐없이 글 차례로(전엔 근거 카드 먼저 3개까지라 '유지'가 빠짐)
     if (!route && saidP.length) { cand = saidP.slice().sort(function (x, y) { return atT(x) - atT(y); }); route = cand.length > NUM.CARDS_MAX ? 'D' : 'E'; cand = cand.slice(0, route === 'D' ? NUM.ROW_MAX : NUM.CARDS_MAX); }   // HG-CARDSAY: 질문 모양이 목록 · 개요 · 역량이 아니어도(예: "한정민의 업적") 답 글에 이름이 나온 프로젝트는 카드로
     if (!route) no('cards', 'no-intent');
     else if (!cand.length) no('cards', 'no-data');
