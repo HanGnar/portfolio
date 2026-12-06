@@ -273,6 +273,7 @@ p { margin: 0; }
 .side.on, .side-scrim.on { opacity: 1; transform: none; }
 .side.out { transition-duration: .3s; transition-delay: .14s; transition-timing-function: cubic-bezier(.4, 0, 1, 1); }
 .side-scrim.out { transition-delay: .14s; }
+.side.out, .side-scrim.out { pointer-events: none; }   /* 12-07 HG-BTNFIX2: 닫히는 메뉴 판이 투명해진 뒤 1초 동안 누름을 받아 아래 카드 대신 메뉴 줄이 눌리던 것 */
 html.m-open { overflow: hidden; }
 html { scrollbar-gutter: stable; }   /* 메뉴를 열고 닫을 때 스크롤바가 생겼다 없어지며 버튼이 옆으로 튀지 않게 */
 html.m-open .hdr, html.m-calm .hdr { z-index: 50; }   /* 11-14: 닫는 동안에도 버튼이 사라지는 판 위에 있게(전엔 닫자마자 판 밑으로 들어갔다 다시 나와 깜빡였음). 흐림 끄기도 없앰(껐다 켜며 깜빡임) */
@@ -7063,7 +7064,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function hs4Busy(on) {
     var f = IN.form; if (!f || !HS4_SEND) return;
     f.classList.toggle('hs-busy', on);
-    if (on) { if (HS4_SEND._lab == null) HS4_SEND._lab = HS4_SEND.getAttribute('aria-label') || ''; HS4_SEND.setAttribute('aria-label', '답 멈추기'); HS4_SEND.title = '답 멈추기'; }
+    if (on) { HS4_SEND._t = Date.now(); if (HS4_SEND._lab == null) HS4_SEND._lab = HS4_SEND.getAttribute('aria-label') || ''; HS4_SEND.setAttribute('aria-label', '답 멈추기'); HS4_SEND.title = '답 멈추기'; }
     else if (HS4_SEND._lab != null) { HS4_SEND.setAttribute('aria-label', HS4_SEND._lab); HS4_SEND.removeAttribute('title'); HS4_SEND._lab = null; }
   }
   var HS4_L0 = llm;
@@ -7115,7 +7116,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   speak = function (A, b) { if (HS4S && HS4S.stopped && BUSY) return; return HS4_SP0.apply(this, arguments); };
   if (HS4_SEND) HS4_SEND.addEventListener('click', function (e) {   // 멈추기 자리 누름: 보내기(submit)로 가지 않게만 막음(질문창 동작 · 다른 듣기는 그대로)
     if (!IN.form.classList.contains('hs-busy')) return;
-    e.preventDefault(); hs4Stop();
+    e.preventDefault(); if ((e.detail === 0 && document.activeElement === IN) || Date.now() - (HS4_SEND._t || 0) < 600) return; hs4Stop();   // 12-07 HG-BTNFIX2: 질문창 Enter(브라우저가 보내기 누름으로 바꿈) · 보내기 두 번 누름은 답 멈추기로 가지 않게
   });
 
   // 갤러리: 넘기는 칸에 초점이 있으면 ← → · Home · End로 장 이동(시트 12-1)
