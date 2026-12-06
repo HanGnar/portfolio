@@ -365,7 +365,7 @@ html.m-hugi-morph #g-ai { width: var(--gai-w, 64px) !important; }   /* 버튼 �
 .hero.chat h1 { display: none; }
 .thread { display: none; }
 .hero.chat .thread { display: flex; flex-direction: column; gap: 28px; flex: 1; min-height: 0; width: 100%; max-width: var(--ui-col-maxw); overflow-y: auto; padding: 24px 20px 32px; scrollbar-width: thin; overscroll-behavior: contain;
-  -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
+  -webkit-mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 32px), transparent); }   /* 12-06 사용자 "이 부분 애매하게 잘려 보이는데": 아래 끝도 위처럼 흐리게 사라짐(질문창 위 칼같이 잘림 없앰, 맨 아래 글은 아래 여백 32 안이라 그대로) */
 .hero.chat .thread::before { content: ""; margin-top: auto; }
 @media (max-width: 640px) { .hero.chat .thread { margin-left: -20px; margin-right: -20px; width: calc(100% + 40px); } }   /* 11-15 모바일 4차 #2: .wrap 20 + 대화 목록 20이 겹쳐 답 글이 40에서 시작하던 것 → 대화 목록을 바깥 여백만큼 넓혀 답 글 기둥 = 화면 − 40(시트 5-2, 390: 350). 카드 줄 −20은 그대로 화면 끝까지 */
 .hero.chat .ask { margin-top: 0; }
