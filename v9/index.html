@@ -1766,9 +1766,10 @@ html.hg-intro-t .intro-typed { display: flex; }
 html.hg-i10 #hg-i10 { display: block; position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; font-family: var(--ui-font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; touch-action: none; }
 html.hg-i10 #ask-form { opacity: 0 !important; }
 #hg-i10 .i10-bg { position: absolute; inset: 0; background: #fff; }
+html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers-color-scheme: dark) { html:not([data-theme]) #hg-i10 .i10-bg { background: #0B0B0D; } }   /* 12-07 HG-I10D 사용자 "다크 화면에서도 인트로 바탕 어둡게": 다크 히어로 바탕색(첫 프레임부터) */
 #hg-i10 .i10-bar { position: absolute; left: 0; top: 0; width: 0; height: 0; background: #fff; overflow: hidden; will-change: transform; transform-origin: 50% 50%; }
-#hg-i10 .i10-tx { position: absolute; left: 0; top: 50%; height: 0; transform-origin: 0 0; will-change: transform; }
-#hg-i10 .i10-tx span { position: absolute; top: -22px; line-height: 44px; white-space: pre; font-size: 36px; font-weight: 300; color: #1D1D1F; letter-spacing: -.03em; will-change: transform; }
+#hg-i10 .i10-tx { position: absolute; left: 0; top: 50%; height: 0; transform-origin: 0 0; will-change: transform; color: #1D1D1F; }
+#hg-i10 .i10-tx span { position: absolute; top: -22px; line-height: 44px; white-space: pre; font-size: 36px; font-weight: 300; color: inherit; letter-spacing: -.03em; will-change: transform; }
 #hg-i10 .i10-tx span.nm { letter-spacing: 0; font-weight: 400; }
 #hg-i10 .i10-caret { position: absolute; top: -21px; left: 0; width: 3px; height: 42px; border-radius: 2px; background: #0B57D0; opacity: 0; }
 #hg-i10 .i10-dot { position: absolute; top: -5.5px; width: 11px; height: 11px; border-radius: 50%; background: #9AA0A6; transform-origin: 50% 100%; opacity: 0; }
@@ -1805,7 +1806,7 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   var SPR = function (x, w, z) { if (x <= 0) return 0; var d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(d * x) + z / Math.sqrt(1 - z * z) * Math.sin(d * x)); };   // 한 번만 살짝 넘치는 스프링(쫀득함)
   var SS = function (x, w, z, k) { return SPR(x <= 0 ? 0 : x < k ? x * x / (2 * k) : x - k / 2, w, z); };   // 출발은 0에서 천천히
   var sat = function (t, a) { return !(Math.floor((t - a) * 1.9) % 2); };
-  var INK = [29, 29, 31], SB = [70, 73, 78];
+  var INK = [29, 29, 31], SB = [70, 73, 78], FB = [255, 255, 255], DK = false;
   var rgb = function (c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : a) + ')'; };
   var mixc = function (a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; };
   /* 크기: 큰 검색창은 1440 시안 값(높이 96 · 글자 36), 좁은 화면은 슬로건이 다 들어가게 같은 비율로 줄임 */
@@ -1821,7 +1822,15 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   function phColor(inp) {   // 진짜 질문창 안내 글 색(반투명)을 흰 바탕 위 색으로
     try { var c = getComputedStyle(inp, '::placeholder').color, m = c.match(/[\d.]+/g); if (!m) return; var v = m.map(Number), a = v.length > 3 ? v[3] : 1;
       if (/srgb/.test(c)) v = v.slice(0, 3).map(function (x) { return x * 255; }); else v = v.slice(0, 3);
-      PH = v.map(function (x) { return x * a + 255 * (1 - a); }); } catch (e) {}
+      PH = v.map(function (x, k) { return x * a + FB[k] * (1 - a); }); } catch (e) {}
+  }
+  function cOf(c) { var m = String(c).match(/[\d.]+/g); if (!m || m.length < 3) return null; var v = m.map(Number); if (/srgb/.test(c)) v = v.slice(0, 3).map(function (x) { return x * 255; }).concat(v.slice(3)); return v; }
+  function theme() {   // HG-I10D: 다크 화면이면 바탕 · 검색창 · 글 · 버튼 · 커서를 진짜 다크 히어로 · 질문창 색으로(밝은 화면은 그대로)
+    try { var h = document.querySelector('.hero'), f = document.getElementById('ask-form'), inp = document.getElementById('ask-input'), hb = h && cOf(getComputedStyle(h).backgroundColor);
+      if (!hb || (hb[0] + hb[1] + hb[2]) / 3 > 100) return;
+      DK = true; FB = (f && cOf(getComputedStyle(f).backgroundColor) || [28, 28, 30]).slice(0, 3); INK = (inp && cOf(getComputedStyle(inp).color) || [245, 245, 247]).slice(0, 3); SB = [227, 227, 230];
+      bg.style.background = rgb(hb); bar.style.background = rgb(FB); tx.style.color = rgb(INK); snd.querySelector('svg').style.fill = rgb(FB);
+      caret.style.background = getComputedStyle(R).getPropertyValue('--md-primary').trim() || '#A8C7FA'; } catch (e) {}
   }
   function geo() {   // 끝 자리 = 진짜 질문창(#ask-form) 자리 · 크기 · 안내 글 시작점
     var f = document.getElementById('ask-form'), inp = document.getElementById('ask-input'); if (!f || !inp) return null;
@@ -1866,11 +1875,11 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
     bar.style.width = w + 'px'; bar.style.height = h + 'px'; bar.style.borderRadius = h / 2 + 'px';
     bar.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (cy - h / 2) + 'px) scale(' + (k * (1 - .012 * press)) + ',' + (k * (1 - .03 * press)) + ')';
     bar.style.opacity = ao; bar.style.filter = ao < 1 ? 'blur(' + ((1 - ao) * 6) + 'px)' : '';
-    bar.style.boxShadow = '0 ' + lerp(4, 1, hp).toFixed(2) + 'px ' + lerp(18, 3, hp).toFixed(2) + 'px ' + rgb(mixc([40, 70, 130], [0, 0, 0], hp), lerp(.08, .05, hp)) + ', 0 0 0 1px rgba(0,0,0,.05)';
+    bar.style.boxShadow = '0 ' + lerp(4, 1, hp).toFixed(2) + 'px ' + lerp(18, 3, hp).toFixed(2) + 'px ' + (DK ? rgb([0, 0, 0], lerp(.45, .05, hp)) + ', 0 0 0 1px rgba(255,255,255,' + lerp(.08, .02, hp).toFixed(3) + ')' : rgb(mixc([40, 70, 130], [0, 0, 0], hp), lerp(.08, .05, hp)) + ', 0 0 0 1px rgba(0,0,0,.05)');
     tx.style.transform = 'translate(' + lerp(tl, g.txl, hp) + 'px,0) scale(' + S + ')'; tx.style.clipPath = ovf > .5 ? 'inset(-60px -9999px -60px ' + (ovf / S).toFixed(1) + 'px)' : '';   // 넘친 글은 왼쪽 여백 안쪽에서 잘림
     var sx = lerp(.4, 1, Math.max(0, sva)) * (1 - .45 * so); snd.style.opacity = clamp(sva * 1.6, 0, 1) * (1 - so); snd.style.filter = so > .02 && so < 1 ? 'blur(' + (so * 3) + 'px)' : '';
     snd.style.transform = 'translateX(' + (tl + (C + 3) * S + SG * K) + 'px) scale(' + (sx * K * (1 - .1 * press)) + ',' + (sx * K * (1 - .13 * press)) + ')';
-    snd.style.background = rgb(mixc(SB, SB.map(function (v) { return v + 30; }), press));
+    snd.style.background = rgb(mixc(SB, SB.map(function (v) { return v + (DK ? -30 : 30); }), press));
     ts.forEach(function (s, i) { var a = typeIn(t - T[i]), r2 = eio(seg(t, D0 + i * .002, D0 + .19 + i * .002)), op = a.op * (1 - r2), y = a.y - 14 * r2, bl = a.bl + 5 * r2;
       s.style.opacity = op; s.style.transformOrigin = '50% 85%'; s.style.transform = 'translateY(' + y + 'px) scale(' + a.sc + ')'; s.style.filter = bl > .05 ? 'blur(' + bl + 'px)' : ''; });
     var dOut = eio(seg(t, N0 - .16, N0 + .12));   /* 점 세 개: 하나씩 톡 나타나 딱 두 번씩 통통, 쉬었다가 작아지며 사라짐 */
@@ -1903,7 +1912,7 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   function frame(now) { if (done) return; var t = (now - t0) / 1000; if (t >= HD) release(); if (t >= END) { draw(END); finish(false); return; } draw(t); raf = requestAnimationFrame(frame); }
   function start() {
     if (done) return; build(); G = geo(); if (!G) { finish(true); return; }
-    phColor(document.getElementById('ask-input'));
+    theme(); phColor(document.getElementById('ask-input'));
     window.addEventListener('resize', onRs);
     draw(0); t0 = performance.now(); raf = requestAnimationFrame(frame);
   }
