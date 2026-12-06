@@ -796,6 +796,8 @@ const API={
 if('IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)VIS.add(ST);else VIS.delete(ST);});
   if(VIS.size)gsap.ticker.wake();else gsap.ticker.sleep();}).observe(ST);}
 function START(){if(!HELLO){go('idle',1);return;}
+  if(document.documentElement.classList.contains('hg-i10-hold')){window.HG_I10_HELLO=START;return;}   // HG-I10 12-07: 검색창 인트로가 끝나면 그쪽에서 다시 부름
+ 
   let seen=false;try{seen=sessionStorage.getItem('hg-hello')==='1';sessionStorage.setItem('hg-hello','1');}catch(e){}
   if(seen||RM)go('idle',1);else go('hello');}
 API._rig={LO,LI,LS,LG,PG,S,PS,pose,gsap,placeLimb,go,M,showEye,speak,react,SPEAK,SC,readInput,sent,get state(){return state;},get speakG(){return speakG;}};
