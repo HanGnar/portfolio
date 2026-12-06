@@ -10050,6 +10050,19 @@ const b=HUGI_MAKE(document.getElementById('hugi-orb'),{prefix:'ho',hello:false,b
 #hugi-panel .hugi-char, #hugi-panel .hugi-char * { pointer-events: none; cursor: default; }
 @media (any-pointer: coarse) { .hgb .hgb-nb, .hgb .hgb-x { height: 44px; } .hgb .hgb-x, .hgb .hgb-nav.cmp .hgb-see { width: 44px; } }
 /* }HG-SIDENAV */
+/* HG-SIDENAV2{ · 12-07 사용자 "허기 한정민님의 비서 텍스트 빼주고 … 가로줄 라인 맞게 잘 맞춰줘 지금은 조금 밑으로 간 것 같아" · "허기는 다 보이게" · "너무 작아 허기" · "그냥 저 박스 크기로 만들고 고정시켜놓자":
+   창 머리 허기는 몸 전체가 버튼 높이 40px(위 16 ~ 아래 56)에 꼭 맞게(배경 원 없음, 잘림 없음), 버튼도 40px로 같은 줄. 픽셀로 잰 주황 몸 위아래 = 버튼 위아래.
+   + "사이트 채팅창 하단에 블루 그라데이션 들어간 거 빼줘": 첫 화면 · 사이드쳇 질문 입력창 아래 파란 그림자 → 옅은 테두리 + 짧은 회색 그림자 */
+.hgb .hgb-hd { padding-left: 16px; }
+.hgb .hgb-av { width: 48px; height: 40px; overflow: visible; }
+.hgb .hgb-av #hugi-panel { inset: auto; left: 50%; top: 50%; width: 52px; height: 48px; margin: -24px 0 0 -26px; transform: translateY(-9.5px) scale(1.22); }
+.hgb .hgb-nb, .hgb .hgb-x { height: 40px; }
+.hgb .hgb-x, .hgb .hgb-nav.cmp .hgb-see { width: 40px; }
+@media (any-pointer: coarse) { .hgb .hgb-nb, .hgb .hgb-x { height: 44px; } .hgb .hgb-x, .hgb .hgb-nav.cmp .hgb-see { width: 44px; } }
+.askbox { box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 1px 3px rgba(0, 0, 0, .05); }
+.askbox:focus-within { box-shadow: 0 0 0 1px rgba(0, 0, 0, .09), 0 1px 3px rgba(0, 0, 0, .06); }
+.hgb { --hgb-ask-sh: 0 0 0 1px rgba(0, 0, 0, .05), 0 1px 3px rgba(0, 0, 0, .05); --hgb-ask-sh-f: 0 0 0 1px rgba(0, 0, 0, .09), 0 1px 3px rgba(0, 0, 0, .06); }
+/* }HG-SIDENAV2 */
 /* HG-GUIDE{ · 12-03 사용자 "AI설명 화면에서 나와서 짚어주면서 하는 거 어때 자동으로 그런 예쁘게 탐색해주는 거 잘 찾아서 반영해줘"(HPP3):
    대화 창의 허기가 화면으로 뛰어나와 짚을 곳 윗변에 서고, 그곳만 또렷이 남기고(바탕색 덮개) 한 문장씩 설명함. 층: 상세 40 < 덮개 44 · 말풍선 45 < 대화 창 48 < 허기 49 < 내비 50 (12-03 사용자 "사이드쳇에서 들어갈 떄 사이드쳇 박스 뒤로 가려지는데 … 위로 가야해": 허기 46 → 49) */
 .hgg-veil { position: fixed; inset: 0; z-index: 44; pointer-events: none; background: color-mix(in srgb, var(--ui-bg) 72%, transparent); opacity: 0; transition: opacity .36s cubic-bezier(.37, 0, .63, 1); }
