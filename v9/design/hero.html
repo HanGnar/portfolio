@@ -11283,9 +11283,9 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
   function show(s, kb) { side.classList.toggle('nv4-menu-on', !s); side.classList.toggle('nv4-set-on', !!s); if (s) { lockCol(); place(); fit(); } else unlockCol(true); menu.setAttribute('aria-hidden', s ? 'true' : 'false'); set.setAttribute('aria-hidden', s ? 'false' : 'true'); menu.inert = !!s; set.inert = !s; gear.setAttribute('aria-expanded', s ? 'true' : 'false');
     if (s) { segAll(); if (kb) setTimeout(function () { var f = set.querySelector('.nv4-seg [aria-checked="true"]');   /* 13판-2: 키보드로 열 때만 첫 고른 칸에 초점(마우스로 열면 초점을 옮기지 않아 고리가 생기지 않음, 사용자 캡처) */ f.focus({ preventScroll: true, focusVisible: false }); }, RM ? 0 : 60);   /* 12판-2: 뒤로 원 없앰 → 첫 고르기 칸에 초점, 메뉴로는 상단 톱니 · Esc */ side.scrollTop = 0; } else { views.style.minHeight = ''; side.scrollTop = 0; gear.focus({ preventScroll: true, focusVisible: false }); } }
   set.inert = true; side.classList.add('nv4-menu-on');
-  var gOpenT = 0; gm.addEventListener('click', function () { if (!side.classList.contains('on')) gOpenT = Date.now(); }, true);   // 12-07 HG-BTNFIX3: 메뉴를 연 시각
+  var gOpenT = 0, gOpenX = 0, gOpenY = 0; gm.addEventListener('click', function (e) { if (!side.classList.contains('on')) { gOpenT = Date.now(); gOpenX = e.clientX; gOpenY = e.clientY; } }, true);   // 12-07 HG-BTNFIX3: 메뉴를 연 시각
   gear.addEventListener('click', function (e) { e.stopPropagation();
-    if (e.detail && !pend && Date.now() - gOpenT < 1000) { gm.click(); return; }   // HG-BTNFIX3: 메뉴를 열면 톱니가 원래 메뉴 버튼 자리로 들어와, 1초 안에 같은 자리를 다시 누르면 설정 대신 메뉴 닫기
+    if (e.detail && !pend && Date.now() - gOpenT < 400 && Math.abs(e.clientX - gOpenX) < 8 && Math.abs(e.clientY - gOpenY) < 8) { gm.click(); return; }   // 12-07 HG-SETFIX 사용자 "설정창 안 눌려": 1초 → 같은 자리 0.4초 안 두 번 누름만 메뉴 닫기(메뉴 열고 바로 톱니 누르면 설정이 열림)   // HG-BTNFIX3: 메뉴를 열면 톱니가 원래 메뉴 버튼 자리로 들어와, 1초 안에 같은 자리를 다시 누르면 설정 대신 메뉴 닫기
     if (side.classList.contains('on') && !side.hidden) { show(set.getAttribute('aria-hidden') === 'true', e.detail === 0); return; }
     // 닫혀 있으면: 판이 열리기 전에 설정 화면으로 바꿔 둠(옆으로 넘김 없이) → 판은 원래 여는 움직임 그대로, 항목만 차례로 들어옴
     pend = true; views.classList.add('nv4-now'); show(true, e.detail === 0); gm.click(); var n = 0;
