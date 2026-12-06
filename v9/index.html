@@ -1,5 +1,7 @@
 <!-- 배포: GitHub(HanGnar/portfolio v9) push 시 GitHub Pages와 Vercel(hungry-hanjungmin.vercel.app)이 같은 파일로 함께 갱신 -->
 <meta charset="utf-8">
+<meta name="google" content="notranslate">   <!-- 12-07 HG-NOTR 사용자 "크롬에서 자동번역 안되게 해줘": 사이트가 자체 언어 설정(HG-I18N)을 가져 크롬 번역 제안 · 자동 번역을 끔 -->
+<script>document.documentElement.setAttribute('translate', 'no'); document.documentElement.classList.add('notranslate');</script>
 <!-- HG-PREFS-BEGIN -->
 <script>/* HG-PREFS · 설정 화면(화면 · 움직임 · 글자 크기)을 사이트 전체에 건다. 다른 스크립트보다 먼저 돈다.
  * 저장: localStorage 'nv4-set' = {"theme":"auto|light|dark","motion":"full|less","text":"md|lg", …(lang 등 다른 값은 그대로 둠)}
@@ -98,7 +100,7 @@ html[data-text="lg"] .hgb-m { font-size: 17px; line-height: 1.7; }
   try { seen = sessionStorage.getItem('hg-hello') === '1'; saved = !!sessionStorage.getItem('hj-chat-v1'); } catch (e) {}
   if (!seen && !saved && !location.hash) R.classList.add('hg-intro', 'hg-intro-t', 'hg-intro-wait', 'hg-intro-a', 'm-hugi-gone', 'm-hugi-out');
   /* HG-I10 12-07 HPP3: 첫 방문 · 한국어 · 모션 줄이기 아님이면 검색창 타이핑 인트로를 먼저(허기 인사는 끝날 때까지 hg-i10-hold로 붙잡음) */
-  if (R.classList.contains('hg-intro')) try { var lg = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); if (lg === 'ko' && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold'); } catch (e) {} })();</script>
+  if (R.classList.contains('hg-intro')) try { var lg = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); if (/^(ko|en|ja|zh)$/.test(lg) && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold');   /* 12-07 HG-I10L: 설정 언어마다(한 · 영 · 일 · 중) */ } catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- 2026-11-13: 없어서 휴대폰이 데스크톱 폭(980px)으로 줄여 보여 줬음 -->
 <title>헝그리한정민</title>
 <meta name="description" content="화면보다 먼저 이유를 고민하는 UI/UX 서비스 기획자 한정민의 포트폴리오">
@@ -1783,7 +1785,17 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   var ov = document.getElementById('hg-i10'); if (!ov) return;
   var q = function (s) { return ov.querySelector(s); };
   var bg = q('.i10-bg'), bar = q('.i10-bar'), tx = q('.i10-tx'), caret = q('.i10-caret'), snd = q('.i10-snd'), meas = q('.i10-m');
-  var SLOGAN = '더 나은 결과를 찾는 배부르지 않은 기획자', NAME = '헝그리한정민', REST = '에 대해 물어보기';
+  /* 12-07 HG-I10L 사용자 "설정에 있는 각 언어 별로도 인트로 … 해당 언어 설정하고 새로 고침 했을 때": 슬로건(굵게 = "더 나은 결과를 찾는" 뜻 부분) · 이름은 언어마다, 히어로에서 치는 글은 질문창 안내 글(사전)에서 이름 앞 · 뒤로 나눔 */
+  var LG = 'ko'; try { LG = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); } catch (e) {}
+  var LD = { ko: [['더 나은 결과를 찾는', 500], [' 배부르지 않은 기획자', 300], '헝그리한정민', '에 대해 물어보기'],
+    en: [['A product planner who stays ', 300], ['hungry for better results', 500], 'Hungry Hanjungmin', 'Ask about Hungry Hanjungmin'],
+    ja: [['より良い結果を求め続ける、', 500], ['満足しないプランナー', 300], 'ハングリー・ハンジョンミン', 'ハングリー・ハンジョンミンについて聞く'],
+    zh: [['永不满足、', 300], ['追求更好结果的', 500], ['策划师', 300], 'Hungry Hanjungmin', '了解 Hungry Hanjungmin'] };
+  var LDd = LD[LG] || LD.ko, NAME = LDd[LDd.length - 2], PHL = LDd[LDd.length - 1], SEGS = LDd.slice(0, -2);
+  var SLOGAN = SEGS.map(function (g) { return g[0]; }).join(''), WT = []; SEGS.forEach(function (g) { for (var c = 0; c < g[0].length; c++) WT.push(g[1]); });
+  if (LG === 'ko') PHL = NAME + PHL;
+  try { var dct = JSON.parse(document.getElementById('hg-i18n-d').textContent)['헝그리한정민에 대해 물어보기'], li = { en: 0, ja: 1, zh: 2 }[LG]; if (dct && li != null && dct[li] && dct[li].indexOf(NAME) >= 0) PHL = dct[li]; } catch (e) {}   // 안내 글은 사전 값이 있으면 그것(끝에 진짜 질문창과 같은 글)
+  var PRE = PHL.slice(0, Math.max(0, PHL.indexOf(NAME))), REST = PHL.slice(PRE.length + NAME.length);
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var seg = function (t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); };
   var eo = function (u) { return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u); };
@@ -1797,9 +1809,9 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   var rgb = function (c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : a) + ')'; };
   var mixc = function (a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; };
   /* 크기: 큰 검색창은 1440 시안 값(높이 96 · 글자 36), 좁은 화면은 슬로건이 다 들어가게 같은 비율로 줄임 */
-  var TB = 96, PL = 40, SW = 70, SG = 20, SR = 13, HS = 16 / 36, BOLDN = SLOGAN.indexOf('배') - 1, DOT = 11, DG = 9, DW = 3 * DOT + 2 * DG;
+  var TB = 96, PL = 40, SW = 70, SG = 20, SR = 13, HS = 16 / 36, DOT = 11, DG = 9, DW = 3 * DOT + 2 * DG;
   var O = { T0: 1.0, dt: .066, gapS: .09, gapB: .22, jit: .02, hold: .42, think: 1.95, dp: .62, dh: 11, nameHold: .9, restAt: .75, rdt: .08, bl: 1.3, cw: 22, cz: .85, gw: 22, gz: .6, mw: 10, mz: .84, hw: 5.2, hz: .88, pw2: 19, pz2: .5, lead: .14 };
-  var mt, mR, N, NN = NAME.length, NR = REST.length, nameW, ts = [], nn = [], rs = [], dots = [], T = [], TR = [], E, P0, D0, K0, N0, H0, R0, RE, HD, END;
+  var mt, mR, N, NN = NAME.length, NR = REST.length, NP = PRE.length, nameW, pp = [], TY = [], ts = [], nn = [], rs = [], dots = [], T = [], TR = [], E, P0, D0, K0, N0, H0, R0, RE, HD, END;
   var G = null, PH = [175, 175, 178], t0 = 0, raf = 0, done = false, released = false;
   function measureW(text, wt, cls) {
     meas.className = 'i10-m' + (cls ? ' ' + cls : ''); meas.textContent = '';
@@ -1814,24 +1826,25 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   function geo() {   // 끝 자리 = 진짜 질문창(#ask-form) 자리 · 크기 · 안내 글 시작점
     var f = document.getElementById('ask-form'), inp = document.getElementById('ask-input'); if (!f || !inp) return null;
     var r = f.getBoundingClientRect(), ir = inp.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    var big = PL + mt.w + 3 + SG + SW + SR, K = Math.min(1, (vw - 32) / big, (vh * .9) / 300);
-    return { vw: vw, vh: vh, K: K, fx: r.left + r.width / 2, fy: r.top + r.height / 2, fw: r.width, fh: r.height, txl: ir.left + (parseFloat(getComputedStyle(inp).paddingLeft) || 0) - r.left, diag: Math.hypot(vw, vh) };
+    var big = PL + mt.w + 3 + SG + SW + SR, K = Math.min(1, (vh * .9) / 300, Math.max(.44, (vw - 32) / big));   // HG-I10L: 긴 슬로건(영 · 일)도 글자는 폰에서 0.44배 아래로 안 줄이고, 넘치는 만큼 진짜 검색창처럼 왼쪽으로 밀려 나감
+    return { vw: vw, vh: vh, K: K, MW: vw - 32, fx: r.left + r.width / 2, fy: r.top + r.height / 2, fw: r.width, fh: r.height, txl: ir.left + (parseFloat(getComputedStyle(inp).paddingLeft) || 0) - r.left, diag: Math.hypot(vw, vh) };
   }
   function build() {
-    var isB = function (i) { return i < BOLDN; };
-    mt = measureW(SLOGAN, function (i) { return isB(i) ? 500 : 300; }); mR = measureW(NAME + REST, function () { return 400; }, 'nm');
-    N = mt.x.length; nameW = mR.x[NN];
+    mt = measureW(SLOGAN, function (i) { return WT[i]; }); mR = measureW(PRE + NAME + REST, function () { return 400; }, 'nm');
+    N = mt.x.length; var X = function (i) { return i < mR.x.length ? mR.x[i] : mR.w; }, x0 = X(NP); nameW = X(NP + NN) - x0;
     var sp = function (txt, cls) { var s = document.createElement('span'); s.textContent = txt; if (cls) s.className = cls; tx.appendChild(s); return s; };
-    ts = SLOGAN.split('').map(function (ch, i) { var s = sp(ch); s.style.fontWeight = isB(i) ? 500 : 300; s.style.left = mt.x[i] + 'px'; s.style.opacity = 0; return s; });
-    nn = NAME.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = mR.x[j] + 'px'; s.style.opacity = 0; return s; });
-    rs = REST.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = mR.x[NN + j] + 'px'; s.style.opacity = 0; return s; });
+    ts = SLOGAN.split('').map(function (ch, i) { var s = sp(ch); s.style.fontWeight = WT[i]; s.style.left = mt.x[i] + 'px'; s.style.opacity = 0; return s; });
+    pp = PRE.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = X(j) + 'px'; s.style.opacity = 0; return s; });   // 이름 앞 글(영 · 중): 히어로에서 앞에 쳐지고 이름은 그만큼 오른쪽으로 밀림
+    nn = NAME.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = (X(NP + j) - x0) + 'px'; s.style.opacity = 0; return s; });
+    rs = REST.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = (X(NP + NN + j) - x0) + 'px'; s.style.opacity = 0; return s; });
     dots = [0, 1, 2].map(function (k) { var d = document.createElement('i'); d.className = 'i10-dot'; d.style.left = k * (DOT + DG) + 'px'; tx.appendChild(d); return d; });
-    /* 사람이 치는 박자: 낱말 끝 띄어쓰기, 앞말 뒤 한 번 숨 고르기 */
-    var t = O.T0, r = 11, rnd = function () { r = (r * 16807) % 2147483647; return r / 2147483647 - .5; };
-    SLOGAN.split('').forEach(function (ch, i) { T.push(t); t += (ch === ' ' ? (i === BOLDN ? O.gapB : O.gapS) : O.dt) + rnd() * O.jit; });
+    /* 사람이 치는 박자: 낱말 끝 띄어쓰기, 굵기가 바뀌는 곳에서 한 번 숨 고르기. 긴 슬로건(영어)은 그만큼 빠르게 */
+    var t = O.T0, r = 11, rnd = function () { r = (r * 16807) % 2147483647; return r / 2147483647 - .5; }, f = Math.min(1, Math.max(.5, 24 / N));
+    SLOGAN.split('').forEach(function (ch, i) { T.push(t); var a = ch === ' ' ? WT[i - 1] : WT[i], bnd = i + 1 < N && SLOGAN[i + 1] !== ' ' && WT[i + 1] !== a; t += (bnd ? O.gapB : (ch === ' ' ? O.gapS : O.dt) * f) + rnd() * O.jit; });
     E = T[N - 1]; P0 = E + O.hold; D0 = P0 + .17; K0 = D0 + .1; N0 = K0 + O.think; H0 = N0 + O.nameHold; R0 = H0 + O.restAt;
-    t = R0; r = 5; REST.split('').forEach(function (ch) { TR.push(t); t += (ch === ' ' ? O.gapS + .02 : O.rdt) + rnd() * O.jit; });
-    RE = TR[NR - 1]; HD = RE - .05; END = Math.max(RE + .3, H0 + .15 + O.bl + .05);
+    TY = []; for (var j = 0; j < NP; j++) TY.push(j); for (j = 0; j < NR; j++) TY.push(NP + NN + j);
+    t = R0; r = 5; TY.forEach(function (ix) { TR.push(t); t += ((PRE + NAME + REST)[ix] === ' ' ? O.gapS + .02 : O.rdt) + rnd() * O.jit; });
+    RE = TY.length ? TR[TY.length - 1] : R0; HD = RE - .05; END = Math.max(RE + .3, H0 + .15 + O.bl + .05);
   }
   function typeIn(x) { if (x < 0) return { op: 0, y: 0, sc: 1, bl: 0 }; var r = SPR(x, O.gw, O.gz), op = eo(seg(x, 0, .09)); return { op: op, y: 10 * (1 - r), sc: .86 + .14 * r, bl: 2.5 * (1 - op) }; }
   function draw(t) {
@@ -1842,19 +1855,19 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
     else { var F = g.diag * .35, rr = lerp(-F, g.diag, bv), mk = 'radial-gradient(circle at 54% 58%, transparent ' + rr.toFixed(1) + 'px, #000 ' + (rr + F).toFixed(1) + 'px)'; bg.style.webkitMaskImage = bg.style.maskImage = mk; bg.style.opacity = 1 - seg(bv, .85, 1); }
     var ap = SPR(t - .12, 10, .62), ao = eo(seg(t, .12, .5));
     var cont = 0, i, j; for (i = 0; i < N; i++) cont += mt.cw[i] * SS(t - T[i] + O.lead, O.cw, O.cz, .05);
-    var rc = 0; for (j = 0; j < NR; j++) rc += mR.cw[NN + j] * SS(t - TR[j] + O.lead, O.cw, O.cz, .05);
+    var rc = 0, pc = 0; for (j = 0; j < TY.length; j++) { var wj = mR.cw[TY[j]] * SS(t - TR[j] + O.lead, O.cw, O.cz, .05); if (TY[j] < NP) pc += wj; else rc += wj; }
     var sva = SS(t - T[0] + .02, 13, .68, .08), so = eio(seg(t, K0 - .04, K0 + .5)), sv = sva * (1 - so);
     var m1 = SS(t - K0 + .02, 8.5, .86, .22), m2 = SS(t - N0 + .14, O.mw, O.mz, .12);
-    var C = lerp(lerp(cont, DW, m1), nameW, m2) + rc;
+    var C = lerp(lerp(cont, DW, m1), nameW, m2) + pc + rc;
     var hs = SS(t - H0, O.hw, O.hz, .16), hp = Math.min(1, hs), S = lerp(K, HS, hs);
-    var sa1 = clamp(sva, 0, 1), sc1 = clamp(sv, 0, 1), PE = (TB - 3) / 2 * K, Lp = lerp(PE, PL * K, sa1), Rp = lerp(Lp, (SG + SW + SR) * K, sc1), tl = Lp, wb = Lp + (C + 3) * S + Rp;
+    var sa1 = clamp(sva, 0, 1), sc1 = clamp(sv, 0, 1), PE = (TB - 3) / 2 * K, Lp = lerp(PE, PL * K, sa1), Rp = lerp(Lp, (SG + SW + SR) * K, sc1), tl = Lp, wb = Lp + (C + 3) * S + Rp, ovf = Math.max(0, wb - g.MW); wb -= ovf; tl -= ovf;
     var w = Math.max(wb, lerp(wb, g.fw, hs)), h = lerp(TB * K, g.fh, hp), cy = lerp(g.vh / 2, g.fy, hs), cx = lerp(g.vw / 2, g.fx, hs), k = lerp(.55, 1, ap);
     var pd = eio(seg(t, P0, P0 + .08)), pr = t < P0 + .1 ? 0 : SPR(t - P0 - .1, O.pw2, O.pz2), press = pd * (1 - pr);
     bar.style.width = w + 'px'; bar.style.height = h + 'px'; bar.style.borderRadius = h / 2 + 'px';
     bar.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (cy - h / 2) + 'px) scale(' + (k * (1 - .012 * press)) + ',' + (k * (1 - .03 * press)) + ')';
     bar.style.opacity = ao; bar.style.filter = ao < 1 ? 'blur(' + ((1 - ao) * 6) + 'px)' : '';
     bar.style.boxShadow = '0 ' + lerp(4, 1, hp).toFixed(2) + 'px ' + lerp(18, 3, hp).toFixed(2) + 'px ' + rgb(mixc([40, 70, 130], [0, 0, 0], hp), lerp(.08, .05, hp)) + ', 0 0 0 1px rgba(0,0,0,.05)';
-    tx.style.transform = 'translate(' + lerp(tl, g.txl, hp) + 'px,0) scale(' + S + ')';
+    tx.style.transform = 'translate(' + lerp(tl, g.txl, hp) + 'px,0) scale(' + S + ')'; tx.style.clipPath = ovf > .5 ? 'inset(-60px -9999px -60px ' + (ovf / S).toFixed(1) + 'px)' : '';   // 넘친 글은 왼쪽 여백 안쪽에서 잘림
     var sx = lerp(.4, 1, Math.max(0, sva)) * (1 - .45 * so); snd.style.opacity = clamp(sva * 1.6, 0, 1) * (1 - so); snd.style.filter = so > .02 && so < 1 ? 'blur(' + (so * 3) + 'px)' : '';
     snd.style.transform = 'translateX(' + (tl + (C + 3) * S + SG * K) + 'px) scale(' + (sx * K * (1 - .1 * press)) + ',' + (sx * K * (1 - .13 * press)) + ')';
     snd.style.background = rgb(mixc(SB, SB.map(function (v) { return v + 30; }), press));
@@ -1865,8 +1878,10 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
       if (x > 0) { var n = Math.floor(x / O.dp), u = (x - n * O.dp) / .33; if (n < 2) { if (u < 1) y = -O.dh * 4 * u * (1 - u); else if (u < 1.22) sq = .12 * bump((u - 1) / .22); } }
       var sc = Math.max(0, a) * (1 - .5 * dOut); d.style.opacity = clamp(a, 0, 1) * (1 - dOut); d.style.transform = 'translateY(' + y + 'px) scale(' + (sc * (1 + sq)) + ',' + (sc * (1 - sq)) + ')'; });
     var gc = eio(seg(t, H0 + .2, H0 + .95)), ncol = rgb(mixc(INK, PH, gc));   /* 이름: 제자리에서 흐릿함이 걷히며, 히어로에 닿으며 안내 글 색으로 */
-    nn.forEach(function (s, j2) { var v = eio(seg(t, N0 - .1 + j2 * .03, N0 + .42 + j2 * .03)); s.style.opacity = v; s.style.filter = v < 1 ? 'blur(' + ((1 - v) * 5) + 'px)' : ''; s.style.color = ncol; });
-    rs.forEach(function (s, j2) { var a = typeIn(t - TR[j2]); s.style.opacity = a.op; s.style.color = rgb(PH); s.style.transformOrigin = '50% 85%'; s.style.transform = 'translateY(' + a.y + 'px) scale(' + a.sc + ')'; s.style.filter = a.bl > .05 ? 'blur(' + a.bl + 'px)' : ''; });
+    nn.forEach(function (s, j2) { var v = eio(seg(t, N0 - .1 + j2 * .03, N0 + .42 + j2 * .03)); s.style.opacity = v; s.style.filter = v < 1 ? 'blur(' + ((1 - v) * 5) + 'px)' : ''; s.style.color = ncol; s.style.transform = pc ? 'translateX(' + pc + 'px)' : ''; });
+    var typ = function (s, a, dx) { s.style.opacity = a.op; s.style.color = rgb(PH); s.style.transformOrigin = '50% 85%'; s.style.transform = 'translate(' + dx + 'px,' + a.y + 'px) scale(' + a.sc + ')'; s.style.filter = a.bl > .05 ? 'blur(' + a.bl + 'px)' : ''; };
+    pp.forEach(function (s, j2) { typ(s, typeIn(t - TR[j2]), 0); });
+    rs.forEach(function (s, j2) { typ(s, typeIn(t - TR[NP + j2]), pc); });
     var n2 = 0; while (n2 < N && T[n2] <= t) n2++;   /* 커서: 슬로건 치는 동안만. 검색한 뒤로는 나오지 않음 */
     var on = false; if (t > .55 && t < T[0]) on = sat(t, .55); else if (t >= T[0] && t < E + .25) on = true; else if (t >= E + .25 && t < P0) on = sat(t, E + .25);
     caret.style.left = (n2 ? mt.x[n2 - 1] + mt.cw[n2 - 1] + 3 : 0) + 'px'; caret.style.opacity = on ? 1 : 0;
@@ -1895,7 +1910,7 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, onSkip, true); });
   function ready() {   // 글꼴(300 · 400 · 500)이 다 온 뒤에 재야 글자와 버튼이 겹치지 않음. 1.5초 넘으면 그냥 시작
     var go = false, run = function () { if (go) return; go = true; start(); };
-    try { var all = SLOGAN + NAME + REST; Promise.all([300, 400, 500].map(function (w) { return document.fonts.load(w + ' 36px "Pretendard Variable"', all); })).then(function () { return document.fonts.ready; }).then(run, run); } catch (e) { run(); }
+    try { var all = SLOGAN + PRE + NAME + REST; Promise.all([300, 400, 500].map(function (w) { return document.fonts.load(w + ' 36px "Pretendard Variable"', all); })).then(function () { return document.fonts.ready; }).then(run, run); } catch (e) { run(); }
     setTimeout(run, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
