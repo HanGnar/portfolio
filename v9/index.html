@@ -9207,6 +9207,24 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 @media (any-pointer: coarse) { .hgb .hgb-nb { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .hgb .hgb-nb { transition: none; } }
 /* }HG-SEE */
+/* HG-SIDENAV{ · 12-07 사용자 "사이드쳇의 네비게이션 영역도 디자인해주고 허기는 마우스로 못 움직이게 하자":
+   위 줄 72px 한 줄에 허기 · 버튼 가운데를 맞춤(가운데 36px), 창 안 버튼은 바깥 내비 유리 대신 창 바탕 위 옅은 채움(그림자 · 테두리 없음, 높이 36), 닫기는 버튼 묶음과 조금 떼어 둠.
+   창 머리 허기는 누르거나 끌어도 움직이지 않음(누름을 받지 않음) */
+.hgb .hgb-hd { height: 72px; padding: 0 16px 0 18px; align-items: center; }
+.hgb .hgb-av { width: 52px; height: 48px; }
+.hgb .hgb-nav { gap: 6px; margin-right: 10px; }
+.hgb .hgb-nb, .hgb .hgb-x { height: 36px; color: var(--ui-label); background: color-mix(in srgb, var(--ui-label) 6%, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hgb .hgb-nb { padding: 0 14px 0 11px; gap: 6px; }
+.hgb .hgb-nb .ms { font-size: 17px; }
+.hgb .hgb-x { width: 36px; }
+.hgb .hgb-x svg { width: 16px; height: 16px; stroke-width: 2; }
+@media (hover: hover) { .hgb .hgb-nb:hover, .hgb .hgb-x:hover { background: color-mix(in srgb, var(--ui-label) 10%, transparent); } }
+.hgb .hgb-nb.on, .hgb .hgb-nb.on:hover { color: var(--ui-bg, #fff); background: var(--ui-label); box-shadow: none; }
+.hgb .hgb-nav.cmp .hgb-see { width: 36px; }
+.hgb > .thread, .hgb .hgb-log { padding-top: 84px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 56px, #000 88px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, transparent 56px, #000 88px, #000 calc(100% - 20px), transparent 100%); }
+#hugi-panel .hugi-char, #hugi-panel .hugi-char * { pointer-events: none; cursor: default; }
+@media (any-pointer: coarse) { .hgb .hgb-nb, .hgb .hgb-x { height: 44px; } .hgb .hgb-x, .hgb .hgb-nav.cmp .hgb-see { width: 44px; } }
+/* }HG-SIDENAV */
 /* HG-GUIDE{ · 12-03 사용자 "AI설명 화면에서 나와서 짚어주면서 하는 거 어때 자동으로 그런 예쁘게 탐색해주는 거 잘 찾아서 반영해줘"(HPP3):
    대화 창의 허기가 화면으로 뛰어나와 짚을 곳 윗변에 서고, 그곳만 또렷이 남기고(바탕색 덮개) 한 문장씩 설명함. 층: 상세 40 < 덮개 44 · 말풍선 45 < 대화 창 48 < 허기 49 < 내비 50 (12-03 사용자 "사이드쳇에서 들어갈 떄 사이드쳇 박스 뒤로 가려지는데 … 위로 가야해": 허기 46 → 49) */
 .hgg-veil { position: fixed; inset: 0; z-index: 44; pointer-events: none; background: color-mix(in srgb, var(--ui-bg) 72%, transparent); opacity: 0; transition: opacity .36s cubic-bezier(.37, 0, .63, 1); }
