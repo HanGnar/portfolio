@@ -1646,6 +1646,7 @@ html.hg-intro-t .intro-typed { display: flex; }
 .intro-typed .ib::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: 16px; height: 8px; margin-left: -8px; background: var(--ui-glass); -webkit-backdrop-filter: var(--ui-glass-blur); backdrop-filter: var(--ui-glass-blur);
   clip-path: path('M0 0 H16 C11.5 0 9.6 8 8 8 C6.4 8 4.5 0 0 0 Z'); opacity: 0; transition: opacity var(--ui-d2) var(--ui-ease-out); }   /* 꼬리: 둥근 물방울, 허기 쪽(가장 아래 마디에만) */
 .intro-typed .ib.last::after { opacity: 1; }
+.intro-typed .ib.gone { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .intro-typed .ib.gone::after { display: none; } .intro-typed .ib.mv::after { transition: none; } .intro-typed .ib.mv .iw { animation-delay: calc(var(--d, 0ms) + 150ms); }   /* 12-07 HG-BUBM: 마디가 바뀔 때 말풍선 하나가 새 크기로 늘어나고 글만 바뀜(앞 마디는 글만 흐려짐) */
 .intro-typed.sy-side { translate: 0 0; align-items: flex-start; }   /* 낮은 화면(폰 가로 등): 허기 오른쪽 옆 */
 .intro-typed.sy-side .ib { padding: 7px 13px 8px; border-radius: 17px; font-size: 13px; line-height: 1.45; letter-spacing: -.004em; text-align: left; transform-origin: 0 100%; }   /* 옆 자리는 좁아서 Footnote 단계 */
 .intro-typed.sy-side .ib::after { left: -7px; top: auto; bottom: 9px; width: 8px; height: 16px; margin: 0; clip-path: path('M8 0 V16 C8 11.5 0 9.6 0 8 C0 6.4 8 4.5 8 0 Z'); }   /* 옆 자리: 꼬리가 왼쪽(허기 쪽) */
@@ -7878,18 +7879,26 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     function show(i) {
       var b = bs[i]; if (!b || done) return;
       var o = bs[i - 1];   // 앞 마디: 쌓지 않고 그 자리에서 흐려지며 위로 살짝 빠짐(자리를 차지하지 않게 겹쳐 둔 채)
+      var mw = 0, mh = 0;   // HG-BUBM: 앞 마디 크기 → 새 마디가 이 크기에서 늘어남
       if (o && !o.classList.contains('wait')) {
-        var w = o.offsetWidth; o.style.position = 'absolute'; o.style.bottom = '0'; o.style.width = w + 'px';
+        var orc = o.getBoundingClientRect(), w = orc.width + .5; mw = orc.width; mh = orc.height; o.style.position = 'absolute'; o.style.bottom = '0'; o.style.width = w + 'px';
         if (side) { o.style.left = '0'; } else { o.style.left = '50%'; o.style.translate = '-50% 0'; }
-        var off = function () { o.classList.add('wait'); o.style.position = o.style.bottom = o.style.width = o.style.left = o.style.translate = ''; };
-        if (RM || !o.animate) off();
-        else o.animate([{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'translateY(-6px) scale(.97)', filter: 'blur(3px)' }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off);
+        var off = function () { o.classList.add('wait'); o.classList.remove('gone'); o.style.position = o.style.bottom = o.style.width = o.style.left = o.style.translate = o.style.zIndex = ''; };
+        if (RM || !o.animate || !b.animate) off();
+        else { o.classList.add('gone'); o.style.zIndex = '1'; o.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(2px)' }], { duration: 180, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off); }   // 바탕은 새 마디가 이어받고 앞 글만 흐려짐(빈 순간 없음)
       }
       bs.forEach(function (x, k) { x.classList.toggle('last', k === i); });
       b.classList.remove('wait'); place(); box.classList.add('on');
       if (RM || !b.animate) return;
-      b.animate([{ opacity: 0, transform: 'translateY(6px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: o ? 140 : 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });   // 새 마디는 앞 마디가 빠지기 시작하고 0.14초 뒤 허기 쪽에서 커지며 나타남(넘침 없음)
-      b.classList.add('iw-run'); later(function () { b.classList.remove('iw-run'); }, 110 + b._n * 26 + 640);
+      if (mw) {   // HG-BUBM: 말풍선 하나가 앞 마디 크기 → 새 크기로 늘어남. 글은 마지막 자리에 고정해 두어 늘어나는 동안 줄이 바뀌지 않음
+        var br = b.getBoundingClientRect(), nw = br.width, nh = br.height, fx = [];   // 폭은 소수까지(정수로 반올림하면 0.4px 좁아져 한 줄 글이 두 줄로 접히며 튀었음)
+        b.querySelectorAll('.is').forEach(function (g) { fx.push([g, g.getBoundingClientRect()]); });
+        fx.forEach(function (p) { var g = p[0], r = p[1], gw = Math.ceil(r.width + 1), x = r.left - br.left; g.style.position = 'absolute'; g.style.width = gw + 'px'; g.style.maxWidth = 'none'; g.style.bottom = (br.bottom - r.bottom) + 'px'; g.style.left = side ? x + 'px' : 'calc(50% + ' + (x - nw / 2 - (gw - r.width) / 2) + 'px)'; });
+        var fin = function () { fx.forEach(function (p) { var g = p[0]; g.style.position = g.style.width = g.style.maxWidth = g.style.bottom = g.style.left = ''; }); };
+        b.classList.add('mv');
+        b.animate([{ width: mw + 'px', height: mh + 'px' }, { width: nw + 'px', height: nh + 'px' }], { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' }).finished.then(fin, fin);
+      } else b.animate([{ opacity: 0, transform: 'translateY(6px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });   // 새 마디는 앞 마디가 빠지기 시작하고 0.14초 뒤 허기 쪽에서 커지며 나타남(넘침 없음)
+      b.classList.add('iw-run'); later(function () { b.classList.remove('iw-run', 'mv'); }, 110 + b._n * 26 + 640 + (mw ? 150 : 0));   // HG-BUBM: 늘어나는 동안 글이 0.15초 늦게 나오는 만큼 기다림
     }
     function hide() {
       if (done) return; done = true; my.forEach(clearTimeout); removeEventListener('resize', place); ask.removeEventListener('focusin', hide);
