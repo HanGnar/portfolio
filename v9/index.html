@@ -9597,7 +9597,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   var busyBack = false;
   window.HG_GUIDE = {
     can: function () { if (!wide()) return false; var c = ctx(); return !!(c && find(c, c.lines[0].l)); }, start: start,
-    stop: function (now) { if (busyBack && !now) return; busyBack = false; stop(now); }, on: function () { return on && !busyBack; }, kept: function () { var c = KEEP && ctx(); return c && KEEP.id === c.id && KEEP.k > 0 && KEEP.D === c.D.firstElementChild && KEEP.body === c.doc.body ? c.lines[KEEP.k].stop + 1 : 0; },
+    stop: function (now) { if (busyBack && !now) return; busyBack = false; stop(now); }, on: function () { return on && !busyBack; }, back: function () { return busyBack; }, kept: function () { var c = KEEP && ctx(); return c && KEEP.id === c.id && KEEP.k > 0 && KEEP.D === c.D.firstElementChild && KEEP.body === c.doc.body ? c.lines[KEEP.k].stop + 1 : 0; },
     next: function () { if (!on || busyBack) return; var s = K < P.lines.length ? P.lines[K].stop : 1e9, k = K; while (k < P.lines.length && P.lines[k].stop === s) k++; step(k); },
     state: function () { if (!on) return null; var o = P.lines[Math.min(K, P.lines.length - 1)]; return { i: o.stop, n: P.stops.length, k: K, name: P.stops[o.stop].name, id: P.id, hole: hole && { x: hole.x, y: hole.y, w: hole.w, h: hole.h }, pos: { x: pos.x, y: pos.y }, missing: P.lines.filter(function (q) { return !find(P, q.l); }).length }; },
     young: function () { return Date.now() - t0 < 700; }, hook: function (f) { cb = f; }
@@ -9673,28 +9673,30 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function startTour() { if (window.HG_GUIDE && window.HG_GUIDE.can() && window.HG_GUIDE.start()) { nav(); return; } var st = stepsOf(); if (!st) return; tour = { list: st.list, sc: st.sc, D: st.D, i: 0, t: 0, w: 0, asked: false, reading: false }; go(0); }
   function gOn() { return !!(window.HG_GUIDE && window.HG_GUIDE.on()); }   /* HG-GUIDE: 허기가 화면에 나와 짚는 중 */
+  function gBack() { return !!(window.HG_GUIDE && window.HG_GUIDE.back && window.HG_GUIDE.back()); } var navM = -1, navT = 0;   /* 12-06 HG-BTNFLIP: 멈춘 뒤 허기가 창으로 돌아가는 1초 · 버튼 이름이 막 바뀐 0.6초는 누름 무시(다른 기능이 켜지던 것) */
   function stopTour(now) { if (gOn()) { window.HG_GUIDE.stop(now); return; } if (!tour) return; clearTimeout(tour.t); clearInterval(tour.w); tour = null; nav(); }
 
   function nav() {   // 창 위 줄 버튼 상태
     var on = isOn();
-    var gs = gOn() && window.HG_GUIDE.state();
+    var gs = gOn() && window.HG_GUIDE.state(), m = (tour || gs) ? 1 : 0; if (m !== navM) { navM = m; navT = Date.now(); }   // HG-BTNFLIP
     if (tour || gs) { var ti = gs ? gs.i : tour.i, tn = gs ? gs.n : tour.list.length;
       bSee.hidden = false; setB(bSee, 'skip_next', T('다음 단계')); bSee.setAttribute('aria-label', T('다음 단계로 넘기기')); bSee.classList.remove('busy');
       bTour.hidden = false; bTour.classList.add('on'); setB(bTour, 'pause', T('멈추기'), (ti + 1) + '/' + tn); bTour.setAttribute('aria-label', T('AI 설명 멈추기'));
     } else {
       var v = on ? view() : null, w = v && v.where, g0 = on && window.HG_GUIDE && window.HG_GUIDE.can(), st = on && (g0 || (innerWidth >= 1100 && stepsOf()))   /* 12-04 HG-QA1204: 폰 · 좁은 태블릿에서는 AI 설명을 안 보임(예전 방식은 단계마다 서버 질문) */, kp = g0 ? window.HG_GUIDE.kept() : 0;
       bSee.hidden = !w; setB(bSee, 'visibility', T('화면 물어보기')); bSee.setAttribute('aria-label', T(Q_SEE) + (w ? ' (' + w + ')' : '')); bSee.title = w || '';
-      bSee.classList.toggle('busy', busy());
+      bSee.classList.toggle('busy', busy() || gBack());
       bTour.hidden = !st; bTour.classList.remove('on'); setB(bTour, kp ? 'play_arrow' : 'auto_awesome', T(kp ? '이어 보기' : 'AI 설명')); bTour.setAttribute('aria-label', T(kp ? '멈춘 곳부터 이어서 설명' : 'AI가 프로젝트를 단계별로 넘기며 설명'));
-      bTour.classList.toggle('busy', busy());
+      bTour.classList.toggle('busy', busy() || gBack());
     }
     nv.classList.remove('cmp'); if (hd.scrollWidth > hd.clientWidth + 1) nv.classList.add('cmp');   // 좁으면 '화면 물어보기'는 아이콘만
   }
   bSee.addEventListener('click', function () {
+    if (gBack() || Date.now() - navT < 600) return;   // HG-BTNFLIP
     if (gOn()) { window.HG_GUIDE.next(); return; } if (tour) { go(tour.i + 1); return; }   // AI 설명 중: 다음 단계로 바로
     if (busy()) return; send(T(Q_SEE));
   });
-  bTour.addEventListener('click', function () { if (tour || gOn()) stopTour(); else if (!busy()) startTour(); });
+  bTour.addEventListener('click', function () { if (gBack() || Date.now() - navT < 600) return; if (tour || gOn()) stopTour(); else if (!busy()) startTour(); });
   if (window.HG_GUIDE) window.HG_GUIDE.hook(nav);
   el.addEventListener('submit', function () { if ((tour || gOn()) && !sending) stopTour(); }, true);   // 방문자가 직접 물으면 멈춤
 
@@ -9757,7 +9759,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     if (tour && (!D || D.hidden || tour.D !== D || !tour.list[0].el.isConnected)) stopTour();
     try { var w = kf && kf.contentWindow; if (hooked && w && !hooked.has(w)) { hooked.add(w); w.addEventListener('scroll', function () { if (!tour) soon(); }, { passive: true });
       ['wheel', 'touchstart', 'keydown'].forEach(function (k) { w.addEventListener(k, function (e) { if (gOn() && (window.HG_GUIDE.young() || (k === 'keydown' && !/^(Arrow|Page|Home|End| )/.test(e.key)))) return; stopTour(); }, { passive: true }); }); soon(); } } catch (e) {}
-    if (!tour && !gOn()) { bSee.classList.toggle('busy', busy()); bTour.classList.toggle('busy', busy()); }
+    if (!tour && !gOn()) { bSee.classList.toggle('busy', busy() || gBack()); bTour.classList.toggle('busy', busy() || gBack()); }
   }, 500);
   document.addEventListener('hg-panel-land', nav);
 })();
