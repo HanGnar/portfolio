@@ -7486,7 +7486,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
        몸: 출발 순간 눌림 → 날며 빠르기만큼 늘어남(꼭대기에선 둥글게) · 가는 쪽으로 기울어짐 → 앉으며 눌렸다 한 번 통 튀어 오름 */
     var dx = P3.x - P0.x, dy = P3.y - P0.y, sgn = dx < 0 ? -1 : 1, lo = Math.min(P0.y, P3.y);
     var apex = lo - Math.max(0, Math.min(14, lo - 18));   // 꼭대기 몸 중심 y
-    if (o.ct) apex = Math.max(apex, 16 + o.ct * (o.s0 + o.s1) / 2);   // 4판: 커진 창 자리 허기(1.22배)가 꼭대기에서 머리가 화면 위로 17px 넘어가 잘리던 것 → 날며 늘어나 · 기울어도 머리 끝이 화면 안에 머물게(몸 중심 위 여유 16px)
     var hUp = Math.max(0, P0.y - apex), A = 2 * hUp + 2 * Math.sqrt(Math.max(0, hUp * (hUp + dy))), Bq = dy + A;   // f(l) = -A·l + Bq·l² : f(0)=0 · f(1)=dy · 가장 높은 곳 = apex
     var vmax = Math.max(Math.abs(A), Math.abs(2 * Bq - A), 1);
     var ease = function (t) { return (1 - Math.cos(Math.PI * t)) / 2; };
@@ -7504,7 +7503,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         c = { x: P0.x + dx * pl, y: P0.y + fy }; s = o.s0 + (o.s1 - o.s0) * pl;
         sx = (1 - .07 * st * calm) * (1 - pop) + 1.08 * pop; sy = (1 + .10 * st * calm) * (1 - pop) + .87 * pop;   // 웅크린 몸이 튀어 나가며 늘어남
         var ang = Math.atan2(vy, Math.abs(dx * dpx(l)) || 1) * 180 / Math.PI;
-        var ri = o.c0 && !o.rest ? 1 : Math.min(1, l / .18); ri = ri * ri * (3 - 2 * ri);   // 4판: 떠나는 순간 기울기가 한 프레임에 12도로 꺾이던 것 → 0.1초 동안 서서히
+        var ri = o.c0 && !o.rest ? 1 : Math.min(1, l / .08); ri = ri * ri * (3 - 2 * ri);   // 4판: 떠나는 순간 기울기가 한 프레임에 12도로 꺾이던 것 → 3프레임 동안. 5판(12-07 사용자 "원래 날아가는 인터렉션 있었잖아 지금은 끌려가는 느낌"): 4판 꼭대기 제한(머리 잘림 막기)을 빼 원래 점프(14px 튀어 오름)로 되돌리고, 기울기 늦춤도 0.18 → 0.08로 줄임
         r = ri * calm * (sgn * Math.max(-12, Math.min(12, ang * .3)) + sgn * 3 * Math.sin(Math.PI * l)); fS = [sx, sy, r]; }   // 가는 쪽 · 떨어지는 쪽으로 기울어짐
       else { var e = t - pre - fly; c = P3; s = o.s1;
         if (out) { var e0 = .08, k = e < e0 ? Math.sin(Math.PI / 2 * e / e0) : Math.exp(-(e - e0) / .07) * Math.cos(2 * Math.PI * (e - e0) / .2), w = Math.min(1, e / e0); w = w * w * (3 - 2 * w);
@@ -7524,7 +7523,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      기준점 = 화면 위 가운데(가로 720)이고 문서 본문은 여는 순간의 스크롤 위치 → 보고 있던 자리가 그대로 남음. 닫으면 거꾸로, 그 사이 스크롤한 만큼 스크롤 값도 맞춰 튀지 않음.
      k = (화면폭 - 432 - 48) / 본문 폭 1040(1440에서 0.923) · 이동 -216(내비 줄과 같음). 1100 미만은 예전처럼 창이 위에 덮임 */
   var panZ = { on: false };
-  function panZoom() { var vw = innerWidth; return vw < 1100 ? null : { k: Math.min(1, (vw - 432 - 48) / Math.min(1040, vw - 64)), dx: -216 }; }
+  function panZoom() { var vw = innerWidth, L = vw - 416; return vw < 1100 ? null : { k: Math.min(1, (L - 96) / Math.min(1040, vw - 64)), dx: Math.round(L / 2 - vw / 2) }; }   // 12-07 HG-PANFIT(사용자 "사이드쳇 코레일톡 반응형으로 줄어드는 것 잘 안된 것 같은데 잘 해줘"): 전엔 줄어든 본문이 화면 왼쪽 24px · 창 쪽 40px로 쏠림 → 창 왼쪽 남은 폭(L = 화면폭 - 창 400 - 오른쪽 16)의 가운데, 양옆 48px(1440: 0.892배 · -208px)
   function panTargets() {   // 상세가 열려 있어도 뒤의 본문까지 같이 줄여 둠(상세를 닫을 때 본문이 갑자기 작아지지 않게)
     return ['#top', '#contact', '#detail'].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && !e.hidden && e.offsetHeight > 0; }); }
   function panDocTop(el) { var t = 0, e = el; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }
@@ -9286,7 +9285,7 @@ html[data-motion="less"] .hgg-veil, html[data-motion="less"] .hgg-b, html[data-m
 .hdr .wrap { transition: transform var(--hgb-d) var(--hgb-ease); }
 html.hgb-fly #g-ai { transition: width var(--hgb-d) var(--hgb-ease), margin var(--hgb-d) var(--hgb-ease), opacity 0s; }
 html.hgb-gone #g-ai { width: 0 !important; margin-left: -8px; }
-@media (min-width: 1100px) { html.hgb-push .hdr .wrap { transform: translateX(-216px); } }   /* 12-03 HG-PANSCALE: 본문 · 상세는 여백 대신 scale로 줄임(JS) */
+@media (min-width: 1100px) { html.hgb-push .hdr .wrap { transform: translateX(-208px); } }   /* 12-07 HG-PANFIT: 본문과 같은 가운데(창 왼쪽 남은 폭의 가운데) */   /* 12-03 HG-PANSCALE: 본문 · 상세는 여백 대신 scale로 줄임(JS) */
 .hgb:not(.on) { transition-delay: .14s; }   /* 닫을 때 창은 허기가 웅크렸다 떠난 뒤에 사라짐(열 때 창이 먼저 나오고 허기가 들어오는 것과 거울) */
 @media (prefers-reduced-motion: reduce) { #top, #contact, .detail, .hdr .wrap { transition: none; } .hgb:not(.on) { transition-delay: 0s; } }
 html[data-motion="less"] #top, html[data-motion="less"] #contact, html[data-motion="less"] .detail, html[data-motion="less"] .hdr .wrap { transition: none; }
