@@ -2236,6 +2236,7 @@ textarea.cx-fi{height:auto;padding:var(--s-3) var(--s-4);resize:none;overflow:au
 .cx-box{position:relative;border-radius:var(--r-box);background:var(--fd-bg);transition:box-shadow var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out)}
 .cx-box:focus-within{background:var(--fd-bg-on);box-shadow:var(--fd-sh)}
 .cx-box .cx-fi,.cx-box .cx-fi:focus,.cx-box .cx-fi:focus-visible{background:transparent;box-shadow:none}
+.cx-fi:focus-visible,.cx-box:has(.cx-fi:focus-visible),.cx-pk:has(.cx-pkb:focus-visible){outline:2px solid var(--label-3);outline-offset:2px}.cx-box .cx-fi:focus-visible{outline:none}   /* 12-07 HG-QA1207F: 키보드 초점이 바탕색 차이만으로는 잘 안 보이던 것 */
 .cx-box .cx-afs{padding:0 var(--s-3)}
 /* 파일 첨부: 상자 아래 줄 왼쪽에 글자 알약(바탕 없음, 올리면 옅은 바탕) + 안내(Footnote · label-3). 끌어다 놓으면 상자 전체에 가운데 안내 */
 .cx-att{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-1) var(--s-2);padding:var(--s-2) var(--s-3) var(--s-3)}
@@ -4837,7 +4838,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '').replace(/\[\[([a-z0-9-]+)\]\]/g, function (_, id) {
         if (!CARD[id]) return '';
         var n = cn[id] || (cn[id] = ++cc);
-        return '<button class="cite" type="button" data-cite="' + id + '" aria-label="근거 ' + n + ': ' + esc(CARD[id].label) + '">' + n + '</button>';
+        return '<button class="cite" type="button" data-cite="' + id + '" aria-label="' + esc(window.HG_I18N ? HG_I18N.t('근거 ' + n + ': ' + CARD[id].label) : '근거 ' + n + ': ' + CARD[id].label) + '">' + n + '</button>';
       });
     };
     var plainOf = function (s) { return s.replace(/\[\[[^\]]*\]\]/g, '').replace(/\*\*/g, '').trim(); };
@@ -10421,7 +10422,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function show(on, instant) {
     if (on === open) return; open = on; clearTimeout(hideT);
-    btn.setAttribute('aria-expanded', String(on));
+    btn.setAttribute('aria-expanded', String(on)); if (on) btn.setAttribute('tabindex', '-1'); else btn.removeAttribute('tabindex');   // 12-07 HG-QA1207F: 창이 열린 동안 허기 버튼은 폭 0 → Tab에서 뺌
     if (on) {
       if (!busy) fill();
       chips(); el.style.visibility = ''; el.hidden = false; makeFace(); void el.offsetWidth; fly(true, instant); el.classList.add('on'); log.scrollTop = log.scrollHeight; var T1 = thread(); if (T1 && T1.parentNode === el) T1.scrollTop = T1.scrollHeight;
@@ -10486,6 +10487,10 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || busy) return; sendQ(c.textContent); });
   el.querySelector('.hgb-x').addEventListener('click', function () { show(false); });
   document.addEventListener('hg-panel-land', function () { if (open && !busy) mood('wave'); });
+  document.addEventListener('keydown', function (e) { if (!open || e.key !== 'Tab' || !(innerWidth < 1100 || matchMedia('(hover: none) and (pointer: coarse)').matches) || document.querySelector('.ui-lb:not([hidden]), .ui-tv:not([hidden]), .hs-vlb:not([hidden]), .hs-mv:not([hidden]), #side.on, #detail:not([hidden]) .ui-layer:not([hidden])')) return;   // 12-07 HG-QA1207F: 창이 화면을 덮을 때만 초점 가두기(옆 창일 때는 본문도 쓰므로 안 가둠)
+    var f = [].slice.call(el.querySelectorAll('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])')).filter(function (x) { return !x.disabled && x.getClientRects().length && (!x.checkVisibility || x.checkVisibility({ checkVisibilityCSS: true, visibilityProperty: true })); }); if (!f.length) return;
+    var i = f.indexOf(document.activeElement); if (i < 0 && !el.contains(document.activeElement)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); return; }
+    if (e.shiftKey ? i === 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }, true);
   document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') { if (document.querySelector('.ui-lb:not([hidden]), .ui-tv:not([hidden]), .hs-vlb:not([hidden]), .hs-mv:not([hidden]), .ui-tip.show, #side.on')) return; e.__hgEsc = 1; if (e.isComposing || document.querySelector('.askbox.open')) return; show(false); } }, true);   /* 12-03 맨 위 하나만: 크게 보기 · 근거 카드 · 메뉴 · 추천 목록이 열려 있으면 그것만, 아니면 창만(상세는 다음 Esc) */
   window.addEventListener('scroll', function () { if (open && atHero() && !busy) show(false); }, { passive: true });
   var menu = document.getElementById('g-menu'); if (menu) menu.addEventListener('click', function () { show(false, open ? 'menu' : true); });   // 메뉴도 허기가 버튼에서 나가므로 대화 창의 허기는 바로 제자리로 · HG-PANMENU: 창이 열려 있으면 허기는 창 자리에서 메뉴로 바로 날아가고 창은 원래 닫히는 움직임으로
@@ -11479,6 +11484,7 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
     if ((m = /^(.+?)(?: 자세히 보기)?(?: ·)? 크게 보기$/.exec(k)) && (b = dict()[m[1]])) return ['View larger: ' + b[0], b[1] + 'を拡大', '查看大图：' + b[2]][i];
     if ((m = /^(.+) 자세히 보기$/.exec(k)) && (b = dict()[m[1]])) return ['View details: ' + b[0], b[1] + 'を詳しく見る', '查看详情：' + b[2]][i];
     if ((m = /^(.+) 프로젝트 보기$/.exec(k)) && (b = dict()[m[1]])) return ['View ' + b[0] + ' projects', b[1] + 'のプロジェクトを見る', '查看' + b[2] + '项目'][i];
+    if ((m = /^근거 (\d+): (.+)$/.exec(k))) { b = look(m[2]); return ['Source ' + m[1] + ': ' + (b || m[2]), '根拠' + m[1] + ': ' + (b || m[2]), '依据 ' + m[1] + '：' + (b || m[2])][i]; }   // 12-07 HG-QA1207F
     if ((m = /^다른 프로젝트 (\d+)개, 옆으로 넘겨 보기$/.exec(k))) return [m[1] + ' more projects, swipe sideways', '他のプロジェクト' + m[1] + '件、横にめくって見る', '其他 ' + m[1] + ' 个项目，左右滑动查看'][i];
     if ((m = /^(.+) 화면 (\d+)장, 옆으로 넘겨 보기$/.exec(k)) && (b = dict()[m[1]])) return [b[0] + ', ' + m[2] + ' screens, swipe sideways', b[1] + ' 画面' + m[2] + '枚、横にめくって見る', b[2] + ' ' + m[2] + '张界面，左右滑动查看'][i];
     return null;
