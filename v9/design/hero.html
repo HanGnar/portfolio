@@ -7490,11 +7490,12 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
        몸: 출발 순간 눌림 → 날며 빠르기만큼 늘어남(꼭대기에선 둥글게) · 가는 쪽으로 기울어짐 → 앉으며 눌렸다 한 번 통 튀어 오름 */
     var dx = P3.x - P0.x, dy = P3.y - P0.y, sgn = dx < 0 ? -1 : 1, lo = Math.min(P0.y, P3.y);
     var apex = lo - Math.max(0, Math.min(14, lo - 18));   // 꼭대기 몸 중심 y
+    if (o.ct) apex = Math.max(apex, 16 + o.ct * (o.s0 + o.s1) / 2);   // 4판: 커진 창 자리 허기(1.22배)가 꼭대기에서 머리가 화면 위로 17px 넘어가 잘리던 것 → 날며 늘어나 · 기울어도 머리 끝이 화면 안에 머물게(몸 중심 위 여유 16px)
     var hUp = Math.max(0, P0.y - apex), A = 2 * hUp + 2 * Math.sqrt(Math.max(0, hUp * (hUp + dy))), Bq = dy + A;   // f(l) = -A·l + Bq·l² : f(0)=0 · f(1)=dy · 가장 높은 곳 = apex
     var vmax = Math.max(Math.abs(A), Math.abs(2 * Bq - A), 1);
     var ease = function (t) { return (1 - Math.cos(Math.PI * t)) / 2; };
     var px = function (l) { return .85 * l + .15 * ease(l); }, dpx = function (l) { return .85 + .15 * Math.PI / 2 * Math.sin(Math.PI * l); };
-    var N = Math.max(2, Math.round(D * 60)), kf = [];
+    var N = Math.max(2, Math.round(D * 60)), kf = [], fS = [1, 1, 0];   // fS = 날던 마지막 모양(늘어남 x · y, 기울기) — 4판 착지가 여기서 이어 감
     for (var i = 0; i <= N; i++) {
       var t = D * i / N, c, s, sx = 1, sy = 1, r = 0, op = 1;
       if (t < pre) { c = P0; s = o.s0;
@@ -7502,15 +7503,17 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       else if (t < pre + fly) { var l = (t - pre) / fly, pl = px(l), fy = -A * l + Bq * l * l, vy = (-A + 2 * Bq * l), st = Math.abs(vy) / vmax, pop;
         if (o.c0 && !o.rest) pop = 0;   // 중간에 되돌림: 지금 모양 그대로 출발
         else if (out) pop = l < .14 ? Math.sin(Math.PI * l / .14) : 0;   // 열기: 버튼 그림과 같은 모양 · 크기로 시작 → 눌렸다 튀어 나감
-        else { pop = Math.max(0, 1 - l / .12); pop *= pop; }   // 닫기: 웅크린 모양에서 이어 튀어 나감
+        else { var u = Math.min(1, l / .2); pop = 1 - u * u * (3 - 2 * u); }   // 닫기: 웅크린 모양에서 이어 튀어 나감
         var cu = l > .8 ? (l - .8) / .2 : 0, calm = out ? 1 : 1 - cu * cu * (3 - 2 * cu);   // 닫기: 끝 20% 동안 늘어남 · 기울기를 0으로(버튼 그림이 같은 모양으로 이어받게)
         c = { x: P0.x + dx * pl, y: P0.y + fy }; s = o.s0 + (o.s1 - o.s0) * pl;
         sx = (1 - .07 * st * calm) * (1 - pop) + 1.08 * pop; sy = (1 + .10 * st * calm) * (1 - pop) + .87 * pop;   // 웅크린 몸이 튀어 나가며 늘어남
         var ang = Math.atan2(vy, Math.abs(dx * dpx(l)) || 1) * 180 / Math.PI;
-        r = calm * (sgn * Math.max(-12, Math.min(12, ang * .3)) + sgn * 3 * Math.sin(Math.PI * l)); }   // 가는 쪽 · 떨어지는 쪽으로 기울어짐
+        var ri = o.c0 && !o.rest ? 1 : Math.min(1, l / .18); ri = ri * ri * (3 - 2 * ri);   // 4판: 떠나는 순간 기울기가 한 프레임에 12도로 꺾이던 것 → 0.1초 동안 서서히
+        r = ri * calm * (sgn * Math.max(-12, Math.min(12, ang * .3)) + sgn * 3 * Math.sin(Math.PI * l)); fS = [sx, sy, r]; }   // 가는 쪽 · 떨어지는 쪽으로 기울어짐
       else { var e = t - pre - fly; c = P3; s = o.s1;
-        if (out) { var k = Math.exp(-e / .07) * Math.cos(2 * Math.PI * e / .2); sx = 1 + k * .10; sy = 1 - k * .13; c = { x: P3.x, y: P3.y - 6 * Math.max(0, -k) };
-          r = -sgn * 2 * Math.exp(-e / .09) * Math.sin(2 * Math.PI * e / .2); }   // 앉으며 눌렸다 → 한 번 통 튀어 오름 → 가라앉음
+        if (out) { var e0 = .08, k = e < e0 ? Math.sin(Math.PI / 2 * e / e0) : Math.exp(-(e - e0) / .07) * Math.cos(2 * Math.PI * (e - e0) / .2), w = Math.min(1, e / e0); w = w * w * (3 - 2 * w);
+          sx = (1 - w) * fS[0] + w * (1 + k * .10); sy = (1 - w) * fS[1] + w * (1 - k * .13); c = { x: P3.x, y: P3.y - 6 * Math.max(0, -k) };
+          r = (1 - w) * fS[2] - w * sgn * 2 * Math.exp(-e / .09) * Math.sin(2 * Math.PI * e / .2); }   // 12-07 4판(사용자 "사이드쳇에서 허기 이동하는 모션 지금 끊겨보이지 아주아주 자연스럽게"): 닿는 첫 0.08초 동안 날던 모양에서 눌림으로 이어 감(전엔 한 프레임에 확 눌림)   // 앉으며 눌렸다 → 한 번 통 튀어 오름 → 가라앉음
         else op = Math.max(0, 1 - e / land); }   // 버튼 그림에 겹쳐 넘김
       var x = c.x - o.O.x - s * o.oc.x, y = c.y - o.O.y - s * o.oc.y;
       kf.push({ offset: i === N ? 1 : t / D, opacity: op, transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + (s * sx).toFixed(3) + ',' + (s * sy).toFixed(3) + ')' });
@@ -7625,7 +7628,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var quick = function () { if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); } R2.classList.remove('hgb-fly'); R2.classList.toggle('m-hugi-out', open); panPush(open, true); };
     if (instant || RM || less || !el.animate) { quick(); return; }
     var tr = panel.style.transition, tf = panel.style.transform;   // 대화 창이 다 나온 자리에서 허기 칸을 잰다
-    panel.style.transition = 'none'; panel.style.transform = 'none'; var sr = slot.getBoundingClientRect(); panel.style.transform = tf; void panel.offsetWidth; panel.style.transition = tr;
+    panel.style.transition = 'none'; panel.style.transform = 'none'; var sr = slot.getBoundingClientRect(), fin = chA.getBoundingClientRect(); panel.style.transform = tf;   // fin = 창 자리에 앉은 허기의 실제 모습(HG-SIDENAV2 크기 · 위치 포함) void panel.offsetWidth; panel.style.transition = tr;
     var a;
     if (open) a = vb.getBoundingClientRect();
     else if (panHome && panHome.w === innerWidth) a = panHome.r;   // 닫기: 내비 줄 · 버튼 자리가 다 돌아온 뒤의 버튼 자리로 날아감
@@ -7636,12 +7639,13 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (!b.width || !a.width) { home(); quick(); return; }
     var Pb = btnPill(), Rh = Pb ? Pb.h : 42, spill = Rh / (b.width * 462 / 760);
     var bodyC = function (r) { return { x: r.left + r.width * .5013, y: r.top + r.height * .5864 }; };
+    var kS = fin.width && b.width ? fin.width / b.width : 1, seatC = fin.width ? bodyC(fin) : null;   // 4판: 창 자리 허기는 CSS로 1.22배 · 위로 옮겨 앉음 → 그 크기 · 자리로 날아가 앉고 거기서 출발(전엔 끝 · 처음 한 프레임에 52 → 63px 튐)
     var pc = { x: a.left + a.width / 2, y: a.top + a.height * 245 / 520 }, mc = bodyC(b), O = { x: b.left + b.width / 2, y: b.bottom }, oc = { x: mc.x - O.x, y: mc.y - O.y };
     el.style.transformOrigin = (O.x - c.left) + 'px ' + (O.y - c.top) + 'px';
     var st = cur ? { c: bodyC(cur), s: cur.width / b.width } : null;
     var tick = function (an, ms, fn) { var f = function () { if (panAn !== an) return; if ((an.currentTime || 0) >= ms - 4) fn(); else requestAnimationFrame(f); }; requestAnimationFrame(f); };
     R2.classList.add('hgb-fly');   // 이 동안 버튼 자리 · 내비 줄 · 본문이 허기와 같은 시간 · 곡선으로 움직임
-    var sim = panArc({ dir: open ? 'out' : 'in', rest: rest, btn: pc, seat: mc, c0: st ? st.c : null, s0: st ? st.s : (open ? spill : 1), s1: open ? 1 : spill, O: O, oc: oc });
+    var sim = panArc({ dir: open ? 'out' : 'in', rest: rest, btn: pc, ct: mc.y - b.top, seat: seatC || mc, c0: st ? st.c : null, s0: st ? st.s : (open ? spill : kS), s1: open ? kS : spill, O: O, oc: oc });
     var an = panAn = el.animate(sim.kf, { duration: sim.dur, easing: 'linear', fill: 'forwards' });
     if (open) {
       if (!st) { R2.classList.add('m-hugi-morph'); var P0 = btnPill(); if (P0) btnWidth(P0.W, P0.h, sim.pre * 1000, false); btnKick(.6, -1.2); }   // 준비: 버튼 그림이 둥글게 모임
