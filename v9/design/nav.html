@@ -1771,7 +1771,7 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
 #hg-i10 .i10-tx { position: absolute; left: 0; top: 50%; height: 0; transform-origin: 0 0; will-change: transform; }
 #hg-i10 .i10-tx span { position: absolute; top: -22px; line-height: 44px; white-space: pre; font-size: 36px; font-weight: 300; color: #1D1D1F; letter-spacing: -.03em; will-change: transform; }
 #hg-i10 .i10-tx span.nm { letter-spacing: 0; font-weight: 400; }
-#hg-i10 .i10-caret { position: absolute; top: -21px; left: 0; width: 3px; height: 42px; border-radius: 2px; background: #FA3400; opacity: 0; }
+#hg-i10 .i10-caret { position: absolute; top: -21px; left: 0; width: 3px; height: 42px; border-radius: 2px; background: #0B57D0; opacity: 0; }
 #hg-i10 .i10-dot { position: absolute; top: -5.5px; width: 11px; height: 11px; border-radius: 50%; background: #9AA0A6; transform-origin: 50% 100%; opacity: 0; }
 #hg-i10 .i10-snd { position: absolute; left: 0; top: 50%; width: 70px; height: 70px; margin-top: -35px; border-radius: 50%; background: #46494E; display: grid; place-items: center; transform-origin: 0 50%; will-change: transform; opacity: 0; }
 #hg-i10 .i10-snd svg { width: 29px; height: 29px; fill: #fff; display: block; }
@@ -1801,7 +1801,7 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
   var mixc = function (a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; };
   /* 크기: 큰 검색창은 1440 시안 값(높이 96 · 글자 36), 좁은 화면은 슬로건이 다 들어가게 같은 비율로 줄임 */
   var TB = 96, PL = 40, SW = 70, SG = 20, SR = 13, HS = 16 / 36, BOLDN = SLOGAN.indexOf('배') - 1, DOT = 11, DG = 9, DW = 3 * DOT + 2 * DG;
-  var O = { T0: 1.0, dt: .066, gapS: .09, gapB: .22, jit: .02, hold: .42, think: 1.55, dp: .5, dh: 11, nameHold: .9, restAt: .75, rdt: .08, bl: 1.3, cw: 22, cz: .85, gw: 22, gz: .6, mw: 10, mz: .84, hw: 5.2, hz: .88, pw2: 19, pz2: .5, lead: .14 };
+  var O = { T0: 1.0, dt: .066, gapS: .09, gapB: .22, jit: .02, hold: .42, think: 1.95, dp: .62, dh: 11, nameHold: .9, restAt: .75, rdt: .08, bl: 1.3, cw: 22, cz: .85, gw: 22, gz: .6, mw: 10, mz: .84, hw: 5.2, hz: .88, pw2: 19, pz2: .5, lead: .14 };
   var mt, mR, N, NN = NAME.length, NR = REST.length, nameW, ts = [], nn = [], rs = [], dots = [], T = [], TR = [], E, P0, D0, K0, N0, H0, R0, RE, HD, END;
   var G = null, PH = [175, 175, 178], t0 = 0, raf = 0, done = false, released = false;
   function measureW(text, wt, cls) {
@@ -1864,8 +1864,8 @@ html.hg-i10 #ask-form { opacity: 0 !important; }
     ts.forEach(function (s, i) { var a = typeIn(t - T[i]), r2 = eio(seg(t, D0 + i * .002, D0 + .19 + i * .002)), op = a.op * (1 - r2), y = a.y - 14 * r2, bl = a.bl + 5 * r2;
       s.style.opacity = op; s.style.transformOrigin = '50% 85%'; s.style.transform = 'translateY(' + y + 'px) scale(' + a.sc + ')'; s.style.filter = bl > .05 ? 'blur(' + bl + 'px)' : ''; });
     var dOut = eio(seg(t, N0 - .16, N0 + .12));   /* 점 세 개: 하나씩 톡 나타나 딱 두 번씩 통통, 쉬었다가 작아지며 사라짐 */
-    dots.forEach(function (d, k2) { var a = SPR(t - K0 - .06 - k2 * .06, 20, .6), y = 0, sq = 0, x = t - (K0 + .26 + k2 * .13);
-      if (x > 0) { var n = Math.floor(x / O.dp), u = (x - n * O.dp) / .26; if (n < 2) { if (u < 1) y = -O.dh * 4 * u * (1 - u); else if (u < 1.22) sq = .12 * bump((u - 1) / .22); } }
+    dots.forEach(function (d, k2) { var a = SPR(t - K0 - .06 - k2 * .06, 20, .6), y = 0, sq = 0, x = t - (K0 + .28 + k2 * .14);
+      if (x > 0) { var n = Math.floor(x / O.dp), u = (x - n * O.dp) / .33; if (n < 2) { if (u < 1) y = -O.dh * 4 * u * (1 - u); else if (u < 1.22) sq = .12 * bump((u - 1) / .22); } }
       var sc = Math.max(0, a) * (1 - .5 * dOut); d.style.opacity = clamp(a, 0, 1) * (1 - dOut); d.style.transform = 'translateY(' + y + 'px) scale(' + (sc * (1 + sq)) + ',' + (sc * (1 - sq)) + ')'; });
     var gc = eio(seg(t, H0 + .2, H0 + .95)), ncol = rgb(mixc(INK, PH, gc));   /* 이름: 제자리에서 흐릿함이 걷히며, 히어로에 닿으며 안내 글 색으로 */
     nn.forEach(function (s, j2) { var v = eio(seg(t, N0 - .1 + j2 * .03, N0 + .42 + j2 * .03)); s.style.opacity = v; s.style.filter = v < 1 ? 'blur(' + ((1 - v) * 5) + 'px)' : ''; s.style.color = ncol; });
