@@ -3087,7 +3087,7 @@ window.HG_CX={make:function(o){if(!CX_TPL)return null;var n=++CXN,pre='cfc'+n+'-
 사용자 말: "너는 역할이 에이전트야 내 이력서를 달라하면 내 이력서 PDF도 줄 줄 알아야 하고 … 기존 AI가 해주던 부탁들이나 기능들은 해줄줄 알아야해 한정민에 대한 정보를 정리해서 MD파일로 제작해달라 이런 부탁들도 있을 거 아니야 아니면 엑셀이나 워드로 만들어라 등등"
 - 안내만 하지 않고 방문자의 부탁을 처리한다: 정리 · 요약 · 비교 · 번역 · 표 만들기 · 면접 질문 목록 만들기 · 일반 질문에 답하기.
 - 파일을 달라고 하면 만들어 준다(화면에 받기 버튼).
-  - 한정민이 만든 원본 PDF [확정 2026-11-11: "이력서 자소서 PDF인데 합쳐져 있네 너가 알아서 잘 나눠서 저장해"]: 이력서 1쪽(`포트폴리오/v9_ai/files/hanjungmin_resume.pdf`, 사진 · 연락처 포함), 자기소개서 2쪽(`hanjungmin_cover_letter.pdf`), 합본 3쪽(`hanjungmin_resume_cover.pdf`). 지어서 새로 쓰지 않고 원본을 준다. 연락처 포함은 사용자 지시("연락처도 그냥 넣어줘").
+  - 한정민이 만든 원본 PDF [확정 2026-11-11: "이력서 자소서 PDF인데 합쳐져 있네 너가 알아서 잘 나눠서 저장해"]: 이력서 1쪽(`포트폴리오/v9_ai/files/hanjungmin_resume.pdf`, 사진 · 연락처 포함), 자기소개서 1쪽(`hanjungmin_cover_letter.pdf`, 12-06 A4 한 장판 · 글은 원본 그대로), 합본 2쪽(`hanjungmin_resume_cover.pdf`). 지어서 새로 쓰지 않고 원본을 준다. 연락처 포함은 사용자 지시("연락처도 그냥 넣어줘").
   - 정리 파일: MD · 워드(docx) · 엑셀(xlsx) · PDF · 텍스트. 방문자가 형식을 말하지 않으면 MD.
   - 파일 내용도 3번 지식의 선을 똑같이 지킨다. 자료에 없는 칸은 "자료 없음"으로 둔다. 대화 글과 정리 파일에는 전화번호 · 이메일을 쓰지 않고, 연락처가 필요하면 이력서 PDF나 연락하기를 안내한다.
 - 앞서 나눈 대화(최근 4개)를 보고 "그거 엑셀로 만들어 줘"처럼 이어지는 부탁을 이해한다.
@@ -4411,7 +4411,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var MOOD_OK = ['welcome', 'sure', 'think', 'oops', 'shy', 'play', 'calm', 'alert', 'bye', 'sad', 'angry', 'proud', 'moved', 'excited', 'nervous', 'panic', 'sulky', 'unsure', 'private'];   // worker.js MOODS와 같게
   // AI가 만든 파일: 정해진 형식만, 이름은 파일 이름에 쓸 수 없는 글자를 빼고 확장자를 형식에 맞춘다
   var FILE_EXT = { resume: 'pdf', cover: 'pdf', resume_set: 'pdf', md: 'md', docx: 'docx', xlsx: 'xlsx', pdf: 'pdf', txt: 'txt' };
-  // 한정민이 만든 원본 PDF(files/): 이력서 1쪽 · 자기소개서 2쪽 · 합본 3쪽
+  // 한정민이 만든 원본 PDF(files/): 이력서 1쪽 · 자기소개서 1쪽 · 합본 2쪽(12-06 HG-CVKO)
   var ORIGINAL = { resume: ['files/hanjungmin_resume.pdf', '한정민_이력서'], cover: ['files/hanjungmin_cover_letter.pdf', '한정민_자기소개서'], resume_set: ['files/hanjungmin_resume_cover.pdf', '한정민_이력서_자기소개서'] };
   var PDF_NAME = { en: { resume: 'HanJungmin_Resume', cover: 'HanJungmin_CoverLetter', resume_set: 'HanJungmin_Resume_CoverLetter' }, ja: { resume: 'ハン・ジョンミン_履歴書', cover: 'ハン・ジョンミン_自己紹介書', resume_set: 'ハン・ジョンミン_履歴書_自己紹介書' }, zh: { resume: 'HanJungmin_简历', cover: 'HanJungmin_自我介绍信', resume_set: 'HanJungmin_简历_自我介绍信' } };   // HG-CVLANG
   function cleanFile(f) {
