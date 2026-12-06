@@ -4491,6 +4491,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (id === 'parallax') {
       D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">PARALLAX</span>' + dact(id) + '</div></div>' +
         '<iframe class="kframe pframe" src="parallax/site/index.html?v=' + PLX_V + '" title="PARALLAX 상세" allow="autoplay; fullscreen" allowfullscreen></iframe>';   /* 12-06 HG-PLXHQ: 사용자 "화질은 프로토타입부터 영상 장표까지 다 안좋으니깐 다 좋게" — parallax.ai.kr 사본(v9/parallax/site)에 화질 낮추는 설정을 풀어 띄움(폰은 4K 영상 대신 1200). 팀 사이트 직접은 https://parallax.ai.kr/ */   /* 12-06 HG-PLXLIVE: 사용자 "이거 웹 이전 버전인데 최신거 없니?" · "영상이랑 프로토타입도 같이 잘 나올 수 있도록" — 팀 최신 사이트 parallax.ai.kr(발표 · 3D 영상 · 디자인 · 프로토타입 · 엔딩)를 직접 띄움. 이전 HG-PLXPRES 사본은 parallax/web/g.html?v= + PLX_V, 옛 틀 plx-tpl · initPlx도 되돌릴 때 쓰려고 남김 */
+      (function () { var pf0 = D.querySelector('iframe.pframe'); if (!pf0) return; var hook = function () { try { var pd = pf0.contentDocument; if (!pd || !pd.body || pd.getElementById('hg-pqa')) return; var st = pd.createElement('style'); st.id = 'hg-pqa'; st.textContent = '#film .states{visibility:hidden;transition-delay:0s,0s,var(--d2)}#film.ui .states{visibility:visible;transition-delay:0s}#film:not(.playing) .skip{visibility:hidden}@media (any-pointer:coarse){#c1 .fit iframe,#carPin .fit iframe{pointer-events:none}#fold .seg button{position:relative}#fold .seg button::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;translate:0 -50%}}'; (pd.head || pd.documentElement).appendChild(st); pd.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || e.defaultPrevented || pd.querySelector('dialog[open]')) return; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }); } catch (e) {} }; pf0.addEventListener('load', hook); hook(); })();   /* 12-07 HG-QA1207D: PARALLAX 안에 초점이 있어도 Esc로 닫힘(창이 열려 있으면 창부터), 손가락 화면에서 줄인 통제실 · 차량 미리보기는 누르지 않게, 안 보이는 안경 상황 · 건너뛰기 버튼은 Tab 제외, 고르기 누름 44 */
       focusSec = null;
     }
     /* 11-18 HPP3: 코레일톡은 디자인 시트 세부 페이지(시트/case → web_build.py → case_files/korail.html, deploy_sheets.py가 design/case_files/로 올림)를 상세 창 안에 띄움. 근거 카드 단계 → 페이지 단계(s1~s6) */
@@ -4499,7 +4500,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">' + esc(p.name) + '</span>' + dact(id) + '</div></div>' +
         '<iframe class="kframe" src="design/case_files/korail.html?v=' + KOR_V + (focusSec && KSEC[focusSec] ? '#' + KSEC[focusSec] : '') + '" title="' + esc(p.name) + ' 상세"></iframe>';
       /* 12-03 HG-KPAD: 상세 위 바를 없앤 뒤(HG-DBARPILL) 코레일톡 페이지 제목이 상단 버튼 줄 뒤에 겹침 → 안쪽 페이지 위에 여백을 넣음(같은 사이트라 닿을 수 있음) */
-      (function () { var kf0 = D.querySelector('iframe.kframe'); if (!kf0) return; var pad = function () { try { var kd = kf0.contentDocument; if (!kd || !kd.body || kd.getElementById('hg-kpad')) return; var st = kd.createElement('style'); st.id = 'hg-kpad'; st.textContent = 'body{padding-top:48px!important}html{scroll-padding-top:72px}'; (kd.head || kd.documentElement).appendChild(st); } catch (e) {} }; kf0.addEventListener('load', pad); pad(); })();
+      (function () { var kf0 = D.querySelector('iframe.kframe'); if (!kf0) return; var pad = function () { try { var kd = kf0.contentDocument; if (!kd || !kd.body || kd.getElementById('hg-kpad')) return; var st = kd.createElement('style'); st.id = 'hg-kpad'; st.textContent = 'body{padding-top:48px!important}html{scroll-padding-top:72px}@media (min-width:641px){.sg{overflow-x:visible!important}}@media (any-pointer:coarse){.ab-nav button{position:relative}.ab-nav button::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;translate:-50% -50%;border-radius:999px}}'; (kd.head || kd.documentElement).appendChild(st); var km = function () { document.documentElement.classList.toggle('hg-kmodal', !!kd.querySelector('#lb:not([hidden]), #sdv:not([hidden])')); }; new MutationObserver(km).observe(kd.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] }); km(); } catch (e) {} }; kf0.addEventListener('load', pad); pad(); })();   /* 12-07 HG-QA1207D: 코레일톡 크게 보기 · 화면설계서 보기가 열리면 바깥 상세 위 버튼을 숨김(폰에서 닫기 대신 PDF가 눌리던 문제), 고르기 알약 · 개선안 넘김 버튼 누름 44 */
       focusSec = null;
     }
     if (p.ready === false) {   // 11-18 사용자 "대표 프로젝트는 코레일톡이고 나머지는 준비중이라고 하자 아직 안 만든것들은" · "기존 소개 내용은 유지하는데 그냥 마지막에 아직 준비중이라고만": 소개(종류 · 이름 · 한 줄)는 그대로, 빈 틀([더미]) 칸 대신 끝에 준비 중 + 대표 프로젝트로
@@ -4509,6 +4510,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         '<div class="dnext"><p class="meta">대표 프로젝트</p><button class="go" type="button" data-open="korail">' + esc(BY.korail.name) + '<span class="ms" aria-hidden="true">arrow_forward</span></button></div></div>';
       focusSec = null;
     }
+    document.documentElement.classList.remove('hg-kmodal');   // HG-QA1207D
     D.classList.toggle('is-frame', id === 'korail' || id === 'parallax');   /* HG-PLXPRES */
     if (D.hidden) lastFocus = document.activeElement;
     D.hidden = false; document.body.style.overflow = 'hidden'; D.scrollTop = 0; if (id === 'parallax') plxFit(); else D.classList.remove('plx-fit');   // HG-PLXFIT
@@ -4530,7 +4532,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function closeDetail() {
     if (D.hidden || closing) return;
     document.body.style.overflow = '';
-    var end = function () { closing = null; D.hidden = true; D.innerHTML = ''; D.classList.remove('is-frame');
+    var end = function () { closing = null; D.hidden = true; D.innerHTML = ''; D.classList.remove('is-frame'); document.documentElement.classList.remove('hg-kmodal');
       setTimeout(function () { if (D.hidden && !(window.HG_PAGE && window.HG_PAGE.on()) && window.HG_INTRO_BACK) { try { window.HG_INTRO_BACK(); } catch (e) {} } }, 0); };   // 12-04 HG-HEROBACK2: 묻기 전에 프로젝트 상세를 열었다 닫고 첫 화면으로 오면 허기를 질문창 위 원래 자리로
     if (RM) end();
     else { closing = D.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(18px)' }], { duration: 220, easing: 'cubic-bezier(.3, 0, .8, .15)' }); closing.onfinish = end; }
@@ -10934,6 +10936,12 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 @media (any-pointer: coarse) {
   .dbar .back { position: relative; min-height: 44px; }
 }
+/* 12-07 HG-QA1207D: 손가락 화면 상세 위 버튼(프로젝트 목록 · 기획서 PDF · AI 설명) 누름 44, 코레일톡 크게 보기 · 화면설계서 보기가 열리면 바깥 상세 위 버튼 숨김 */
+@media (any-pointer: coarse) {
+  .dbar .back, .dbar .dbtn { position: relative; }
+  .dbar .back::after, .dbar .dbtn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; border-radius: 999px; }
+}
+html.hg-kmodal #detail .dbar { visibility: hidden; }
 /* 동작 줄이기: 추천 목록도 움직이지 않게(QA A4) */
 @media (prefers-reduced-motion: reduce) { html .sug, html .hero.chat .sug { transition-duration: 1ms; } }
 /* HG-PREFS-M{ */ html:where(html[data-motion="less"], html[data-motion="less"] *) .sug, html:where(html[data-motion="less"], html[data-motion="less"] *) .hero.chat .sug {transition-duration: 1ms; } /* }HG-PREFS-M */
