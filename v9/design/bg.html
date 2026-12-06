@@ -11823,52 +11823,48 @@ body { font: var(--t-body); letter-spacing: var(--ls-body); word-break: keep-all
 </script>
 
 <style>
-/* 블루 그라데이션 시안(12-06): 히어로 시트 위에서 .hero 배경 형태만 바꾼다. 색은 헝그리한 로고 파랑 세 개(#3F6FF0 · #9DB9FF · #CFE0FF)만 씀. 사이트 · 허기 엔진은 건드리지 않음 */
-:root { --g-deep: 63, 111, 240; --g-mid: 157, 185, 255; --g-soft: 207, 224, 255; --g-a: 1; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-deep: 44, 92, 230; --g-mid: 63, 111, 240; --g-soft: 40, 72, 170; --g-a: .6; } }
-:root[data-theme="dark"] { --g-deep: 44, 92, 230; --g-mid: 63, 111, 240; --g-soft: 40, 72, 170; --g-a: .6; }   /* 어두운 화면은 옅은 파랑이 회색으로 보여 진한 파랑 쪽으로
-/* 1 지평선: 아래에서 떠오르는 행성 가장자리 빛 */
-:root[data-g="horizon"] .hero { background:
-  radial-gradient(ellipse 150vw 70vh at 50% 118%, var(--ds-bg) 0 60%, rgba(var(--g-soft), calc(.95 * var(--g-a))) 63%, rgba(var(--g-mid), calc(.7 * var(--g-a))) 67%, rgba(var(--g-deep), calc(.28 * var(--g-a))) 74%, transparent 88%),
-  var(--ds-bg) !important; }
-/* 2 하늘: 위가 가장 진하고 아래로 바탕에 녹아듦 */
-:root[data-g="sky"] .hero { background:
-  linear-gradient(180deg, rgba(var(--g-mid), calc(.85 * var(--g-a))) 0%, rgba(var(--g-soft), calc(.7 * var(--g-a))) 34%, transparent 74%),
-  var(--ds-bg) !important; }
-/* 3 유리 줄무늬: 진한 빛 덩어리 위에 세로 골 유리 */
-:root[data-g="fluted"] .hero { background:
-  repeating-linear-gradient(90deg, color-mix(in srgb, var(--ds-bg) 70%, transparent) 0, transparent 34px, color-mix(in srgb, var(--ds-bg) 35%, transparent) 64px, color-mix(in srgb, var(--ds-bg) 70%, transparent) 72px),
-  radial-gradient(ellipse min(46vw, 640px) min(54vh, 480px) at 74% 56%, rgba(var(--g-deep), calc(.75 * var(--g-a))) 0%, rgba(var(--g-mid), calc(.45 * var(--g-a))) 42%, transparent 72%),
-  var(--ds-bg) !important; }
-/* 4 메시: 옅은 빛 덩어리 넷이 섞임 */
-:root[data-g="mesh"] .hero { background:
-  radial-gradient(ellipse 58vw 52vh at 22% 28%, rgba(var(--g-soft), var(--g-a)) 0%, transparent 72%),
-  radial-gradient(ellipse 50vw 48vh at 80% 24%, rgba(var(--g-mid), calc(.7 * var(--g-a))) 0%, transparent 72%),
-  radial-gradient(ellipse 60vw 52vh at 68% 82%, rgba(var(--g-deep), calc(.34 * var(--g-a))) 0%, transparent 72%),
-  radial-gradient(ellipse 54vw 50vh at 28% 78%, rgba(var(--g-mid), calc(.55 * var(--g-a))) 0%, transparent 72%),
-  var(--ds-bg) !important; }
-/* 5 고리: 허기 뒤를 감싸는 빛 고리 */
-:root[data-g="ring"] .hero { background:
-  radial-gradient(circle at 50% var(--g-ring-y, 48%), rgba(var(--g-soft), calc(.45 * var(--g-a))) 0, rgba(var(--g-soft), calc(.2 * var(--g-a))) 96px, rgba(var(--g-deep), calc(.6 * var(--g-a))) 124px, rgba(var(--g-mid), calc(.4 * var(--g-a))) 136px, rgba(var(--g-soft), calc(.22 * var(--g-a))) 190px, transparent 320px),
-  var(--ds-bg) !important; }
+/* 블루 그라데이션 시안 2판(12-06): gen_css.py가 만든다(여기서 고치지 말 것). 히어로 시트 위에서 .hero 배경만 바꾼다. 사이트 · 허기 엔진은 건드리지 않음 */
+:root[data-g="bloom"] .hero { background: radial-gradient(ellipse 150% 74% at 50% 104%, #1058FC 0%, #2A6BFA 30%, #5588FF 50%, #91B2F7 66%, #C7D6F5 80%, rgba(199, 214, 245, 0) 96%), #F5F5F7 !important; }
+:root[data-g="arcs"] .hero { background: radial-gradient(circle at 50% 122%, #2D8AF4 0, #3A92F6 calc(25vh - 10px), #A8CDF8 25vh, #4592F3 calc(25vh + 12px), #5CA3F4 calc(37vh - 10px), #B4D4F8 37vh, #64A8F4 calc(37vh + 12px), #7DB5F4 calc(49vh - 10px), #C4DDF9 49vh, #86B8F3 calc(49vh + 12px), #B6D4F8 calc(62vh - 6px), #DCEAFB 62vh, rgba(207, 226, 249, 0) calc(62vh + 36px)), #F3F3F3 !important; }
+:root[data-g="flute"] .hero { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .26) 24px, rgba(255, 255, 255, .06) 36px, rgba(255, 255, 255, 0) 40px) 0 0 / 100% 72% no-repeat, linear-gradient(180deg, #2859A6 0%, #3069B6 12%, #4089CD 26%, #70B8CE 40%, #8ECACA 46%, #E4EEDC 54%, rgba(228, 238, 220, 0) 62%), var(--ds-bg) !important; }
+:root[data-g="aurora"] .hero { background: radial-gradient(ellipse 30% 42% at 56% 36%, #84C9E8 0%, rgba(132, 201, 232, 0) 100%), radial-gradient(ellipse 26% 36% at 68% 50%, #82C6F3 0%, rgba(130, 198, 243, 0) 100%), radial-gradient(ellipse 34% 30% at 40% 74%, #E4CCD9 0%, rgba(228, 204, 217, 0) 100%), radial-gradient(ellipse 28% 26% at 58% 84%, #D3BAD8 0%, rgba(211, 186, 216, 0) 100%), radial-gradient(ellipse 30% 30% at 46% 66%, #AFBDE0 0%, rgba(175, 189, 224, 0) 100%), radial-gradient(ellipse 52% 64% at 52% 48%, #ABDFF5 0%, rgba(171, 223, 245, 0) 100%), #FFFFFF !important; }
+:root[data-g="cloud"] .hero { background: radial-gradient(ellipse 28% 34% at 80% 26%, #37A5F4 0%, rgba(94, 178, 242, .6) 45%, rgba(94, 178, 242, 0) 100%), radial-gradient(ellipse 34% 40% at 26% 28%, #D3E6FB 0%, rgba(211, 230, 251, 0) 100%), radial-gradient(ellipse 30% 26% at 50% 54%, rgba(152, 186, 211, .55) 0%, rgba(152, 186, 211, 0) 100%), radial-gradient(ellipse 34% 30% at 72% 70%, #AED2F6 0%, rgba(174, 210, 246, 0) 100%), linear-gradient(165deg, #B1D1F7 0%, #BFDCFA 30%, #9FC4E6 52%, #76BCF7 78%, #6BBAF5 100%) !important; }
+:root[data-g="frame"] .hero { background: radial-gradient(ellipse 48% 36% at 50% 98%, #C8DAF2 0%, rgba(200, 218, 242, 0) 100%), linear-gradient(180deg, #E8E7EC 0%, #E8EBF4 55%, #DCE6F2 100%) !important; }
+:root[data-g="fade"] .hero { background: linear-gradient(180deg, #F4FCFF 0%, #F4FCFF 16%, #E6EDF8 38%, #D8E3F9 60%, #C8D5F5 80%, #BBCAF3 100%) !important; }
+:root[data-g="frame"] .hero::after { content: ""; position: absolute; inset: 16px; z-index: -1; pointer-events: none; border-radius: 44px; clip-path: inset(-16px); box-shadow: 0 0 0 64px #E1E2E4, inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 0 28px 8px rgba(255, 255, 255, .8), inset 0 -24px 64px rgba(160, 190, 235, .35); }
+@media (prefers-color-scheme: dark) {
+  :root[data-g="bloom"]:not([data-theme="light"]) .hero { background: radial-gradient(ellipse 150% 74% at 50% 104%, #053BB7 0%, #0839A4 30%, #062C86 50%, #0D265B 66%, #101C34 80%, rgba(16, 28, 52, 0) 96%), #0B0B0D !important; }
+  :root[data-g="arcs"]:not([data-theme="light"]) .hero { background: radial-gradient(circle at 50% 122%, #0C52A2 0, #0B4D99 calc(25vh - 10px), #0D294B 25vh, #0D4891 calc(25vh + 12px), #0E4381 calc(37vh - 10px), #0E2642 37vh, #0E417B calc(37vh + 12px), #0F3969 calc(49vh - 10px), #0D2037 49vh, #103563 calc(49vh + 12px), #0E2441 calc(62vh - 6px), #0D1726 62vh, rgba(14, 28, 47, 0) calc(62vh + 36px)), #0B0B0D !important; }
+  :root[data-g="flute"]:not([data-theme="light"]) .hero { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .07) 24px, rgba(255, 255, 255, .02) 36px, rgba(255, 255, 255, 0) 40px) 0 0 / 100% 72% no-repeat, linear-gradient(180deg, #2E64B9 0%, #2E61A9 12%, #295F93 26%, #296071 40%, #2D5B5C 46%, #1C2418 54%, rgba(28, 36, 24, 0) 62%), var(--ds-bg) !important; }
+  :root[data-g="aurora"]:not([data-theme="light"]) .hero { background: radial-gradient(ellipse 30% 42% at 56% 36%, #174B64 0%, rgba(23, 75, 100, 0) 100%), radial-gradient(ellipse 26% 36% at 68% 50%, #0F4366 0%, rgba(15, 67, 102, 0) 100%), radial-gradient(ellipse 34% 30% at 40% 74%, #2F1D28 0%, rgba(47, 29, 40, 0) 100%), radial-gradient(ellipse 28% 26% at 58% 84%, #37253D 0%, rgba(55, 37, 61, 0) 100%), radial-gradient(ellipse 30% 30% at 46% 66%, #1F2945 0%, rgba(31, 41, 69, 0) 100%), radial-gradient(ellipse 52% 64% at 52% 48%, #0F3648 0%, rgba(15, 54, 72, 0) 100%), #0B0B0D !important; }
+  :root[data-g="cloud"]:not([data-theme="light"]) .hero { background: radial-gradient(ellipse 28% 34% at 80% 26%, #0C5F9B 0%, rgba(15, 78, 127, .6) 45%, rgba(15, 78, 127, 0) 100%), radial-gradient(ellipse 34% 40% at 26% 28%, #0C1B2C 0%, rgba(12, 27, 44, 0) 100%), radial-gradient(ellipse 30% 26% at 50% 54%, rgba(39, 65, 85, .55) 0%, rgba(39, 65, 85, 0) 100%), radial-gradient(ellipse 34% 30% at 72% 70%, #0F2A46 0%, rgba(15, 42, 70, 0) 100%), linear-gradient(165deg, #0E2644 0%, #0C223A 30%, #1A3650 52%, #0C416E 78%, #0D4976 100%) !important; }
+  :root[data-g="frame"]:not([data-theme="light"]) .hero { background: radial-gradient(ellipse 48% 36% at 50% 98%, #132034 0%, rgba(19, 32, 52, 0) 100%), linear-gradient(180deg, #0B0B0D 0%, #12141D 55%, #131B25 100%) !important; }
+  :root[data-g="fade"]:not([data-theme="light"]) .hero { background: linear-gradient(180deg, #0B1115 0%, #0B1115 16%, #0F151F 38%, #0E1629 60%, #101A34 80%, #111D3D 100%) !important; }
+  :root[data-g="frame"]:not([data-theme="light"]) .hero::after { box-shadow: 0 0 0 64px #0B0B0D, inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 0 28px 8px rgba(255, 255, 255, .05), inset 0 -24px 64px rgba(60, 100, 190, .25); }
+}
+:root[data-g="bloom"][data-theme="dark"] .hero { background: radial-gradient(ellipse 150% 74% at 50% 104%, #053BB7 0%, #0839A4 30%, #062C86 50%, #0D265B 66%, #101C34 80%, rgba(16, 28, 52, 0) 96%), #0B0B0D !important; }
+:root[data-g="arcs"][data-theme="dark"] .hero { background: radial-gradient(circle at 50% 122%, #0C52A2 0, #0B4D99 calc(25vh - 10px), #0D294B 25vh, #0D4891 calc(25vh + 12px), #0E4381 calc(37vh - 10px), #0E2642 37vh, #0E417B calc(37vh + 12px), #0F3969 calc(49vh - 10px), #0D2037 49vh, #103563 calc(49vh + 12px), #0E2441 calc(62vh - 6px), #0D1726 62vh, rgba(14, 28, 47, 0) calc(62vh + 36px)), #0B0B0D !important; }
+:root[data-g="flute"][data-theme="dark"] .hero { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .07) 24px, rgba(255, 255, 255, .02) 36px, rgba(255, 255, 255, 0) 40px) 0 0 / 100% 72% no-repeat, linear-gradient(180deg, #2E64B9 0%, #2E61A9 12%, #295F93 26%, #296071 40%, #2D5B5C 46%, #1C2418 54%, rgba(28, 36, 24, 0) 62%), var(--ds-bg) !important; }
+:root[data-g="aurora"][data-theme="dark"] .hero { background: radial-gradient(ellipse 30% 42% at 56% 36%, #174B64 0%, rgba(23, 75, 100, 0) 100%), radial-gradient(ellipse 26% 36% at 68% 50%, #0F4366 0%, rgba(15, 67, 102, 0) 100%), radial-gradient(ellipse 34% 30% at 40% 74%, #2F1D28 0%, rgba(47, 29, 40, 0) 100%), radial-gradient(ellipse 28% 26% at 58% 84%, #37253D 0%, rgba(55, 37, 61, 0) 100%), radial-gradient(ellipse 30% 30% at 46% 66%, #1F2945 0%, rgba(31, 41, 69, 0) 100%), radial-gradient(ellipse 52% 64% at 52% 48%, #0F3648 0%, rgba(15, 54, 72, 0) 100%), #0B0B0D !important; }
+:root[data-g="cloud"][data-theme="dark"] .hero { background: radial-gradient(ellipse 28% 34% at 80% 26%, #0C5F9B 0%, rgba(15, 78, 127, .6) 45%, rgba(15, 78, 127, 0) 100%), radial-gradient(ellipse 34% 40% at 26% 28%, #0C1B2C 0%, rgba(12, 27, 44, 0) 100%), radial-gradient(ellipse 30% 26% at 50% 54%, rgba(39, 65, 85, .55) 0%, rgba(39, 65, 85, 0) 100%), radial-gradient(ellipse 34% 30% at 72% 70%, #0F2A46 0%, rgba(15, 42, 70, 0) 100%), linear-gradient(165deg, #0E2644 0%, #0C223A 30%, #1A3650 52%, #0C416E 78%, #0D4976 100%) !important; }
+:root[data-g="frame"][data-theme="dark"] .hero { background: radial-gradient(ellipse 48% 36% at 50% 98%, #132034 0%, rgba(19, 32, 52, 0) 100%), linear-gradient(180deg, #0B0B0D 0%, #12141D 55%, #131B25 100%) !important; }
+:root[data-g="fade"][data-theme="dark"] .hero { background: linear-gradient(180deg, #0B1115 0%, #0B1115 16%, #0F151F 38%, #0E1629 60%, #101A34 80%, #111D3D 100%) !important; }
+:root[data-g="frame"][data-theme="dark"] .hero::after { box-shadow: 0 0 0 64px #0B0B0D, inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 0 28px 8px rgba(255, 255, 255, .05), inset 0 -24px 64px rgba(60, 100, 190, .25); }
 /* 고르기(시트에만 있음): 기준 보기와 같은 유리 알약 */
 #ds-spec { display: none; }
 .g-pick { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 90; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); }
 .g-pick .ds-spec { position: static; }
 
 </style>
-<div class="g-pick"><button class="ds-spec" type="button" data-pick="now" aria-pressed="false">지금</button><button class="ds-spec" type="button" data-pick="horizon" aria-pressed="false">1 지평선</button><button class="ds-spec" type="button" data-pick="sky" aria-pressed="false">2 하늘</button><button class="ds-spec" type="button" data-pick="fluted" aria-pressed="false">3 유리 줄무늬</button><button class="ds-spec" type="button" data-pick="mesh" aria-pressed="false">4 메시</button><button class="ds-spec" type="button" data-pick="ring" aria-pressed="false">5 고리</button></div>
+<div class="g-pick"><button class="ds-spec" type="button" data-pick="now" aria-pressed="false">지금</button><button class="ds-spec" type="button" data-pick="bloom" aria-pressed="false">1 아래 파란 빛</button><button class="ds-spec" type="button" data-pick="arcs" aria-pressed="false">2 겹친 원</button><button class="ds-spec" type="button" data-pick="flute" aria-pressed="false">3 세로 줄 유리</button><button class="ds-spec" type="button" data-pick="aurora" aria-pressed="false">4 오로라</button><button class="ds-spec" type="button" data-pick="cloud" aria-pressed="false">5 하늘 가득</button><button class="ds-spec" type="button" data-pick="frame" aria-pressed="false">6 둥근 틀</button><button class="ds-spec" type="button" data-pick="fade" aria-pressed="false">7 아래로 짙어짐</button></div>
 <script>(function(){
-  var R=document.documentElement,A=['now','horizon','sky','fluted','mesh','ring'];
+  var R=document.documentElement,A=['now','bloom','arcs','flute','aurora','cloud','frame','fade'];
   var bs=[].slice.call(document.querySelectorAll('[data-pick]'));
-  function ringY(){var h=document.querySelector('#hg-hugi')||document.querySelector('#hugi-root'),hero=document.querySelector('.hero');if(!h||!hero)return;var a=h.getBoundingClientRect(),b=hero.getBoundingClientRect();if(a.height<2||b.height<2)return;R.style.setProperty('--g-ring-y',((a.top+a.height/2-b.top)/b.height*100).toFixed(1)+'%');}
   function set(k){if(A.indexOf(k)<0)k='now';if(k==='now')R.removeAttribute('data-g');else R.setAttribute('data-g',k);
-    bs.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pick')===k);});if(k==='ring')ringY();
+    bs.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pick')===k);});
     try{history.replaceState(null,'',k==='now'?location.pathname+location.search:'#'+k);}catch(e){}}
   bs.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-pick'));});});
   set((location.hash||'').slice(1));
   addEventListener('hashchange',function(){set((location.hash||'').slice(1));});
-  addEventListener('resize',function(){if(R.getAttribute('data-g')==='ring')ringY();});
-  setInterval(function(){if(R.getAttribute('data-g')==='ring')ringY();},1500);
 })();
 </script>
