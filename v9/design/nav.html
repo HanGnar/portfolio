@@ -10497,12 +10497,12 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function startTour() { if (window.HG_GUIDE && window.HG_GUIDE.can() && window.HG_GUIDE.start()) { nav(); return; } var st = stepsOf(); if (!st) return; tour = { list: st.list, sc: st.sc, D: st.D, i: 0, t: 0, w: 0, asked: false, reading: false }; go(0); }
   function gOn() { return !!(window.HG_GUIDE && window.HG_GUIDE.on()); }   /* HG-GUIDE: 허기가 화면에 나와 짚는 중 */
-  function gBack() { return !!(window.HG_GUIDE && window.HG_GUIDE.back && window.HG_GUIDE.back()); } var navM = -1, navT = 0;   /* 12-06 HG-BTNFLIP: 멈춘 뒤 허기가 창으로 돌아가는 1초 · 버튼 이름이 막 바뀐 0.6초는 누름 무시(다른 기능이 켜지던 것) */
+  function gBack() { return !!(window.HG_GUIDE && window.HG_GUIDE.back && window.HG_GUIDE.back()); } var navM = -1, navT = 0, lkSee = 0;   /* 12-06 HG-BTNFLIP: 멈춘 뒤 허기가 창으로 돌아가는 1초 · 버튼 이름이 막 바뀐 0.6초는 누름 무시(다른 기능이 켜지던 것) */
   function stopTour(now) { if (gOn()) { window.HG_GUIDE.stop(now); return; } if (!tour) return; clearTimeout(tour.t); clearInterval(tour.w); tour = null; nav(); }
 
   function nav() {   // 창 위 줄 버튼 상태
     var on = isOn();
-    var gs = gOn() && window.HG_GUIDE.state(), m = (tour || gs) ? 1 : 0; if (m !== navM) { navM = m; navT = Date.now(); }   // HG-BTNFLIP
+    var gs = gOn() && window.HG_GUIDE.state(), m = (tour || gs) ? 1 : 0; if (m !== navM) { navM = m; navT = Date.now(); var hv = function (b) { try { return b.matches(':hover'); } catch (e) { return false; } }; lkSee = !m && hv(bSee) ? navT + 4000 : 0; }   // HG-BTNFLIP 2판: 설명이 끝나 '화면 물어보기'로 바뀔 때 마우스가 그 버튼 위면 벗어날 때까지(최대 4초) 누름 무시
     if (tour || gs) { var ti = gs ? gs.i : tour.i, tn = gs ? gs.n : tour.list.length;
       bSee.hidden = false; setB(bSee, 'skip_next', T('다음 단계')); bSee.setAttribute('aria-label', T('다음 단계로 넘기기')); bSee.classList.remove('busy');
       bTour.hidden = false; bTour.classList.add('on'); setB(bTour, 'pause', T('멈추기'), (ti + 1) + '/' + tn); bTour.setAttribute('aria-label', T('AI 설명 멈추기'));
@@ -10516,10 +10516,11 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     nv.classList.remove('cmp'); if (hd.scrollWidth > hd.clientWidth + 1) nv.classList.add('cmp');   // 좁으면 '화면 물어보기'는 아이콘만
   }
   bSee.addEventListener('click', function () {
-    if (gBack() || Date.now() - navT < 600) return;   // HG-BTNFLIP
+    if (gBack() || Date.now() - navT < 600 || Date.now() < lkSee) return;   // HG-BTNFLIP
     if (gOn()) { window.HG_GUIDE.next(); return; } if (tour) { go(tour.i + 1); return; }   // AI 설명 중: 다음 단계로 바로
     if (busy()) return; send(T(Q_SEE));
   });
+  bSee.addEventListener('pointerleave', function () { lkSee = 0; });   // HG-BTNFLIP 2판
   bTour.addEventListener('click', function () { if (gBack() || Date.now() - navT < 600) return; if (tour || gOn()) stopTour(); else if (!busy()) startTour(); });
   if (window.HG_GUIDE) window.HG_GUIDE.hook(nav);
   el.addEventListener('submit', function () { if ((tour || gOn()) && !sending) stopTour(); }, true);   // 방문자가 직접 물으면 멈춤
