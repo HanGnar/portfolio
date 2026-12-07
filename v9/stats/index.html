@@ -55,6 +55,7 @@ h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 0 14px}
 .notes button{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;border-radius:12px;cursor:pointer}
 .notes button:hover{background:var(--chip)}.notes button:focus-visible{outline:2px solid var(--ink2)}
 .notes .h{display:flex;gap:8px;align-items:center;min-width:0}.notes .h .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.notes li,.notes button{min-width:0}.notes .n,.notes .f{white-space:normal;overflow-wrap:anywhere}
 .notes .n{font-size:14px;margin-top:4px}.notes .f{font-size:13px;color:var(--ink2);margin-top:2px}.notes .f b{font-weight:600;color:var(--ink)}
 .notes .s{font-size:12px;color:var(--ink3);margin-top:2px}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
@@ -116,7 +117,7 @@ label.ck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2
     <div class="card tile c3"><div class="k">질문 수</div><div class="v" id="k1">-</div><div class="d" id="k1d"></div></div>
     <div class="card tile c3"><div class="k">방문자 수</div><div class="v" id="k2">-</div><div class="d">하루 기준 집계</div></div>
     <div class="card tile c3"><div class="k">1인당 질문 수</div><div class="v" id="k3">-</div><div class="d" id="k3d"></div></div>
-    <div class="card tile c3"><div class="k">답변 실패 질문</div><div class="v" id="k4">-</div><div class="d" id="k4d"></div></div>
+    <div class="card tile c3"><div class="k">모델 호출 수</div><div class="v" id="k4">-</div><div class="d" id="k4d"></div></div>
 
     <button class="card tile flag c2" data-f="fail"><div class="k">답변 실패</div><div class="v">-</div><div class="d">모름 · 오류 · 시간 초과</div></button>
     <button class="card tile flag c2" data-f="odd"><div class="k">변칙 질문</div><div class="v">-</div><div class="d">장난 · 긴 질문 · 설정 요청</div></button>
@@ -228,7 +229,7 @@ function draw(){
   var vis=new Set(a.map(function(r){return Math.floor((r.t+9*3600)/86400)+r.v})).size;
   $('k1').textContent=a.length;$('k1d').textContent='추천 질문 '+a.filter(function(r){return r.pre}).length+' · 직접 쓴 질문 '+a.filter(function(r){return !r.pre}).length;
   $('k2').textContent=vis;$('k3').textContent=vis?(a.length/vis).toFixed(1):'-';$('k3d').textContent='두 번째 이후 질문 '+a.filter(function(r){return r.turn>1}).length+'개';
-  var idk=a.filter(function(r){return r.res==='idk'||r.res==='err'});$('k4').textContent=idk.length;$('k4d').textContent=a.length?Math.round(idk.length/a.length*100)+'% · 거절 '+a.filter(function(r){return r.res==='bad'}).length+'개':'';
+  var idk=a.filter(function(r){return r.res==='idk'||r.res==='err'});var gq=a.filter(function(r){return r.gem!=null}),gs=gq.reduce(function(s,r){return s+(+r.gem||0)},0);$('k4').textContent=gs;$('k4d').textContent=gq.length?'저장한 답 '+gq.filter(function(r){return !+r.gem}).length+'개 · 질문당 '+(gs/gq.length).toFixed(1)+'회':'12.8 이후 질문부터 집계';
   var byq={};a.forEach(function(r){var k=r.q?r.q.toLowerCase().replace(/[\s?？!！.。~,]+/g,''):'';if(!k)return;(byq[k]=byq[k]||{t:r.q,n:0,pre:r.pre}).n++});
   var tq=Object.keys(byq).map(function(k){return [byq[k].t,byq[k].n,byq[k].pre]}).sort(function(x,y){return y[1]-x[1]});
   var tag=function(x){return '<span class="q">'+esc(x[0])+'</span>'+(x[2]?'<span class="tag">추천</span>':'')};
