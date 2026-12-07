@@ -95,6 +95,13 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
     <div class="card c4"><h2>세부 주제</h2><ol class="rank" id="topic"></ol></div>
     <div class="card c4"><h2>프로젝트</h2><ol class="rank" id="proj"></ol></div>
 
+    <div class="card c4"><h2>질문한 곳</h2><ol class="rank" id="place"></ol></div>
+    <div class="card c8"><h2>보면서 물은 화면</h2><ol class="rank" id="vwhere"></ol></div>
+
+    <div class="card c4"><h2>보던 프로젝트와 물은 내용</h2><ol class="rank" id="match"></ol></div>
+    <div class="card c4"><h2>상세에서 본 단계</h2><ol class="rank" id="vstep"></ol></div>
+    <div class="card c4"><h2>보고 나온 프로젝트</h2><ol class="rank" id="after"></ol></div>
+
     <div class="card c8"><h2>날짜별 질문 수</h2><div class="cols" id="byday"></div><div class="axis" id="dayax"></div></div>
     <div class="card c4"><h2>시간대 <span class="sub">(한국 시간)</span></h2><div class="cols" id="byhour"></div><div class="axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div></div>
 
@@ -105,8 +112,8 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
     <div class="card c12"><h2>답하지 못한 질문</h2><p class="sub" style="margin:-8px 0 12px">허기가 "아직 모른다"고 답했거나 오류가 난 질문입니다. 포트폴리오 자료에 더할 내용을 여기서 고르면 됩니다.</p><div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:140px">분류</th></tr></thead><tbody id="idk"></tbody></table></div></div>
 
     <div class="card c12"><h2>모든 질문</h2>
-      <div class="bar3"><input type="search" id="fq" placeholder="질문 찾기" aria-label="질문 찾기"><select id="fa" aria-label="분류 고르기"><option value="">모든 분류</option></select><select id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 모두</option><option value="1">추천 질문만</option><option value="0">직접 쓴 질문만</option></select><label class="ck"><input type="checkbox" id="ft"> 시험 요청 포함</label></div>
-      <div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:120px">분류</th><th style="width:60px">순서</th><th style="width:70px">결과</th></tr></thead><tbody id="all"></tbody></table></div>
+      <div class="bar3"><input type="search" id="fq" placeholder="질문 찾기" aria-label="질문 찾기"><select id="fa" aria-label="분류 고르기"><option value="">모든 분류</option></select><select id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 모두</option><option value="1">추천 질문만</option><option value="0">직접 쓴 질문만</option></select><select id="fw" aria-label="질문한 곳 고르기"><option value="">모든 곳</option><option value="hero">첫 화면 대화</option><option value="page">프로젝트 목록 옆 창</option><option value="detail">프로젝트 상세 옆 창</option></select><label class="ck"><input type="checkbox" id="ft"> 시험 요청 포함</label></div>
+      <div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:120px">분류</th><th style="width:220px">보던 화면</th><th style="width:60px">순서</th><th style="width:70px">결과</th></tr></thead><tbody id="all"></tbody></table></div>
       <p class="sub" style="margin-top:12px">직접 쓴 질문은 메일 주소 · 전화번호 · 링크를 지운 뒤 저장하고, 30일이 지나면 원문은 지우고 분류만 남깁니다. IP는 저장하지 않습니다.</p>
     </div>
   </div>
@@ -119,6 +126,10 @@ var PROJ={korail:'코레일톡',parallax:'PARALLAX',flo:'플로레터',uuji:'유
 var LANG={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어'};
 var DEV={d:'PC',m:'폰',t:'태블릿',test:'시험 요청'};
 var RES={ok:'답함',idk:'모름',err:'오류',bad:'거절'};
+var PLACE={hero:'첫 화면 대화',page:'프로젝트 목록 옆 창',detail:'프로젝트 상세 옆 창'};
+var STEP={s1:'개요',s2:'문제 정의',s3:'개선안 설계',s4:'검증',s5:'산출물',s6:'회고'};
+function pn(id){return PROJ[id]||id}
+function vwOf(r){return r.place==='hero'?'첫 화면 대화':r.place?(r.vwhere||PLACE[r.place]):''}
 var $=function(i){return document.getElementById(i)};
 var key='',days=7,data=null,topics={};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -142,7 +153,7 @@ function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textConte
 $('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;ls('hg-stats-k',key);load()});
 $('out').addEventListener('click',function(){ls('hg-stats-k',null);key='';$('pw').value='';gate('')});
 document.querySelectorAll('#per .pill[data-d]').forEach(function(b){b.addEventListener('click',function(){days=+b.dataset.d;document.querySelectorAll('#per .pill[data-d]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw()})});
-['fq','fa','fp','ft'].forEach(function(i){$(i).addEventListener(i==='fq'?'input':'change',drawAll)});
+['fq','fa','fp','fw','ft'].forEach(function(i){$(i).addEventListener(i==='fq'?'input':'change',drawAll)});
 $('ft').addEventListener('change',draw);
 function rows(){var now=Date.now()/1000,from=days===1?(function(){var d=kst(now);return now-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds())})():now-days*86400,t=$('ft').checked;return (data||[]).filter(function(r){return r.t>=from&&(t||r.dev!=='test')})}
 function count(a,f){var m={};a.forEach(function(r){var k=f(r);if(k==null||k==='')return;m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(x,y){return y[1]-x[1]})}
@@ -164,6 +175,11 @@ function draw(){
   rank('area',count(q,function(r){return AREA[r.area]||'기타'}),9);
   rank('topic',count(q,function(r){return r.topic?topics[r.topic]||r.topic:''}),10);
   rank('proj',count(q,function(r){return PROJ[r.proj]||''}),6);
+  rank('place',count(q,function(r){return PLACE[r.place]||''}),3);
+  rank('vwhere',count(q.filter(function(r){return r.place&&r.place!=='hero'}),function(r){return r.vwhere||PLACE[r.place]}),10);
+  rank('match',count(q.filter(function(r){return r.place==='detail'}),function(r){var v=pn(r.vproj);return !r.proj?v+' 보며 프로젝트 밖 질문':r.proj===r.vproj?v+' 보며 같은 프로젝트 질문':v+' 보며 '+pn(r.proj)+' 질문'}),8);
+  rank('vstep',count(q.filter(function(r){return r.place==='detail'}),function(r){var s=(r.vstep||'').split(',').filter(Boolean).sort();return pn(r.vproj)+' · '+(s.length?s.length+'단계 봄 (끝 '+(STEP[s[s.length-1]]||s[s.length-1])+')':'단계 기록 없음')}),8);
+  rank('after',count(q.filter(function(r){return r.place&&r.place!=='detail'}),function(r){var s=(r.seen||'').split(',').filter(Boolean);return s.length?pn(s[s.length-1])+' 보고 나와서':'프로젝트 열기 전'}),8);
   var nd=days===1?1:days,now=Date.now()/1000,today=Math.floor((now+9*3600)/86400),dv=[],dl=[];
   for(var i=nd-1;i>=0;i--){var d=today-i;dv.push(a.filter(function(r){return Math.floor((r.t+9*3600)/86400)===d}).length);var dd=new Date(d*86400000);dl.push((dd.getUTCMonth()+1)+'.'+dd.getUTCDate())}
   cols('byday',dv,dl);$('dayax').innerHTML='<span>'+dl[0]+'</span><span>'+dl[dl.length-1]+'</span>';
@@ -177,9 +193,9 @@ function draw(){
 }
 function fillSel(){var s=$('fa'),v=s.value;s.innerHTML='<option value="">모든 분류</option>'+Object.keys(AREA).map(function(k){return '<option value="'+k+'">'+AREA[k]+'</option>'}).join('');s.value=v}
 function drawAll(){
-  if(!data)return;var f=$('fq').value.trim().toLowerCase(),fa=$('fa').value,fp=$('fp').value;
-  var a=rows().filter(function(r){return (!f||(r.q||'').toLowerCase().indexOf(f)>=0)&&(!fa||r.area===fa)&&(fp===''||String(r.pre)===fp)});
-  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td>'+(r.q?esc(r.q):'<span class="sub">(30일 지나 지움 · '+r.len+'자)</span>')+(r.pre?' <span class="tag">추천</span>':'')+'</td><td class="num">'+esc(catOf(r))+'</td><td class="num">'+r.turn+'번째</td><td class="num'+(r.res==='idk'||r.res==='err'?' idk':'')+'">'+(RES[r.res]||r.res)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">아직 기록이 없어요</td></tr>';
+  if(!data)return;var f=$('fq').value.trim().toLowerCase(),fa=$('fa').value,fp=$('fp').value,fw=$('fw').value;
+  var a=rows().filter(function(r){return (!f||(r.q||'').toLowerCase().indexOf(f)>=0)&&(!fa||r.area===fa)&&(fp===''||String(r.pre)===fp)&&(!fw||r.place===fw)});
+  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td>'+(r.q?esc(r.q):'<span class="sub">(30일 지나 지움 · '+r.len+'자)</span>')+(r.pre?' <span class="tag">추천</span>':'')+'</td><td class="num">'+esc(catOf(r))+'</td><td class="num">'+(esc(vwOf(r))||'<span class="sub">기록 전</span>')+'</td><td class="num">'+r.turn+'번째</td><td class="num'+(r.res==='idk'||r.res==='err'?' idk':'')+'">'+(RES[r.res]||r.res)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">아직 기록이 없어요</td></tr>';
 }
 var tip=$('tip');document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px';tip.style.opacity=1});
 key=ls('hg-stats-k')||'';if(key)load();else gate('');
