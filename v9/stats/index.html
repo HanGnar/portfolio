@@ -39,6 +39,7 @@ h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 0 14px}
 .rank .b{height:6px;border-radius:3px;background:var(--bar2);margin-top:5px;overflow:hidden}
 .rank .b i{display:block;height:100%;background:var(--bar);border-radius:3px}
 .rank .c{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hrow .pill{font-size:13px;padding:6px 14px}
 .tag{flex:none;font-size:11px;color:var(--ink2);background:var(--chip);border-radius:999px;padding:1px 7px}
 .cols{display:flex;align-items:flex-end;gap:2px;height:140px;position:relative}
 .cols div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:1px;position:relative}
@@ -88,12 +89,11 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
     <div class="card tile c3"><div class="k">한 사람이 묻는 질문 수</div><div class="v" id="k3">-</div><div class="d" id="k3d"></div></div>
     <div class="card tile c3"><div class="k">답하지 못한 질문</div><div class="v" id="k4">-</div><div class="d" id="k4d"></div></div>
 
-    <div class="card c7"><h2>가장 많이 한 질문</h2><ol class="rank" id="topq"></ol></div>
+    <div class="card c7"><div class="hrow"><h2>가장 많이 한 질문 유형</h2><button class="pill" id="topn" aria-expanded="false">50위까지 보기</button></div><ol class="rank" id="topq"></ol></div>
     <div class="card c5"><h2>첫 질문으로 많이 한 것</h2><ol class="rank" id="firstq"></ol></div>
 
-    <div class="card c4"><h2>분류</h2><ol class="rank" id="area"></ol></div>
-    <div class="card c4"><h2>세부 주제</h2><ol class="rank" id="topic"></ol></div>
-    <div class="card c4"><h2>프로젝트</h2><ol class="rank" id="proj"></ol></div>
+    <div class="card c6"><h2>분류</h2><ol class="rank" id="area"></ol></div>
+    <div class="card c6"><h2>프로젝트</h2><ol class="rank" id="proj"></ol></div>
 
     <div class="card c4"><h2>질문한 곳</h2><ol class="rank" id="place"></ol></div>
     <div class="card c8"><h2>보면서 물은 화면</h2><ol class="rank" id="vwhere"></ol></div>
@@ -131,7 +131,7 @@ var STEP={s1:'개요',s2:'문제 정의',s3:'개선안 설계',s4:'검증',s5:'�
 function pn(id){return PROJ[id]||id}
 function vwOf(r){return r.place==='hero'?'첫 화면 대화':r.place?(r.vwhere||PLACE[r.place]):''}
 var $=function(i){return document.getElementById(i)};
-var key='',days=7,data=null,topics={};
+var key='',days=7,data=null,topics={},topN=10;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function kst(t){return new Date((t+9*3600)*1000)}
@@ -155,6 +155,7 @@ $('out').addEventListener('click',function(){ls('hg-stats-k',null);key='';$('pw'
 document.querySelectorAll('#per .pill[data-d]').forEach(function(b){b.addEventListener('click',function(){days=+b.dataset.d;document.querySelectorAll('#per .pill[data-d]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw()})});
 ['fq','fa','fp','fw','ft'].forEach(function(i){$(i).addEventListener(i==='fq'?'input':'change',drawAll)});
 $('ft').addEventListener('change',draw);
+$('topn').addEventListener('click',function(){topN=topN>10?10:50;draw()});
 function rows(){var now=Date.now()/1000,from=days===1?(function(){var d=kst(now);return now-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds())})():now-days*86400,t=$('ft').checked;return (data||[]).filter(function(r){return r.t>=from&&(t||r.dev!=='test')})}
 function count(a,f){var m={};a.forEach(function(r){var k=f(r);if(k==null||k==='')return;m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(x,y){return y[1]-x[1]})}
 function rank(el,list,n,lab){var top=list.slice(0,n),mx=top.length?top[0][1]:1;$(el).innerHTML=top.length?top.map(function(x,i){return '<li><span class="n">'+(i+1)+'</span><div class="t"><div class="lab">'+(lab?lab(x):'<span class="q">'+esc(x[0])+'</span>')+'</div><div class="b"><i style="width:'+(x[1]/mx*100).toFixed(1)+'%"></i></div></div><span class="c">'+x[1]+'</span></li>'}).join(''):'<li class="empty">아직 기록이 없어요</li>'}
@@ -169,11 +170,12 @@ function draw(){
   var byq={};a.forEach(function(r){var k=r.q?r.q.toLowerCase().replace(/[\s?？!！.。~,]+/g,''):'';if(!k)return;(byq[k]=byq[k]||{t:r.q,n:0,pre:r.pre}).n++});
   var tq=Object.keys(byq).map(function(k){return [byq[k].t,byq[k].n,byq[k].pre]}).sort(function(x,y){return y[1]-x[1]});
   var tag=function(x){return '<span class="q">'+esc(x[0])+'</span>'+(x[2]?'<span class="tag">추천</span>':'')};
-  rank('topq',tq,15,tag);
+  var cl=count(q,catOf);
+  $('topn').hidden=cl.length<=10;$('topn').textContent=topN>10?'10위까지 보기':'50위까지 보기';$('topn').setAttribute('aria-expanded',topN>10);
+  rank('topq',cl,topN);
   var fb={};a.filter(function(r){return r.turn===1&&r.q}).forEach(function(r){var k=r.q.toLowerCase().replace(/[\s?？!！.。~,]+/g,'');(fb[k]=fb[k]||{t:r.q,n:0,pre:r.pre}).n++});
   rank('firstq',Object.keys(fb).map(function(k){return [fb[k].t,fb[k].n,fb[k].pre]}).sort(function(x,y){return y[1]-x[1]}),10,tag);
   rank('area',count(q,function(r){return AREA[r.area]||'기타'}),9);
-  rank('topic',count(q,function(r){return r.topic?topics[r.topic]||r.topic:''}),10);
   rank('proj',count(q,function(r){return PROJ[r.proj]||''}),6);
   rank('place',count(q,function(r){return PLACE[r.place]||''}),3);
   rank('vwhere',count(q.filter(function(r){return r.place&&r.place!=='hero'}),function(r){return r.vwhere||PLACE[r.place]}),10);
