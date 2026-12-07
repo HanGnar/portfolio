@@ -7839,7 +7839,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var quick = function () { if (R2.classList.contains('m-hugi-morph')) { btnRound(false); R2.classList.remove('m-hugi-morph'); } R2.classList.remove('hgb-fly'); R2.classList.toggle('m-hugi-out', open); panPush(open, true); };
     if (instant || RM || less || !el.animate) { quick(); return; }
     var tr = panel.style.transition, tf = panel.style.transform;   // 대화 창이 다 나온 자리에서 허기 칸을 잰다
-    panel.style.transition = 'none'; panel.style.transform = 'none'; var sr = slot.getBoundingClientRect(), fin = chA.getBoundingClientRect(); panel.style.transform = tf;   // fin = 창 자리에 앉은 허기의 실제 모습(HG-SIDENAV2 크기 · 위치 포함) void panel.offsetWidth; panel.style.transition = tr;
+    panel.style.transition = 'none'; panel.style.transform = 'none'; var sr = slot.getBoundingClientRect(), fin = chA.getBoundingClientRect(); panel.style.transform = tf; void panel.offsetWidth; panel.style.transition = tr;   // fin = 창 자리에 앉은 허기의 실제 모습(HG-SIDENAV2 크기 · 위치 포함) · 12-08 HG-PANTR: 사용자 "세부 페이지에서 허기 버튼 누를 때 … 끊어져 보이는데 … 원래 하던 것처럼" — fb8b837에서 뒤 두 문장이 주석 안으로 들어가 창 transition이 'none'으로 남음 → 창이 미끄러져 나오지 않고 한 번에 떠서, 그 뒤에 줄어드는 본문과 따로 놂. 문장을 주석 앞으로 되돌림
     var a;
     if (open) a = vb.getBoundingClientRect();
     else if (panHome && panHome.w === innerWidth) a = panHome.r;   // 닫기: 내비 줄 · 버튼 자리가 다 돌아온 뒤의 버튼 자리로 날아감
