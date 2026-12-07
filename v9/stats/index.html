@@ -71,7 +71,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
 <div class="wrap" id="gate" hidden>
   <div class="gate">
     <h1>방문 기록</h1>
-    <p class="sub">한정민 님만 보는 화면입니다. Cloudflare에 넣은 비밀번호(STATS_KEY)를 입력하세요.</p>
+    <p class="sub">관리자 전용 · 비밀번호 입력</p>
     <form id="gf"><input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호"><button class="pill" aria-pressed="true">열기</button></form>
     <div class="err" id="gerr"></div>
   </div>
@@ -85,47 +85,48 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
   </div>
   <div class="grid">
     <div class="card tile c3"><div class="k">질문 수</div><div class="v" id="k1">-</div><div class="d" id="k1d"></div></div>
-    <div class="card tile c3"><div class="k">방문자 수</div><div class="v" id="k2">-</div><div class="d">하루 단위로 센 사람 수</div></div>
-    <div class="card tile c3"><div class="k">한 사람이 묻는 질문 수</div><div class="v" id="k3">-</div><div class="d" id="k3d"></div></div>
-    <div class="card tile c3"><div class="k">답하지 못한 질문</div><div class="v" id="k4">-</div><div class="d" id="k4d"></div></div>
+    <div class="card tile c3"><div class="k">방문자 수</div><div class="v" id="k2">-</div><div class="d">하루 기준 집계</div></div>
+    <div class="card tile c3"><div class="k">1인당 질문 수</div><div class="v" id="k3">-</div><div class="d" id="k3d"></div></div>
+    <div class="card tile c3"><div class="k">답변 실패 질문</div><div class="v" id="k4">-</div><div class="d" id="k4d"></div></div>
 
-    <div class="card c7"><div class="hrow"><h2>가장 많이 한 질문 유형</h2><button class="pill" id="topn" aria-expanded="false">50위까지 보기</button></div><ol class="rank" id="topq"></ol></div>
-    <div class="card c5"><h2>첫 질문으로 많이 한 것</h2><ol class="rank" id="firstq"></ol></div>
+    <div class="card c7"><div class="hrow"><h2>질문 유형 순위</h2><button class="pill" id="topn" aria-expanded="false">50위까지</button></div><ol class="rank" id="topq"></ol></div>
+    <div class="card c5"><h2>첫 질문 순위</h2><ol class="rank" id="firstq"></ol></div>
 
     <div class="card c6"><h2>분류</h2><ol class="rank" id="area"></ol></div>
     <div class="card c6"><h2>프로젝트</h2><ol class="rank" id="proj"></ol></div>
 
     <div class="card c4"><h2>질문한 곳</h2><ol class="rank" id="place"></ol></div>
-    <div class="card c8"><h2>보면서 물은 화면</h2><ol class="rank" id="vwhere"></ol></div>
+    <div class="card c8"><h2>질문 당시 보던 화면</h2><ol class="rank" id="vwhere"></ol></div>
 
-    <div class="card c4"><h2>보던 프로젝트와 물은 내용</h2><ol class="rank" id="match"></ol></div>
-    <div class="card c4"><h2>상세에서 본 단계</h2><ol class="rank" id="vstep"></ol></div>
-    <div class="card c4"><h2>보고 나온 프로젝트</h2><ol class="rank" id="after"></ol></div>
+    <div class="card c4"><h2>보던 프로젝트 · 질문한 프로젝트</h2><ol class="rank" id="match"></ol></div>
+    <div class="card c4"><h2>상세 페이지 열람 단계</h2><ol class="rank" id="vstep"></ol></div>
+    <div class="card c4"><h2>질문 직전 본 프로젝트</h2><ol class="rank" id="after"></ol></div>
 
     <div class="card c8"><h2>날짜별 질문 수</h2><div class="cols" id="byday"></div><div class="axis" id="dayax"></div></div>
     <div class="card c4"><h2>시간대 <span class="sub">(한국 시간)</span></h2><div class="cols" id="byhour"></div><div class="axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div></div>
 
     <div class="card c4"><h2>언어</h2><div class="mini" id="lang"></div></div>
     <div class="card c4"><h2>나라</h2><div class="mini" id="cc"></div></div>
-    <div class="card c4"><h2>기기 · 답 걸린 시간</h2><div class="mini" id="dev"></div></div>
+    <div class="card c4"><h2>기기 · 응답 시간</h2><div class="mini" id="dev"></div></div>
 
-    <div class="card c12"><h2>답하지 못한 질문</h2><p class="sub" style="margin:-8px 0 12px">허기가 "아직 모른다"고 답했거나 오류가 난 질문입니다. 포트폴리오 자료에 더할 내용을 여기서 고르면 됩니다.</p><div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:140px">분류</th></tr></thead><tbody id="idk"></tbody></table></div></div>
+    <div class="card c12"><h2>답변 실패 질문</h2><p class="sub" style="margin:-8px 0 12px">허기가 모른다고 답하거나 오류가 난 질문</p><div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:140px">분류</th></tr></thead><tbody id="idk"></tbody></table></div></div>
 
     <div class="card c12"><h2>모든 질문</h2>
-      <div class="bar3"><input type="search" id="fq" placeholder="질문 찾기" aria-label="질문 찾기"><select id="fa" aria-label="분류 고르기"><option value="">모든 분류</option></select><select id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 모두</option><option value="1">추천 질문만</option><option value="0">직접 쓴 질문만</option></select><select id="fw" aria-label="질문한 곳 고르기"><option value="">모든 곳</option><option value="hero">첫 화면 대화</option><option value="page">프로젝트 목록 옆 창</option><option value="detail">프로젝트 상세 옆 창</option></select><label class="ck"><input type="checkbox" id="ft"> 시험 요청 포함</label></div>
+      <div class="bar3"><input type="search" id="fq" placeholder="질문 검색" aria-label="질문 검색"><select id="fa" aria-label="분류 고르기"><option value="">모든 분류</option></select><select id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 모두</option><option value="1">추천 질문만</option><option value="0">직접 쓴 질문만</option></select><select id="fw" aria-label="질문한 곳 고르기"><option value="">모든 곳</option><option value="hero">첫 화면 대화</option><option value="page">프로젝트 목록 옆 창</option><option value="detail">프로젝트 상세 옆 창</option></select><label class="ck"><input type="checkbox" id="ft"> 시험 요청 포함</label></div>
       <div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:120px">분류</th><th style="width:220px">보던 화면</th><th style="width:60px">순서</th><th style="width:70px">결과</th></tr></thead><tbody id="all"></tbody></table></div>
-      <p class="sub" style="margin-top:12px">직접 쓴 질문은 메일 주소 · 전화번호 · 링크를 지운 뒤 저장하고, 30일이 지나면 원문은 지우고 분류만 남깁니다. IP는 저장하지 않습니다.</p>
+      <p class="sub" style="margin-top:12px">직접 쓴 질문: 메일 주소 · 전화번호 · 링크 삭제 후 저장 · 30일 후 원문 삭제(분류 유지) · IP 저장 안 함</p>
     </div>
   </div>
 </div>
 <script>
 (function(){
 var API='https://hungry-ai.publichk03.workers.dev/stats';
-var AREA={project:'프로젝트',method:'일하는 방식',person:'한정민 사람',career:'이력 · 채용',hugi:'허기 자체',posting:'채용 공고 · 첨부',mail:'메일 쓰기',web:'일반 지식 · 회사',etc:'기타'};
+var AREA={project:'프로젝트',method:'일하는 방식',person:'인물 · 성향',career:'이력 · 채용',hugi:'허기 관련',posting:'채용 공고 · 첨부',mail:'메일 쓰기',web:'일반 지식 · 회사',etc:'기타'};
 var PROJ={korail:'코레일톡',parallax:'PARALLAX',flo:'플로레터',uuji:'유지',lotte:'롯데시네마'};
 var LANG={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어'};
 var DEV={d:'PC',m:'폰',t:'태블릿',test:'시험 요청'};
-var RES={ok:'답함',idk:'모름',err:'오류',bad:'거절'};
+var RES={ok:'답변',idk:'모름',err:'오류',bad:'거절'};
+var LBL={'korail-d-switch':'코레일톡 개선 기능 변경 이유','s-korail':'코레일톡 담당 업무 · 아쉬운 점','s-worry':'가장 오래 고민한 문제','s-weak':'약점','s-outside':'학교 밖 학습','s-goal':'희망 직무','s-remember':'지향하는 모습','s-off':'취미 · 관심사','s-turn':'관점 전환 계기(현대차 UX 스튜디오)','s-detail':'중시하는 디테일','ai-view':'AI 활용 방식','s-ai':'AI 협업 원칙','methods':'기획 방법론','s-team':'협업 방식','s-busy':'시간 부족 대응','s-learn':'새 분야 학습 방식','s-change':'관점 변화 사례(AI 가이드)','s-done':'완료 기준','s-explain':'설명 방식','s-never':'지양하는 방식','s-plan':'계획 변경 대응','s-portfolio':'포트폴리오 구성 기준','work':'실무 경험','x-make':'사이트 · 허기 제작 방법','x-proj':'전체 프로젝트 문의','x-offer':'협업 제안','x-work':'경험 · 업적','x-play':'장난 · 허기 시험','x-life':'일상 · 잡담'};
 var PLACE={hero:'첫 화면 대화',page:'프로젝트 목록 옆 창',detail:'프로젝트 상세 옆 창'};
 var STEP={s1:'개요',s2:'문제 정의',s3:'개선안 설계',s4:'검증',s5:'산출물',s6:'회고'};
 function pn(id){return PROJ[id]||id}
@@ -140,14 +141,14 @@ function catOf(r){return r.topic&&topics[r.topic]?topics[r.topic]:(AREA[r.area]|
 function load(){
   $('upd').textContent='불러오는 중…';
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
-    if(x.s===403){ls('hg-stats-k',null);gate('비밀번호가 맞지 않아요.');return}
-    if(x.s===503){gate('서버에 비밀번호(STATS_KEY)가 아직 없어요.');return}
-    if(x.s===429){gate(x.j&&x.j.err==='lock'?'오늘 비밀번호가 여러 번 틀려 잠겼어요. 내일 다시 열려요.':'너무 자주 열었어요. 1분 뒤에 다시 해 주세요.');return}
-    if(!x.j||!x.j.rows){gate('불러오지 못했어요. 잠시 뒤 다시 해 주세요.');return}
-    data=x.j.rows;topics=x.j.topics||{};$('gate').hidden=true;$('app').hidden=false;
-    $('upd').textContent='마지막으로 불러온 때 '+dstr(x.j.now)+' · 최근 90일 '+data.length+'줄';
+    if(x.s===403){ls('hg-stats-k',null);gate('비밀번호 불일치');return}
+    if(x.s===503){gate('서버 비밀번호(STATS_KEY) 미설정');return}
+    if(x.s===429){gate(x.j&&x.j.err==='lock'?'비밀번호 오류 횟수 초과 · 내일 잠금 해제':'요청 횟수 초과 · 1분 후 다시 시도');return}
+    if(!x.j||!x.j.rows){gate('불러오기 실패 · 잠시 후 다시 시도');return}
+    data=x.j.rows;topics=Object.assign(x.j.topics||{},LBL);$('gate').hidden=true;$('app').hidden=false;
+    $('upd').textContent='최종 갱신 '+dstr(x.j.now)+' · 최근 90일 '+data.length+'줄';
     fillSel();draw();
-  }).catch(function(){gate('서버에 닿지 못했어요.')});
+  }).catch(function(){gate('서버 연결 실패')});
 }
 function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=m||'';setTimeout(function(){$('pw').focus()},50)}
 $('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;ls('hg-stats-k',key);load()});
@@ -158,20 +159,20 @@ $('ft').addEventListener('change',draw);
 $('topn').addEventListener('click',function(){topN=topN>10?10:50;draw()});
 function rows(){var now=Date.now()/1000,from=days===1?(function(){var d=kst(now);return now-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds())})():now-days*86400,t=$('ft').checked;return (data||[]).filter(function(r){return r.t>=from&&(t||r.dev!=='test')})}
 function count(a,f){var m={};a.forEach(function(r){var k=f(r);if(k==null||k==='')return;m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(x,y){return y[1]-x[1]})}
-function rank(el,list,n,lab){var top=list.slice(0,n),mx=top.length?top[0][1]:1;$(el).innerHTML=top.length?top.map(function(x,i){return '<li><span class="n">'+(i+1)+'</span><div class="t"><div class="lab">'+(lab?lab(x):'<span class="q">'+esc(x[0])+'</span>')+'</div><div class="b"><i style="width:'+(x[1]/mx*100).toFixed(1)+'%"></i></div></div><span class="c">'+x[1]+'</span></li>'}).join(''):'<li class="empty">아직 기록이 없어요</li>'}
-function mini(el,list){$(el).innerHTML=list.length?list.map(function(x){return '<span>'+esc(x[0])+'</span><span>'+x[1]+'</span>'}).join(''):'<span class="empty">아직 기록이 없어요</span>'}
+function rank(el,list,n,lab){var top=list.slice(0,n),mx=top.length?top[0][1]:1;$(el).innerHTML=top.length?top.map(function(x,i){return '<li><span class="n">'+(i+1)+'</span><div class="t"><div class="lab">'+(lab?lab(x):'<span class="q">'+esc(x[0])+'</span>')+'</div><div class="b"><i style="width:'+(x[1]/mx*100).toFixed(1)+'%"></i></div></div><span class="c">'+x[1]+'</span></li>'}).join(''):'<li class="empty">기록 없음</li>'}
+function mini(el,list){$(el).innerHTML=list.length?list.map(function(x){return '<span>'+esc(x[0])+'</span><span>'+x[1]+'</span>'}).join(''):'<span class="empty">기록 없음</span>'}
 function cols(el,vals,labs){var mx=Math.max.apply(null,vals.concat([1]));$(el).innerHTML=vals.map(function(v,i){return '<div class="'+(v?'':'z')+'" style="height:'+(v?Math.max(3,v/mx*100):1)+'%" data-tip="'+esc(labs[i]+' · '+v+'개')+'"></div>'}).join('')}
 function draw(){
   if(!data)return;var a=rows(),q=a.filter(function(r){return r.res!=='bad'});
   var vis=new Set(a.map(function(r){return Math.floor((r.t+9*3600)/86400)+r.v})).size;
   $('k1').textContent=a.length;$('k1d').textContent='추천 질문 '+a.filter(function(r){return r.pre}).length+' · 직접 쓴 질문 '+a.filter(function(r){return !r.pre}).length;
-  $('k2').textContent=vis;$('k3').textContent=vis?(a.length/vis).toFixed(1):'-';$('k3d').textContent='이어서 물은 질문 '+a.filter(function(r){return r.turn>1}).length+'개';
+  $('k2').textContent=vis;$('k3').textContent=vis?(a.length/vis).toFixed(1):'-';$('k3d').textContent='두 번째 이후 질문 '+a.filter(function(r){return r.turn>1}).length+'개';
   var idk=a.filter(function(r){return r.res==='idk'||r.res==='err'});$('k4').textContent=idk.length;$('k4d').textContent=a.length?Math.round(idk.length/a.length*100)+'% · 거절 '+a.filter(function(r){return r.res==='bad'}).length+'개':'';
   var byq={};a.forEach(function(r){var k=r.q?r.q.toLowerCase().replace(/[\s?？!！.。~,]+/g,''):'';if(!k)return;(byq[k]=byq[k]||{t:r.q,n:0,pre:r.pre}).n++});
   var tq=Object.keys(byq).map(function(k){return [byq[k].t,byq[k].n,byq[k].pre]}).sort(function(x,y){return y[1]-x[1]});
   var tag=function(x){return '<span class="q">'+esc(x[0])+'</span>'+(x[2]?'<span class="tag">추천</span>':'')};
   var cl=count(q,catOf);
-  $('topn').hidden=cl.length<=10;$('topn').textContent=topN>10?'10위까지 보기':'50위까지 보기';$('topn').setAttribute('aria-expanded',topN>10);
+  $('topn').hidden=cl.length<=10;$('topn').textContent=topN>10?'10위까지':'50위까지';$('topn').setAttribute('aria-expanded',topN>10);
   rank('topq',cl,topN);
   var fb={};a.filter(function(r){return r.turn===1&&r.q}).forEach(function(r){var k=r.q.toLowerCase().replace(/[\s?？!！.。~,]+/g,'');(fb[k]=fb[k]||{t:r.q,n:0,pre:r.pre}).n++});
   rank('firstq',Object.keys(fb).map(function(k){return [fb[k].t,fb[k].n,fb[k].pre]}).sort(function(x,y){return y[1]-x[1]}),10,tag);
@@ -179,9 +180,9 @@ function draw(){
   rank('proj',count(q,function(r){return PROJ[r.proj]||''}),6);
   rank('place',count(q,function(r){return PLACE[r.place]||''}),3);
   rank('vwhere',count(q.filter(function(r){return r.place&&r.place!=='hero'}),function(r){return r.vwhere||PLACE[r.place]}),10);
-  rank('match',count(q.filter(function(r){return r.place==='detail'}),function(r){var v=pn(r.vproj);return !r.proj?v+' 보며 프로젝트 밖 질문':r.proj===r.vproj?v+' 보며 같은 프로젝트 질문':v+' 보며 '+pn(r.proj)+' 질문'}),8);
-  rank('vstep',count(q.filter(function(r){return r.place==='detail'}),function(r){var s=(r.vstep||'').split(',').filter(Boolean).sort();return pn(r.vproj)+' · '+(s.length?s.length+'단계 봄 (끝 '+(STEP[s[s.length-1]]||s[s.length-1])+')':'단계 기록 없음')}),8);
-  rank('after',count(q.filter(function(r){return r.place&&r.place!=='detail'}),function(r){var s=(r.seen||'').split(',').filter(Boolean);return s.length?pn(s[s.length-1])+' 보고 나와서':'프로젝트 열기 전'}),8);
+  rank('match',count(q.filter(function(r){return r.place==='detail'}),function(r){var v=pn(r.vproj);return !r.proj?v+' 상세 → 프로젝트 외 질문':r.proj===r.vproj?v+' 상세 → 같은 프로젝트 질문':v+' 상세 → '+pn(r.proj)+' 질문'}),8);
+  rank('vstep',count(q.filter(function(r){return r.place==='detail'}),function(r){var s=(r.vstep||'').split(',').filter(Boolean).sort();return pn(r.vproj)+' · '+(s.length?s.length+'단계 열람 · 마지막 '+(STEP[s[s.length-1]]||s[s.length-1])+'':'단계 기록 없음')}),8);
+  rank('after',count(q.filter(function(r){return r.place&&r.place!=='detail'}),function(r){var s=(r.seen||'').split(',').filter(Boolean);return s.length?pn(s[s.length-1])+' 상세 열람 후':'프로젝트 열람 전'}),8);
   var nd=days===1?1:days,now=Date.now()/1000,today=Math.floor((now+9*3600)/86400),dv=[],dl=[];
   for(var i=nd-1;i>=0;i--){var d=today-i;dv.push(a.filter(function(r){return Math.floor((r.t+9*3600)/86400)===d}).length);var dd=new Date(d*86400000);dl.push((dd.getUTCMonth()+1)+'.'+dd.getUTCDate())}
   cols('byday',dv,dl);$('dayax').innerHTML='<span>'+dl[0]+'</span><span>'+dl[dl.length-1]+'</span>';
@@ -189,15 +190,15 @@ function draw(){
   mini('lang',count(a,function(r){return LANG[r.lang]||r.lang}));
   mini('cc',count(a,function(r){return r.cc||'알 수 없음'}).slice(0,10));
   var ms=a.filter(function(r){return r.ms>0&&r.res!=='bad'}).map(function(r){return r.ms}).sort(function(x,y){return x-y});
-  mini('dev',count(a,function(r){return DEV[r.dev]||r.dev}).concat(ms.length?[['답 시간 가운데값',(ms[Math.floor(ms.length/2)]/1000).toFixed(1)+'초']]:[]));
-  $('idk').innerHTML=idk.length?idk.slice(0,200).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td class="idk">'+(r.q?esc(r.q):'<span class="sub">(30일 지나 지움 · '+r.len+'자)</span>')+'</td><td class="num">'+esc(catOf(r))+'</td></tr>'}).join(''):'<tr><td colspan="3" class="empty">아직 없어요</td></tr>';
+  mini('dev',count(a,function(r){return DEV[r.dev]||r.dev}).concat(ms.length?[['응답 시간 중앙값',(ms[Math.floor(ms.length/2)]/1000).toFixed(1)+'초']]:[]));
+  $('idk').innerHTML=idk.length?idk.slice(0,200).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td class="idk">'+(r.q?esc(r.q):'<span class="sub">(원문 삭제 · 30일 경과 · '+r.len+'자)</span>')+'</td><td class="num">'+esc(catOf(r))+'</td></tr>'}).join(''):'<tr><td colspan="3" class="empty">없음</td></tr>';
   drawAll();
 }
 function fillSel(){var s=$('fa'),v=s.value;s.innerHTML='<option value="">모든 분류</option>'+Object.keys(AREA).map(function(k){return '<option value="'+k+'">'+AREA[k]+'</option>'}).join('');s.value=v}
 function drawAll(){
   if(!data)return;var f=$('fq').value.trim().toLowerCase(),fa=$('fa').value,fp=$('fp').value,fw=$('fw').value;
   var a=rows().filter(function(r){return (!f||(r.q||'').toLowerCase().indexOf(f)>=0)&&(!fa||r.area===fa)&&(fp===''||String(r.pre)===fp)&&(!fw||r.place===fw)});
-  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td>'+(r.q?esc(r.q):'<span class="sub">(30일 지나 지움 · '+r.len+'자)</span>')+(r.pre?' <span class="tag">추천</span>':'')+'</td><td class="num">'+esc(catOf(r))+'</td><td class="num">'+(esc(vwOf(r))||'<span class="sub">기록 전</span>')+'</td><td class="num">'+r.turn+'번째</td><td class="num'+(r.res==='idk'||r.res==='err'?' idk':'')+'">'+(RES[r.res]||r.res)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">아직 기록이 없어요</td></tr>';
+  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){return '<tr><td class="num">'+dstr(r.t)+'</td><td>'+(r.q?esc(r.q):'<span class="sub">(원문 삭제 · 30일 경과 · '+r.len+'자)</span>')+(r.pre?' <span class="tag">추천</span>':'')+'</td><td class="num">'+esc(catOf(r))+'</td><td class="num">'+(esc(vwOf(r))||'<span class="sub">기록 전</span>')+'</td><td class="num">'+r.turn+'번째</td><td class="num'+(r.res==='idk'||r.res==='err'?' idk':'')+'">'+(RES[r.res]||r.res)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">기록 없음</td></tr>';
 }
 var tip=$('tip');document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px';tip.style.opacity=1});
 key=ls('hg-stats-k')||'';if(key)load();else gate('');
