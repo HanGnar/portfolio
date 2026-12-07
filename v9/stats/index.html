@@ -31,29 +31,32 @@ h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 0 14px}
 .tile .v{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}
 .tile .d{color:var(--ink3);font-size:12px}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.rank li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center}
+.rank li{display:grid;grid-template-columns:22px minmax(0,1fr) 40px;gap:10px;align-items:center}
 .rank .n{color:var(--ink3);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
 .rank .t{min-width:0}
-.rank .lab{display:flex;gap:6px;align-items:baseline;min-width:0}
+.rank .lab{display:flex;gap:6px;align-items:center;min-width:0;height:22px}
 .rank .lab span.q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank .b{height:6px;border-radius:3px;background:var(--bar2);margin-top:5px;overflow:hidden}
+.rank .b{height:6px;border-radius:3px;background:var(--bar2);margin-top:6px;overflow:hidden}
 .rank .b i{display:block;height:100%;background:var(--bar);border-radius:3px}
-.rank .c{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
-.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hrow .pill{font-size:13px;padding:6px 14px}
-.tag{flex:none;font-size:11px;color:var(--ink2);background:var(--chip);border-radius:999px;padding:1px 7px}
+.rank .c{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.hrow h2{margin:0}.hrow .pill{font-size:13px;padding:6px 14px;flex:none}
+.tag{flex:none;font-size:11px;line-height:16px;color:var(--ink2);background:var(--chip);border-radius:999px;padding:0 7px}
 .cols{display:flex;align-items:flex-end;gap:2px;height:140px;position:relative}
 .cols div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:1px;position:relative}
 .cols div.z{background:var(--bar2)}
 .cols div:hover{opacity:.7}
 .axis{display:flex;justify-content:space-between;color:var(--ink3);font-size:11px;margin-top:6px}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--ink2);font-weight:500;font-size:12px;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
-td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td.num{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;min-width:720px}
+th{text-align:left;color:var(--ink2);font-weight:500;font-size:12px;padding:0 16px 8px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+td{padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td.num{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th:last-child,td:last-child{padding-right:0}
 .scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
-.bar3{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-input[type=search],input[type=password],select{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:0;border-radius:12px;padding:9px 14px;outline:none}
+.bar3{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input[type=search],input[type=password],select{font:inherit;font-size:14px;color:var(--ink);background-color:var(--chip);border:0;border-radius:12px;height:40px;padding:0 14px;outline:none}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2386868B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}
 input:focus-visible,select:focus-visible,.pill:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
 .gate{max-width:380px;margin:18vh auto 0;text-align:center}
 .gate form{display:flex;gap:8px;margin-top:20px}
@@ -61,7 +64,7 @@ input:focus-visible,select:focus-visible,.pill:focus-visible{outline:2px solid v
 .err{color:var(--warn);font-size:13px;min-height:20px;margin-top:10px}
 .empty{color:var(--ink3);font-size:14px;padding:12px 0}
 .idk{color:var(--warn)}
-label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+label.ck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);height:40px;padding:0 4px;cursor:pointer}
 .mini{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
 .mini span:nth-child(even){font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
 </style>
@@ -109,11 +112,11 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2
     <div class="card c4"><h2>나라</h2><div class="mini" id="cc"></div></div>
     <div class="card c4"><h2>기기 · 응답 시간</h2><div class="mini" id="dev"></div></div>
 
-    <div class="card c12"><h2>답변 실패 질문</h2><p class="sub" style="margin:-8px 0 12px">허기가 모른다고 답하거나 오류가 난 질문</p><div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:140px">분류</th></tr></thead><tbody id="idk"></tbody></table></div></div>
+    <div class="card c12"><h2>답변 실패 질문</h2><p class="sub" style="margin:-8px 0 12px">허기가 모른다고 답하거나 오류가 난 질문</p><div class="scroll"><table><thead><tr><th style="width:110px">언제</th><th>질문</th><th style="width:190px">분류</th></tr></thead><tbody id="idk"></tbody></table></div></div>
 
     <div class="card c12"><h2>모든 질문</h2>
       <div class="bar3"><input type="search" id="fq" placeholder="질문 검색" aria-label="질문 검색"><select id="fa" aria-label="분류 고르기"><option value="">모든 분류</option></select><select id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 모두</option><option value="1">추천 질문만</option><option value="0">직접 쓴 질문만</option></select><select id="fw" aria-label="질문한 곳 고르기"><option value="">모든 곳</option><option value="hero">첫 화면 대화</option><option value="page">프로젝트 목록 옆 창</option><option value="detail">프로젝트 상세 옆 창</option></select><label class="ck"><input type="checkbox" id="ft"> 시험 요청 포함</label></div>
-      <div class="scroll"><table><thead><tr><th style="width:120px">언제</th><th>질문</th><th style="width:120px">분류</th><th style="width:220px">보던 화면</th><th style="width:60px">순서</th><th style="width:70px">결과</th></tr></thead><tbody id="all"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th style="width:110px">언제</th><th>질문</th><th style="width:170px">분류</th><th style="width:190px">보던 화면</th><th style="width:70px">순서</th><th style="width:56px">결과</th></tr></thead><tbody id="all"></tbody></table></div>
       <p class="sub" style="margin-top:12px">직접 쓴 질문: 메일 주소 · 전화번호 · 링크 삭제 후 저장 · 30일 후 원문 삭제(분류 유지) · IP 저장 안 함</p>
     </div>
   </div>
