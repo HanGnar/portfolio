@@ -131,7 +131,7 @@ function load(){
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
     if(x.s===403){ls('hg-stats-k',null);gate('비밀번호가 맞지 않아요.');return}
     if(x.s===503){gate('서버에 비밀번호(STATS_KEY)가 아직 없어요.');return}
-    if(x.s===429){gate('너무 자주 열었어요. 1분 뒤에 다시 해 주세요.');return}
+    if(x.s===429){gate(x.j&&x.j.err==='lock'?'오늘 비밀번호가 여러 번 틀려 잠겼어요. 내일 다시 열려요.':'너무 자주 열었어요. 1분 뒤에 다시 해 주세요.');return}
     if(!x.j||!x.j.rows){gate('불러오지 못했어요. 잠시 뒤 다시 해 주세요.');return}
     data=x.j.rows;topics=x.j.topics||{};$('gate').hidden=true;$('app').hidden=false;
     $('upd').textContent='마지막으로 불러온 때 '+dstr(x.j.now)+' · 최근 90일 '+data.length+'줄';
