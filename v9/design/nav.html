@@ -2015,6 +2015,7 @@ html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers
 .hjab a { color: inherit; text-decoration: none; font: inherit; }
 .hjab svg.ab-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .hjab .ab-wrap { max-width: calc(var(--ab-w) + 2 * var(--gut)); margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+@media (min-width: 1081px) { #about.hjab { --ab-w: 1040px; --gut: 24px; } }   /* 12-08 HG-ABGRID 사용자 "그리드라인 바뀌는 부분 … 애매하게 끊길바에는 같게": 소개 영역 좌우 끝을 프로젝트 격자(#projects .wrap 1088 · 안쪽 24 = 본문 1040)와 같게. 1080 이하는 원래도 같음 */
 .hjab .ab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hjab .ab-glass{background:var(--glass);-webkit-backdrop-filter:var(--ui-glass-blur);backdrop-filter:var(--ui-glass-blur);box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 1px var(--glass-line),var(--shadow)}
 .hjab .ab-press{cursor:pointer;border:0;transition:transform var(--d3) var(--spring),box-shadow var(--d2) var(--ease-out),background-color var(--d2) var(--ease-out),color var(--d2) var(--ease-out),opacity var(--d2) var(--ease-out)}
