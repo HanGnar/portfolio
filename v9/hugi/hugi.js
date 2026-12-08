@@ -790,7 +790,8 @@ const API={
   readInput(t){return readInput(t);},
   sameFam(k){return sameFam(k);},   // 12-06 HG-RULE: 내비 허기도 같은 무리 반응을 겹치지 않게
   get state(){return (afterK&&state===sentK)||state==='search'||state==='aha'?'thinking':state==='focus'?'listening':state;},   // 사이트는 반응 · 찾는 중 · 알았다를 생각 중으로, 집중 듣기를 듣는 중으로 봄
-  fit(){fitSize();}
+  fit(){fitSize();},
+  land(){if(drag)return;clearTimeout(homeT);homeT=null;phys.on=false;phys.under=false;gsap.killTweensOf(H);gsap.set(H,{y:0});landed();},   // 12-08 HG-HOMEDROP: 홈으로 돌아와 떨어진 허기가 잡았다 놓을 때와 같은 착지(눌림 → 늘어남 → 작게 한 번 뜀)
 };
 /* 화면 밖에 있으면 매 프레임 계산을 쉬게 함. gsap.ticker는 페이지에 하나라, 보이는 복사본이 하나도 없을 때만 쉬고 하나라도 보이면 깨움 */
 if('IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)VIS.add(ST);else VIS.delete(ST);});
