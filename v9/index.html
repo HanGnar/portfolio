@@ -100,7 +100,9 @@ html[data-text="lg"] .hgb-m { font-size: 17px; line-height: 1.7; }
   try { seen = sessionStorage.getItem('hg-hello') === '1'; saved = !!sessionStorage.getItem('hj-chat-v1'); } catch (e) {}
   if (!seen && !saved && !location.hash) R.classList.add('hg-intro', 'hg-intro-t', 'hg-intro-wait', 'hg-intro-a', 'm-hugi-gone', 'm-hugi-out');
   /* HG-I10 12-07 HPP3: 첫 방문 · 한국어 · 모션 줄이기 아님이면 검색창 타이핑 인트로를 먼저(허기 인사는 끝날 때까지 hg-i10-hold로 붙잡음) */
-  if (R.classList.contains('hg-intro')) try { var lg = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); if (/^(ko|en|ja|zh)$/.test(lg) && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold');   /* 12-07 HG-I10L: 설정 언어마다(한 · 영 · 일 · 중) */ } catch (e) {} })();</script>
+  var fromPT = /[?&]from=pt(&|$)/.test(location.search);   // HG-FROMPT 12-09 사용자 "발표 마지막 'AI 에이전트가 있다면?' 검색하고 바로 내 포폴 웹으로, 인트로 빼고 허기 떨어지는 것부터": 발표에서 넘어오면(?from=pt) 검색창 타이핑 인트로만 건너뛰고 허기 인사는 그대로
+  if (fromPT) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}   // 주소에서 from=pt는 지움(새로 고침하면 평소처럼)
+  if (R.classList.contains('hg-intro') && !fromPT) try { var lg = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); if (/^(ko|en|ja|zh)$/.test(lg) && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold');   /* 12-07 HG-I10L: 설정 언어마다(한 · 영 · 일 · 중) */ } catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- 2026-11-13: 없어서 휴대폰이 데스크톱 폭(980px)으로 줄여 보여 줬음 -->
 <title>헝그리한정민</title>
 <meta name="description" content="화면보다 먼저 이유를 고민하는 UI/UX 서비스 기획자 한정민의 포트폴리오">
