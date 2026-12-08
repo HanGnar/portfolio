@@ -104,6 +104,7 @@ html[data-text="lg"] .hgb-m { font-size: 17px; line-height: 1.7; }
   /* HG-I10 12-07 HPP3: 첫 방문 · 한국어 · 모션 줄이기 아님이면 검색창 타이핑 인트로를 먼저(허기 인사는 끝날 때까지 hg-i10-hold로 붙잡음) */
   var fromPT = /[?&]from=pt(&|$)/.test(location.search);   // HG-FROMPT 12-09 사용자 "발표 마지막 'AI 에이전트가 있다면?' 검색하고 바로 내 포폴 웹으로, 인트로 빼고 허기 떨어지는 것부터": 발표에서 넘어오면(?from=pt) 검색창 타이핑 인트로만 건너뛰고 허기 인사는 그대로
   if (fromPT) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}   // 주소에서 from=pt는 지움(새로 고침하면 평소처럼)
+  if (fromPT && R.classList.contains('hg-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold', 'hg-i10-pt');   // HG-PTGRAD 12-09 사용자 "버셀로 넘어갈 때 뒤에 블루 그라데이션 퍼지는 거 원래 그거 나오게, 거기에 맞게 허기 떨어트려": 발표에서 넘어오면 검색창 · 이름 없이 흰 바탕에서 히어로 그라데이션만 퍼지고 허기 인사 시작
   if (R.classList.contains('hg-intro') && !fromPT) try { var lg = (JSON.parse(localStorage.getItem('nv4-set') || '{}').lang || 'ko').slice(0, 2); if (/^(ko|en|ja|zh)$/.test(lg) && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.classList.add('hg-i10', 'hg-i10-hold');   /* 12-07 HG-I10L: 설정 언어마다(한 · 영 · 일 · 중) */ } catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- 2026-11-13: 없어서 휴대폰이 데스크톱 폭(980px)으로 줄여 보여 줬음 -->
 <title>헝그리한정민 히어로</title>
@@ -1771,7 +1772,8 @@ html.hg-intro-t .intro-typed { display: flex; }
 <style>
 #hg-i10 { display: none; }
 html.hg-i10 #hg-i10 { display: block; position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; font-family: var(--ui-font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; touch-action: none; }
-html.hg-i10 #ask-form { opacity: 0 !important; }
+html.hg-i10:not(.hg-i10-pt) #ask-form { opacity: 0 !important; }
+html.hg-i10-pt #hg-i10 .i10-bar { display: none; }   /* HG-PTGRAD: 발표에서 넘어올 땐 바탕 퍼짐만, 질문창은 평소 인트로처럼 허기 인사와 함께 점 → 알약 */
 #hg-i10 .i10-bg { position: absolute; inset: 0; background: #fff; }
 html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers-color-scheme: dark) { html:not([data-theme]) #hg-i10 .i10-bg { background: #0B0B0D; } }   /* 12-07 HG-I10D 사용자 "다크 화면에서도 인트로 바탕 어둡게": 다크 히어로 바탕색(첫 프레임부터) */
 #hg-i10 .i10-bar { position: absolute; left: 0; top: 0; width: 0; height: 0; background: #fff; overflow: hidden; will-change: transform; transform-origin: 50% 50%; }
@@ -1791,6 +1793,7 @@ html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers
 (function () {
   var R = document.documentElement; if (!R.classList.contains('hg-i10')) return;
   var ov = document.getElementById('hg-i10'); if (!ov) return;
+  var PT = R.classList.contains('hg-i10-pt');   // HG-PTGRAD
   var q = function (s) { return ov.querySelector(s); };
   var bg = q('.i10-bg'), bar = q('.i10-bar'), tx = q('.i10-tx'), caret = q('.i10-caret'), snd = q('.i10-snd'), meas = q('.i10-m');
   /* 12-07 HG-I10L 사용자 "설정에 있는 각 언어 별로도 인트로 … 해당 언어 설정하고 새로 고침 했을 때": 슬로건(굵게 = "더 나은 결과를 찾는" 뜻 부분) · 이름은 언어마다, 히어로에서 치는 글은 질문창 안내 글(사전)에서 이름 앞 · 뒤로 나눔 */
@@ -1903,12 +1906,13 @@ html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers
     caret.style.left = (n2 ? mt.x[n2 - 1] + mt.cw[n2 - 1] + 3 : 0) + 'px'; caret.style.opacity = on ? 1 : 0;
   }
   function release() {   // 허기 인사(hello) 시작 · 진짜 질문창의 점 → 알약 등장(introAsk)은 쓰지 않음
-    if (released) return; released = true; R.classList.remove('hg-i10-hold', 'hg-intro-a');
+    if (released) return; released = true; R.classList.remove('hg-i10-hold'); if (!PT) R.classList.remove('hg-intro-a');   // HG-PTGRAD: 발표에서 왔으면 질문창은 평소 등장(introAsk)
     var f = window.HG_I10_HELLO; window.HG_I10_HELLO = null; if (typeof f === 'function') try { f(); } catch (e) {}
   }
   function finish(fast) {   // 진짜 질문창으로 바꿔 끼움(자리 · 크기 · 안내 글이 같아 그대로 이어짐), 첨부 · 마이크만 살며시
     if (done) return; done = true; cancelAnimationFrame(raf); release();
     var f = document.getElementById('ask-form');
+    if (PT) f = null;   // HG-PTGRAD: 질문창은 introAsk가 맡음
     var off = function () { R.classList.remove('hg-i10'); try { ov.remove(); } catch (e) {} window.removeEventListener('resize', onRs); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.removeEventListener(ev, onSkip, true); }); };
     if (f && f.animate) Array.prototype.forEach.call(f.children, function (k) { if (k.hidden || k.tagName === 'INPUT' || k.tagName === 'LABEL') return; var o = +getComputedStyle(k).opacity; if (!(o > 0)) return; k.animate([{ opacity: 0 }, { opacity: o }], { duration: fast ? 260 : 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); });
     if (ov.animate) { var a = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast ? 260 : 200, easing: 'ease-out', fill: 'forwards' }); if (f) f.style.setProperty('opacity', '1', 'important'); a.onfinish = function () { if (f) f.style.removeProperty('opacity'); off(); }; }   // 끝날 땐 같은 자리 같은 글이라 0.2초 겹쳐 바꿔 끼움(글자 그리는 방식 차이도 안 보이게)
@@ -1917,14 +1921,24 @@ html[data-theme="dark"] #hg-i10 .i10-bg { background: #0B0B0D; } @media (prefers
   function onSkip(e) { if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return; finish(true); }
   function onRs() { if (mt) { var g = geo(); if (g) G = g; } }
   function frame(now) { if (done) return; var t = (now - t0) / 1000; if (t >= HD) release(); if (t >= END) { draw(END); finish(false); return; } draw(t); raf = requestAnimationFrame(frame); }
+  function startPT() {   // HG-PTGRAD: 흰 바탕(발표 끝 화면과 같은 색)에서 PA초 쉬고 → 히어로 그라데이션이 가운데부터 PB초 동안 퍼짐, 반쯤 퍼지면 허기 인사(하늘에서 떨어짐)
+    var PA = .25, PB = 1.8; theme(); var d = Math.hypot(window.innerWidth, window.innerHeight), s0 = performance.now();
+    (function fr(now) { if (done) return; var t = (now - s0) / 1000;
+      var bv = eio(seg(t, PA, PA + PB)), F = d * .35, rr = lerp(-F, d, bv), mk = 'radial-gradient(circle at 54% 58%, transparent ' + rr.toFixed(1) + 'px, #000 ' + (rr + F).toFixed(1) + 'px)';
+      if (bv > 0) { bg.style.webkitMaskImage = bg.style.maskImage = mk; bg.style.opacity = 1 - seg(bv, .85, 1); }
+      if (bv >= .45) release();   // 빛이 허기 자리 · 위쪽까지 퍼진 뒤 떨어지기 시작(떨어지는 모습이 흰 바탕에 가리지 않게)
+      if (t >= PA + PB + .05) { finish(false); return; } raf = requestAnimationFrame(fr); })(s0);
+  }
   function start() {
+    if (PT) { if (!done && !t0) { t0 = 1; startPT(); } return; }
     if (done) return; build(); G = geo(); if (!G) { finish(true); return; }
     theme(); phColor(document.getElementById('ask-input'));
     window.addEventListener('resize', onRs);
     draw(0); t0 = performance.now(); raf = requestAnimationFrame(frame);
   }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, onSkip, true); });
-  function ready() {   // 글꼴(300 · 400 · 500)이 다 온 뒤에 재야 글자와 버튼이 겹치지 않음. 1.5초 넘으면 그냥 시작
+  function ready() { if (PT) { start(); return; } ready2(); }   // HG-PTGRAD: 글자가 없으니 글꼴 기다리지 않음
+  function ready2() {   // 글꼴(300 · 400 · 500)이 다 온 뒤에 재야 글자와 버튼이 겹치지 않음. 1.5초 넘으면 그냥 시작
     var go = false, run = function () { if (go) return; go = true; start(); };
     try { var all = SLOGAN + PRE + NAME + REST; Promise.all([300, 400, 500].map(function (w) { return document.fonts.load(w + ' 36px "Pretendard Variable"', all); })).then(function () { return document.fonts.ready; }).then(run, run); } catch (e) { run(); }
     setTimeout(run, 1500);
