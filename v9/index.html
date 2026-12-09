@@ -4713,12 +4713,12 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var ORIGINAL = { resume: ['files/hanjungmin_resume.pdf', '한정민_이력서'], cover: ['files/hanjungmin_cover_letter.pdf', '한정민_자기소개서'], resume_set: ['files/hanjungmin_resume_cover.pdf', '한정민_이력서_자기소개서'] };
   var PDF_NAME = { en: { resume: 'HanJungmin_Resume', cover: 'HanJungmin_CoverLetter', resume_set: 'HanJungmin_Resume_CoverLetter' }, ja: { resume: 'ハン・ジョンミン_履歴書', cover: 'ハン・ジョンミン_自己紹介書', resume_set: 'ハン・ジョンミン_履歴書_自己紹介書' }, zh: { resume: 'HanJungmin_简历', cover: 'HanJungmin_自我介绍信', resume_set: 'HanJungmin_简历_自我介绍信' } };   // HG-CVLANG
   function cleanFile(f) {
-    if (f && f.kind === 'resume_pair') return [cleanFile({ kind: 'resume' }), cleanFile({ kind: 'cover' })];   // HG-CVPAIR 12-10 사용자 "이력서 자소서 파일 따로 달라는데 합쳐진 걸 줌": 서버가 resume_pair면 이력서 · 자기소개서 PDF 버튼 두 개
+    if (f && f.kind === 'resume_pair') return [cleanFile({ kind: 'resume', lang: f.lang }), cleanFile({ kind: 'cover', lang: f.lang })];   // HG-CVPAIR 12-10 사용자 "이력서 자소서 파일 따로 달라는데 합쳐진 걸 줌": 서버가 resume_pair면 이력서 · 자기소개서 PDF 버튼 두 개
     if (!f || !FILE_EXT[f.kind]) return null;
     if (!ORIGINAL[f.kind] && !String(f.content || '').trim()) return null;
     var ext = FILE_EXT[f.kind];
     var name = String(f.name || '한정민').replace(/[\\/:*?"<>|\n\r]/g, '').replace(/\.[a-z0-9]{1,5}$/i, '').trim().slice(0, 60) || '한정민';
-    var lg = ORIGINAL[f.kind] ? hgPdfLang() : 'ko';   // HG-CVLANG
+    var lg = ORIGINAL[f.kind] ? (/^(ko|en|ja|zh)$/.test(f.lang || '') ? f.lang : hgPdfLang()) : 'ko';   // HG-CVLANG · 12-10 HG-ANOM A3: "영어 이력서 줘"처럼 말한 언어판이 오면 그 언어
     return { kind: f.kind, lang: lg, name: (ORIGINAL[f.kind] ? ((PDF_NAME[lg] || {})[f.kind] || ORIGINAL[f.kind][1]) : name) + '.' + ext, content: String(f.content || '').slice(0, 30000) };
   }
   // 읽어 주기가 켜져 있으면 say에 목소리 이름을 실어 보낸다. 서버는 답(첫 줄)을 보낸 뒤 같은 연결로 소리를 이어 보내고,
