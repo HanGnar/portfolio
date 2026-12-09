@@ -4717,6 +4717,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var ORIGINAL = { resume: ['../files/hanjungmin_resume.pdf', '한정민_이력서'], cover: ['../files/hanjungmin_cover_letter.pdf', '한정민_자기소개서'], resume_set: ['../files/hanjungmin_resume_cover.pdf', '한정민_이력서_자기소개서'] };
   var PDF_NAME = { en: { resume: 'HanJungmin_Resume', cover: 'HanJungmin_CoverLetter', resume_set: 'HanJungmin_Resume_CoverLetter' }, ja: { resume: 'ハン・ジョンミン_履歴書', cover: 'ハン・ジョンミン_自己紹介書', resume_set: 'ハン・ジョンミン_履歴書_自己紹介書' }, zh: { resume: 'HanJungmin_简历', cover: 'HanJungmin_自我介绍信', resume_set: 'HanJungmin_简历_自我介绍信' } };   // HG-CVLANG
   function cleanFile(f) {
+    if (f && f.kind === 'resume_pair') return [cleanFile({ kind: 'resume' }), cleanFile({ kind: 'cover' })];   // HG-CVPAIR 12-10 사용자 "이력서 자소서 파일 따로 달라는데 합쳐진 걸 줌": 서버가 resume_pair면 이력서 · 자기소개서 PDF 버튼 두 개
     if (!f || !FILE_EXT[f.kind]) return null;
     if (!ORIGINAL[f.kind] && !String(f.content || '').trim()) return null;
     var ext = FILE_EXT[f.kind];
@@ -4882,7 +4883,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (r.v2) t += '\n@v2';
     if (r.src && r.src.length) t += '\n@src ' + JSON.stringify(r.src);
     if (r.mail) t += '\n@mail ' + JSON.stringify(r.mail);
-    if (r.file) { FILEQ.push(r.file); t += '\n@file ' + (FILEQ.length - 1); }
+    if (r.file) (Array.isArray(r.file) ? r.file : [r.file]).forEach(function (f) { if (f) { FILEQ.push(f); t += '\n@file ' + (FILEQ.length - 1); } });   // HG-CVPAIR 파일 여러 개
     return t;
   }
   function llm(q, onText, opt) {
@@ -4902,7 +4903,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   // 답 글 → 화면: 문단 · 근거 링크 · 동작 줄 분리
   function parse(raw) {
-    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, ask = null, nextq = [], img = null, imgs = [], show = [], duo = null, stats = [], out = null, v2 = false, src = [], mail = null, retry = false;
+    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, files = [], ask = null, nextq = [], img = null, imgs = [], show = [], duo = null, stats = [], out = null, v2 = false, src = [], mail = null, retry = false;
     var js = function (x, d) { try { return JSON.parse(x); } catch (e) { return d; } };
     lines.forEach(function (l) {
       var m = l.trim().match(/^@(open|filter|scroll|contact|ask-team|ask|next|imgs|img|show|duo|stats|out|v2|src|mail|file|retry)\b\s*(.*)$/);
@@ -4920,7 +4921,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         else if (m[1] === 'v2') v2 = true;
         else if (m[1] === 'src') src = (js(m[2], []) || []).filter(function (x) { return x && /^https:\/\//.test(String(x.url || '')); }).slice(0, 2);   // 12-02 보안: https 출처만
         else if (m[1] === 'mail') mail = js(m[2], null);
-        else if (m[1] === 'file') file = FILEQ[+m[2]] ? +m[2] : null;
+        else if (m[1] === 'file') { var fi = FILEQ[+m[2]] ? +m[2] : null; if (fi != null) { files.push(fi); if (file == null) file = fi; } }   // HG-CVPAIR
         else if (!act) act = [m[1], m[2].trim()];
       } else if (!/^@/.test(l.trim())) body.push(l);
     });
@@ -4964,7 +4965,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         return '<tr class="sn" data-sn="' + (plain ? k++ : -1) + '">' + r.map(function (c) { return '<' + cell + '>' + cite(c) + '</' + cell + '>'; }).join('') + '</tr>';
       }).join('') + '</table></div>' + tblBtns() + '</div>';
     }).join('');
-    return { html: html, act: act, askTeam: askTeam, said: said, file: file, ask: ask, next: nextq, imgs: imgs, show: show.map(function (x) { return x.split(':')[0]; }), show0: show, showv: hgShowV(show), duo: duo, stats: stats, out: out, v2: v2, img: img, src: src, mail: mail, retry: retry };
+    return { html: html, act: act, askTeam: askTeam, said: said, file: file, files: files, ask: ask, next: nextq, imgs: imgs, show: show.map(function (x) { return x.split(':')[0]; }), show0: show, showv: hgShowV(show), duo: duo, stats: stats, out: out, v2: v2, img: img, src: src, mail: mail, retry: retry };
   }
   function actLabel(a) {
     if (a[0] === 'open' && BY[a[1]]) return BY[a[1]].name + ' 자세히 보기';
@@ -4987,10 +4988,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     }
     // 11-15 시트 13단계: 파일 · 출처 = 카드(상자 전체가 받기 / 새 탭). 받기는 그대로 saveFile()
     var cards = '';
-    if (r.file != null && FILEQ[r.file]) {
-      var F = FILEQ[r.file], ext = (FILE_EXT[F.kind] || 'file').toUpperCase();
-      cards += '<button class="ans-file" type="button" data-hg4d="1" data-file="' + r.file + '" aria-label="' + esc(F.name) + ' 받기"><span class="af-ty" aria-hidden="true">' + ext + '</span><span class="af-tx"><span class="af-name">' + esc(F.name) + '</span><span class="af-meta">' + (ORIGINAL[F.kind] ? ext + ' · 한정민이 만든 원본' : ext + ' · 허기가 방금 만든 파일') + '</span></span><span class="af-go" aria-hidden="true"><span class="ms">download</span></span></button>';
-    }
+    (r.files && r.files.length ? r.files : r.file != null ? [r.file] : []).forEach(function (fi) { if (!FILEQ[fi]) return;   // HG-CVPAIR 버튼 여러 개
+      var F = FILEQ[fi], ext = (FILE_EXT[F.kind] || 'file').toUpperCase();
+      cards += '<button class="ans-file" type="button" data-hg4d="1" data-file="' + fi + '" aria-label="' + esc(F.name) + ' 받기"><span class="af-ty" aria-hidden="true">' + ext + '</span><span class="af-tx"><span class="af-name">' + esc(F.name) + '</span><span class="af-meta">' + (ORIGINAL[F.kind] ? ext + ' · 한정민이 만든 원본' : ext + ' · 허기가 방금 만든 파일') + '</span></span><span class="af-go" aria-hidden="true"><span class="ms">download</span></span></button>';
+    });
     (r.src || []).forEach(function (x) {
       if (!x || !/^https:\/\//.test(String(x.url))) return;
       var host = ''; try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch (e) {}
@@ -6325,7 +6326,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   /* ── 답 데이터 맞추기 ① Worker 답 JSON → 판단용 모양(사이트 validate()와 같은 거름) ── */
   var ACT_OK = ['open', 'filter', 'scroll', 'cite', 'contact'];
-  var FILE_KIND = ['resume', 'cover', 'resume_set', 'md', 'docx', 'xlsx', 'pdf', 'txt'];
+  var FILE_KIND = ['resume', 'cover', 'resume_pair', 'resume_set', 'md', 'docx', 'xlsx', 'pdf', 'txt'];
   function fromWorker(o, data, ctx) {
     data = data || {}; ctx = ctx || {};
     if (!o || !Array.isArray(o.sentences)) return { final: true, preset: true };   // 답 없음 = 사이트는 미리 쓴 안내(presetText)
