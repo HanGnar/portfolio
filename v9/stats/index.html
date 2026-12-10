@@ -232,7 +232,6 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
     <div class="seg" id="per" aria-label="기간 고르기">
       <button data-d="1" aria-pressed="false">오늘</button><button data-d="7" aria-pressed="true">7일</button><button data-d="30" aria-pressed="false">30일</button><button data-d="90" aria-pressed="false">90일</button>
     </div>
-    <button class="link" id="out">잠그기</button>
   </div></header>
 
   <main class="wrap">
@@ -517,7 +516,6 @@ function load(){
 function take(j){data=j.rows;fixes=j.fixes||[];notes=j.notes||[];topics=Object.assign({},j.topics||{},LBL);window.__now=j.now}
 function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=m||'';setTimeout(function(){$('pw').focus()},50)}
 $('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;ls('hg-stats-k',key);load()});
-$('out').addEventListener('click',function(){ls('hg-stats-k',null);key='';$('pw').value='';gate('')});
 
 /* 화면 · 기간 */
 function setView(v){view=v;ls('hg-stats-view',v);['fix','lib','all','stat'].forEach(function(k){$('v-'+k).hidden=k!==v});$('per').style.visibility=v==='lib'?'hidden':'';if(v==='lib')requestAnimationFrame(function(){thumb($('lgrp'),false)});press($('tabs'),$('tabs').querySelector('[data-v="'+v+'"]'));if(v==='fix')requestAnimationFrame(function(){thumb($('grp'),false)});scrollTo({top:0})}
