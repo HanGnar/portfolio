@@ -9435,9 +9435,14 @@ function setSize(v){H.style.setProperty('--w',v+'px');SH.style.setProperty('--w'
 function fitSize(){const v=parseFloat(getComputedStyle(ROOT).getPropertyValue('--hg-w'))||96;setSize(v);}
 fitSize();window.addEventListener('resize',fitSize);
 const IN=document.getElementById('ask-input');let typingT=null;
-let nodAt=0,waveAt=0;function nod(){const n=performance.now();   // HG-LISTEN 12-10 사용자 "텍스트 타이핑될 때 허기 애니메이션 끊기면서 듣는데 해결, 더 듣는 듯한 인터랙션": 글자마다 0으로 되돌려 다시 끄덕여서 끊겼음 → 끄덕임은 0.26초에 한 번, 지금 자리에서 부드럽게 내려갔다 올라오고, 소리 물결은 0.6초에 한 번(치는 동안 물결이 이어져 듣는 느낌)
-  if(state==='listening'&&n-waveAt>600){waveAt=n;wavePulse(-1,BLUE,.9,.8);}
-  if(n-nodAt<260)return;nodAt=n;const d=H.offsetHeight*.02;gsap.to(BR,{y:d,duration:.13,ease:'sine.out',overwrite:'auto',onComplete:()=>gsap.to(BR,{y:0,duration:.26,ease:'sine.inOut',overwrite:'auto'})});}
+let waveAt=0,nodLoop=null,nodSq=null,nodStopT=0;   // HG-LISTEN2 12-10 사용자 "허기 캐릭터 듣는 모션 안 끊겨 보이게, 타이핑이 입력되는 중에": 글자마다 작게 끄덕이면 사이사이 멈춰 보여서, 글이 들어오는 동안은 끄덕임 · 몸 눌림을 한 줄기로 이어 돌리고 0.65초 글이 멈추면 부드럽게 풂
+function nodEnd(){clearTimeout(nodStopT);if(nodLoop){nodLoop.kill();nodLoop=null;}if(nodSq){nodSq.kill();nodSq=null;}gsap.to(BR,{y:0,duration:.32,ease:'sine.out',overwrite:'auto'});gsap.to(S,{scaleX:1,scaleY:1,duration:.32,ease:'sine.out',svgOrigin:FEET,overwrite:false});}
+function nod(){const n=performance.now();if(!/^(listening|focus)$/.test(state)){nodEnd();return;}
+  if(state==='listening'&&n-waveAt>600){waveAt=n;wavePulse(-1,BLUE,.9,.8);}   // 소리 물결 0.6초마다
+  clearTimeout(nodStopT);nodStopT=setTimeout(nodEnd,650);if(RM)return;
+  const d=H.offsetHeight*.022;if(!nodLoop||!nodLoop.isActive()){nodLoop=gsap.timeline({repeat:-1,onRepeat:()=>{if(!/^(listening|focus)$/.test(state))nodEnd();}});
+  nodLoop.to(BR,{y:d,duration:.27,ease:'sine.inOut'}).to(BR,{y:0,duration:.27,ease:'sine.inOut'});}   // 응응 하듯 고개 끄덕임(0.54초 한 번)
+  if(!nodSq||!nodSq.isActive())nodSq=gsap.to(S,{scaleY:.975,scaleX:1.012,duration:.27,ease:'sine.inOut',yoyo:true,repeat:-1,svgOrigin:FEET,overwrite:false});}   // 끄덕일 때 몸도 살짝 눌림
 const KEEP=/^(listening|thinking|speaking|error|loading|focus|search)$/;   // 이어지는 상태는 같은 이름이 다시 와도 처음부터 다시 하지 않음
 const API={
   set(k){if(!M[k])return;if(sameFam(k))k='idle';if(afterK&&state===sentK&&/^(thinking|listening|speaking)$/.test(k)){if(k==='speaking')speakReq=speakReq||'calm';return;}   // 12-06 HG-EXPR: 질문 반응 · 알았다 중에는 생각 중 · 말하기 요청을 끝난 뒤로 미룸
