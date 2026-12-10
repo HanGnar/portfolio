@@ -515,7 +515,7 @@ function load(){
 }
 function take(j){data=j.rows;fixes=j.fixes||[];notes=j.notes||[];topics=Object.assign({},j.topics||{},LBL);window.__now=j.now}
 function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=m||'';setTimeout(function(){$('pw').focus()},50)}
-$('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;ls('hg-stats-k',key);load()});
+$('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;load()});
 
 /* 화면 · 기간 */
 function setView(v){view=v;ls('hg-stats-view',v);['fix','lib','all','stat'].forEach(function(k){$('v-'+k).hidden=k!==v});$('per').style.visibility=v==='lib'?'hidden':'';if(v==='lib')requestAnimationFrame(function(){thumb($('lgrp'),false)});press($('tabs'),$('tabs').querySelector('[data-v="'+v+'"]'));if(v==='fix')requestAnimationFrame(function(){thumb($('grp'),false)});scrollTo({top:0})}
@@ -628,7 +628,7 @@ var tip=$('tip');document.addEventListener('mousemove',function(e){var t=e.targe
 var d0=+ls('hg-stats-days');if([1,7,30,90].indexOf(d0)>=0){days=d0;press($('per'),$('per').querySelector('[data-d="'+d0+'"]'))}
 var v0=ls('hg-stats-view');if(v0==='lib'||v0==='all'||v0==='stat')setView(v0);
 window.__HG_STATS={take:take,draw:draw,show:function(){$('gate').hidden=true;$('app').hidden=false;document.querySelectorAll('.seg').forEach(segInit);fillSel();draw()}};
-key=ls('hg-stats-k')||'';if(key)load();else gate('');
+ls('hg-stats-k',null);key='';gate('');   // 12-10 사용자 "들어갈 때마다 비밀번호 입력": 비밀번호를 브라우저에 남기지 않음
 })();
 </script>
 </body>
