@@ -112,6 +112,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .ed:focus{background:var(--card);box-shadow:0 0 0 1px var(--acc),0 0 0 4px var(--ring)}
 .ed::placeholder{color:var(--ink3)}
 .src{font-weight:500;color:var(--ink3)}
+.lbl .sp{flex:1}.lbl .link{font-size:12px;font-weight:600}
 .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:.5px solid var(--sep)}
 .acts .sp{flex:1}
 .meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;font-size:13px;margin:0}
@@ -241,6 +242,7 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
         <div class="seg" id="grp" aria-label="종류 고르기"></div>
         <label class="tg"><input type="checkbox" id="hideDone" checked><i></i>반영한 질문 숨기기</label>
         <div class="sp"></div>
+        <button class="btn" id="sugAll" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.4 3.6 3.6 1.4-3.6 1.4L8 11.8 6.6 8.2 3 6.8l3.6-1.4z"/><path d="M12.6 10.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></svg><span id="sugAllT">빈 칸 AI 추천</span></button>
         <button class="btn" id="copyAll"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span id="copyAllT">목록 전체 복사</span></button>
       </div>
       <div class="md">
@@ -315,7 +317,7 @@ var IC_BACK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-w
 var IC_COPY='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
 
 var $=function(i){return document.getElementById(i)};
-var key='',days=7,data=null,notes=[],topics={},topN=10,view='fix',grp='all',sel=null,items=[],open={},reviewing=false;
+var sugBusy=false,key='',days=7,data=null,notes=[],topics={},topN=10,view='fix',grp='all',sel=null,items=[],open={},reviewing=false;
 var RM=matchMedia('(prefers-reduced-motion: reduce)'),NARROW=matchMedia('(max-width:1000px)');
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -362,7 +364,7 @@ function buildItems(){
   notes.forEach(function(n){
     if(!GRP[n.flag])return;var r=byId[n.qid];if(!r||r.dev==='test'||r.t<f)return;
     var k=n.qid+':'+n.flag;if(seen[k])return;seen[k]=1;hasNote[n.qid]=1;
-    out.push({k:k,g:n.flag,r:r,note:n.note||'',fix:n.fix||'',src:n.who==='claude'?'Claude 검토':'AI 검토'});
+    out.push({k:k,g:n.flag,r:r,note:n.note||'',fix:n.fix||'',src:n.who==='claude'?'Claude 검토':n.who==='sug'?'AI 추천':'AI 검토'});
   });
   rows().forEach(function(r){
     if(hasNote[r.id])return;var F=fl(r),g=F.indexOf('fail')>=0?'fail':F.indexOf('weak')>=0?'weak':null;if(!g)return;
@@ -394,6 +396,7 @@ function drawList(){
   if(sel&&!L.some(function(it){return it.k===sel}))sel=null;
   if(!sel&&L.length&&!NARROW.matches)sel=L[0].k;
   $('ilist').innerHTML=L.length?L.map(function(it){var v=val(it);return '<li'+(it.k===sel?' class="on"':'')+'><button class="row'+(it.k===sel?' on':'')+(v.done?' dn':'')+'" data-k="'+esc(it.k)+'" aria-current="'+(it.k===sel)+'"><div class="r1"><span class="chip'+(it.g==='fail'?' fail':'')+'">'+GRP[it.g]+'</span>'+(v.done?'<span class="chip done">반영함</span>':'')+(v.edited?'<span class="ed-dot" title="직접 고침"></span>':'')+'<span class="t">'+dstr(it.r.t)+'</span></div><div class="rq">'+esc(qText(it.r))+'</div></button></li>'}).join(''):'<li class="empty">'+(items.length?'이 종류에는 개선할 질문 없음':perLabel()+' 개선할 질문 없음')+'</li>';
+  var em=L.filter(function(it){return !val(it).fix}).length;$('sugAll').hidden=!em;$('sugAll').disabled=sugBusy;$('sugAllT').textContent=sugBusy?'추천 받는 중':'빈 칸 AI 추천 '+Math.min(em,10)+'개';
   var n=L.length;$('copyAllT').textContent=n?'목록 '+n+'개 복사':'목록 전체 복사';$('copyAll').disabled=!n;
   drawDet();
 }
@@ -406,7 +409,7 @@ function drawDet(){
     '<h2 class="dq">'+esc(qText(r))+'</h2>'+
     '<div class="blk"><div class="lbl">허기 답</div>'+(a?'<p class="ans" id="ansp">'+esc(a)+'</p><button class="link" id="ansm" hidden>전체 보기</button>':'<p class="ans none">'+esc(ansEmpty(r))+'</p>')+'</div>'+
     '<div class="blk"><label class="lbl" for="ed-note">문제<span class="src">'+esc(it.src)+(st(it).note!=null?' · 직접 고침':'')+'</span></label><textarea class="ed" id="ed-note" data-f="note" rows="1" placeholder="무엇이 아쉬웠는지">'+esc(v.note)+'</textarea></div>'+
-    '<div class="blk"><label class="lbl" for="ed-fix">고칠 방법'+(st(it).fix!=null?'<span class="src">직접 고침</span>':'')+'</label><textarea class="ed" id="ed-fix" data-f="fix" rows="1" placeholder="허기 답이나 사이트를 어떻게 바꿀지">'+esc(v.fix)+'</textarea></div>'+
+    '<div class="blk"><div class="lbl"><label for="ed-fix">고칠 방법</label>'+(st(it).fix!=null?'<span class="src">직접 고침</span>':'')+'<span class="sp"></span><button class="link" data-act="sug"'+(sugBusy?' disabled':'')+'>'+(sugBusy?'추천 받는 중':v.fix?'AI 다시 추천':'AI 추천')+'</button></div><textarea class="ed" id="ed-fix" data-f="fix" rows="1" placeholder="허기 답이나 사이트를 어떻게 바꿀지">'+esc(v.fix)+'</textarea></div>'+
     '<div class="acts"><button class="btn pri" data-act="copy">'+IC_COPY+'복사</button><button class="btn" data-act="done">'+(v.done?'반영 취소':'반영함으로 표시')+'</button><span class="sp"></span>'+(v.edited?'<button class="link" data-act="reset">처음 내용으로</button>':'')+'</div>'+
     '<details class="how"><summary>'+IC_CHEV+'자세한 기록</summary><dl class="meta" style="margin-top:12px"><dt>분류</dt><dd>'+esc(catOf(r))+'</dd><dt>결과</dt><dd>'+esc(RES[r.res]||r.res||'')+(r.ms?' · '+sec(r.ms):'')+'</dd><dt>질문 방식</dt><dd>'+(r.pre?'추천 질문 누름':'직접 씀')+'</dd>'+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'<dt>답한 방법</dt><dd>'+stepsHtml(r)+'</dd></dl></details>';
   D.querySelectorAll('.ed').forEach(grow);
@@ -521,8 +524,16 @@ $('idet').addEventListener('click',function(e){
   if(!it)return;
   if(b.dataset.act==='copy')copy(itemText(it),'복사됨');
   if(b.dataset.act==='done'){var d=!val(it).done;put(it,{done:d});hud(d?'반영 표시함':'반영 표시 지움');if(d&&$('hideDone').checked){var L=visItems(),i=L.findIndex(function(x){return x.k===sel});var nx=L[i+1]||L[i-1];sel=nx&&!NARROW.matches?nx.k:null;if(NARROW.matches)$('idet').classList.remove('open')}drawGrp();drawList()}
+  if(b.dataset.act==='sug'){suggest([it]);return}
   if(b.dataset.act==='reset'){ls('hg-ins:'+it.k,val(it).done?JSON.stringify({done:true}):null);drawList();hud('처음 내용으로 되돌림')}
 });
+function suggest(list){if(sugBusy||!list.length)return;sugBusy=true;drawList();
+  fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90,suggest:list.slice(0,10).map(function(it){return {id:it.r.id,flag:it.g,note:val(it).note}})})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
+    sugBusy=false;
+    if(x.s===200&&x.j&&x.j.rows){list.slice(0,10).forEach(function(it){var o=st(it);delete o.fix;delete o.note;ls('hg-ins:'+it.k,Object.keys(o).length?JSON.stringify(o):null)});take(x.j);draw();hud(list.length>1?'추천 '+Math.min(list.length,10)+'개 받음':'추천 받음');return}
+    drawList();var er=x.j&&x.j.err;hud(er==='suggest-limit'?'오늘 AI 추천 20회를 다 씀':/:429:/.test(x.j&&x.j.why||'')?'무료 Gemini 한도 초과 · 잠시 뒤 다시':'추천 실패 · 잠시 뒤 다시');
+  }).catch(function(){sugBusy=false;drawList();hud('서버에 연결하지 못함')})}
+$('sugAll').addEventListener('click',function(){suggest(visItems().filter(function(it){return !val(it).fix}))});
 $('copyAll').addEventListener('click',function(){var L=visItems();if(!L.length)return;copy('허기 답 개선 목록 · '+perLabel()+' · '+L.length+'개\n\n'+L.map(itemText).join('\n\n'),L.length+'개 복사됨')});
 
 /* 다시 검토(무료 Gemini 하루 6회) */
