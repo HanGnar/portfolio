@@ -9423,8 +9423,8 @@ function tint(n){if(!/^(listening|focus)$/.test(state))return;if(n===tintNow)ret
   if(n==='focus'&&state!=='focus'){go('focus');tintNow='focus';return;}
   const t=TINT[n]||{e:state==='focus'?'squint':'vec',lk:[0,.8],r:0};eyes(t.e);look(t.lk[0],t.lk[1]);
   gsap.to(E,{pr:t.pr||1,lid:t.lid||0,duration:.45,ease:'sine.inOut',overwrite:'auto'});gsap.to(AC,{rotation:t.r||0,duration:.6,ease:'sine.inOut',svgOrigin:FEET,overwrite:'auto'});}
-function typingText(t){const r=readInput(t);clearTimeout(tintT);   // 글자가 멈춘 뒤 0.3초, 바로 앞 변화에서 0.7초가 지나야 바꿈(표정이 깜빡거리지 않게)
-  tintT=setTimeout(()=>tint(r.tint),Math.max(300,700-(performance.now()-tintAt)));}
+function typingText(t){const r=readInput(t);clearTimeout(tintT);   // 글자가 멈춘 뒤 0.8초, 바로 앞 변화에서 1초가 지나야 바꿈(HG-LISTEN)(표정이 깜빡거리지 않게)
+  tintT=setTimeout(()=>tint(r.tint),Math.max(800,1000-(performance.now()-tintAt)));}   // HG-LISTEN: 글이 이어지는 동안(낱말 사이 잠깐 멈춤 포함) 표정을 바꾸지 않고, 0.8초 멈춘 뒤에만 바꿈
 /* 질문을 보낸 순간: 맞는 반응을 한 번 → 생각 중(찾는 질문은 찾는 중). 반응이 없으면 바로 생각 중 */
 function sent(t){clearTimeout(tintT);tintNow=null;const r=readInput(t);lastSent=r.react;sentAt=performance.now();sentCalm=!!r.calm;if(r.react==='laugh'&&!laughAt)laughAt=sentAt;
   if(r.react==='search'||!r.react||RM){go(r.react==='search'&&!RM?'search':'thinking');return r.react;}
@@ -9435,7 +9435,9 @@ function setSize(v){H.style.setProperty('--w',v+'px');SH.style.setProperty('--w'
 function fitSize(){const v=parseFloat(getComputedStyle(ROOT).getPropertyValue('--hg-w'))||96;setSize(v);}
 fitSize();window.addEventListener('resize',fitSize);
 const IN=document.getElementById('ask-input');let typingT=null;
-function nod(){if(state==='listening')wavePulse(-1,BLUE);gsap.fromTo(BR,{y:0},{y:H.offsetHeight*.012*2,duration:.07,yoyo:true,repeat:1,ease:'sine.inOut',overwrite:false});}
+let nodAt=0,waveAt=0;function nod(){const n=performance.now();   // HG-LISTEN 12-10 사용자 "텍스트 타이핑될 때 허기 애니메이션 끊기면서 듣는데 해결, 더 듣는 듯한 인터랙션": 글자마다 0으로 되돌려 다시 끄덕여서 끊겼음 → 끄덕임은 0.26초에 한 번, 지금 자리에서 부드럽게 내려갔다 올라오고, 소리 물결은 0.6초에 한 번(치는 동안 물결이 이어져 듣는 느낌)
+  if(state==='listening'&&n-waveAt>600){waveAt=n;wavePulse(-1,BLUE,.9,.8);}
+  if(n-nodAt<260)return;nodAt=n;const d=H.offsetHeight*.02;gsap.to(BR,{y:d,duration:.13,ease:'sine.out',overwrite:'auto',onComplete:()=>gsap.to(BR,{y:0,duration:.26,ease:'sine.inOut',overwrite:'auto'})});}
 const KEEP=/^(listening|thinking|speaking|error|loading|focus|search)$/;   // 이어지는 상태는 같은 이름이 다시 와도 처음부터 다시 하지 않음
 const API={
   set(k){if(!M[k])return;if(sameFam(k))k='idle';if(afterK&&state===sentK&&/^(thinking|listening|speaking)$/.test(k)){if(k==='speaking')speakReq=speakReq||'calm';return;}   // 12-06 HG-EXPR: 질문 반응 · 알았다 중에는 생각 중 · 말하기 요청을 끝난 뒤로 미룸
