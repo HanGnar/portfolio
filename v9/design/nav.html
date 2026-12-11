@@ -5976,8 +5976,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   /* ── 많이 묻는 질문 목록 ───────────────────────────── */
   var IN = $('#ask-input'), SUG = $('#sug'), ASK = $('#ask'), sel = -1;
-  function openSug(force) {
-    if (!force && $('#hero').classList.contains('chat')) { closeSug(); return; }   // 12-12 HG-HBTNSUG: 위 허기 버튼으로 열 때(force)는 대화 중에도 추천 질문 목록을 엶   // 11-15 사용자: 대화가 시작된 뒤에는 답 안의 추천 버튼과 겹치므로 추천 목록을 열지 않음
+  function openSug() {
+    if ($('#hero').classList.contains('chat')) { closeSug(); return; }   // 11-15 사용자: 대화가 시작된 뒤에는 답 안의 추천 버튼과 겹치므로 추천 목록을 열지 않음
     var v = norm(IN.value);
     var list = PRESETS.filter(function (p) { return !v || norm(p.q).indexOf(v) > -1 || p.keys.some(function (k) { return v.indexOf(k) > -1; }); });
     if (!list.length) { closeSug(); return; }
@@ -6004,7 +6004,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     IN.setAttribute('aria-activedescendant', items[sel].id);
   }
   IN.addEventListener('focus', function () { if (!$('#hero').classList.contains('chat')) openSug(); });
-  if (window.HG_MAIN) window.HG_MAIN.sug = function () { if (sugOpen()) { closeSug(); return; } try { IN.focus({ preventScroll: true }); } catch (e) {} openSug(true); };   // 12-12 HG-HBTNSUG 사용자 "히어로 페이지 허기 버튼 기능 없는데 누르면 추천 질문": 첫 화면에서 위 허기 버튼 = 추천 질문 목록 열기 · 닫기(질문은 보내지 않음)
   function hasText() { $('#ask-form').classList.toggle('has', !!IN.value.trim() || !!(PENDING && !PENDING.bad)); }
   IN.addEventListener('input', function () { hasText(); openSug(); if (window.HUGI && !BUSY) window.HUGI.typing(IN.value); if (window.HUGI_ORB && !BUSY) window.HUGI_ORB.typing(IN.value); if (window.HUGI_PANEL && !BUSY) try { window.HUGI_PANEL.typing(IN.value); } catch (e) {} });   // HG-EXPR 12-06: 치는 글에 맞는 듣는 표정
   IN.addEventListener('keydown', function (e) {
@@ -6014,7 +6013,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (e.key === 'Enter' && sel > -1 && sugOpen()) { e.preventDefault(); ask(SUG.querySelectorAll('[role=option]')[sel].dataset.q); }
   });
   SUG.addEventListener('mousedown', function (e) { var li = e.target.closest('[data-q]'); if (li) { e.preventDefault(); ask(li.dataset.q); } });
-  document.addEventListener('click', function (e) { if (!ASK.contains(e.target) && !(e.target.closest && e.target.closest('#g-ai'))) closeSug(); });   // 12-12 HG-HBTNSUG: 위 허기 버튼 누름은 바깥 누름으로 보지 않음(버튼이 목록을 열고 닫음)
+  document.addEventListener('click', function (e) { if (!ASK.contains(e.target)) closeSug(); });
   (function () {   // 11-15 모바일 키보드: 검색창을 눌러도 히어로에 머물고, 질문창만 키보드 바로 위로 부드럽게 올렸다 내림(Gemini처럼). 폰(손가락 · 폭 820 이하)만
     var MQ = window.matchMedia('(pointer: coarse) and (max-width: 820px)'), vv = window.visualViewport, H = $('#hero'), B = document.body;
     var GAP = 10, lockY = null, shift = 0, raf = 0, fake = null;
@@ -8646,12 +8645,12 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.HUGI_ORB = HUGIBTN_MAKE(btn, {
     src: function (n) { return HGI(n); },
-    onActivate: function () { if (window.HG_BUBBLE && window.HG_BUBBLE.toggle()) return;   // 11-15 사용자: 첫 화면에서는 반응만, 다른 곳에서는 허기 말풍선 대화. 아래는 말풍선 묶음이 없을 때만
+    onActivate: function () { if (window.HG_BUBBLE && window.HG_BUBBLE.toggle()) return; if (window.HG_HBPOP && window.HG_HBPOP.toggle()) return;   /* 12-12 HG-HBTNPOP: 첫 화면은 버튼 아래 말풍선 추천 질문 */   // 11-15 사용자: 첫 화면에서는 반응만, 다른 곳에서는 허기 말풍선 대화. 아래는 말풍선 묶음이 없을 때만
       // 클릭: 질문창으로. 첫 화면이 아니면 질문창이 보이게 가져오고, 질문창 옆 허기가 손을 흔든다(답하는 중이면 방해하지 않음)
       var IN = document.getElementById('ask-input'); if (!IN) return;
       var r = IN.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) { try { IN.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }
-      if (window.HG_MAIN && window.HG_MAIN.sug) window.HG_MAIN.sug(); else try { IN.focus({ preventScroll: true }); } catch (e) {}   // 12-12 HG-HBTNSUG: 추천 질문 목록까지 엶
+      try { IN.focus({ preventScroll: true }); } catch (e) {}
       try { if (window.HUGI && !/^(thinking|speaking)$/.test(window.HUGI.state || '')) window.HUGI.set('wave'); } catch (e) {}
     }
   });
@@ -11662,6 +11661,60 @@ html[data-text="lg"] .ans .body, html[data-text="lg"] .msg-q { overflow-wrap: an
   check();
 })();
 /* HG-TIP-JS-END */</script>
+<style>/* HG-HBTNPOP · 12-12 HPP2 · 사용자 "밑에 검색창이 열리는 게 아니라 허기한테서 뭔가 나오게": 첫 화면에서 위 허기 버튼을 누르면 버튼 아래로 말풍선(추천 질문 알약)이 나옴. 모양은 #hg-tip 말풍선 + .hgb-chip 알약 그대로 씀 */
+#hg-pop { position: fixed; z-index: 62; width: max-content; max-width: min(360px, calc(100vw - 24px)); padding: 14px 14px 14px; border-radius: 20px; background: var(--md-surface); color: var(--md-on-surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, .035), 0 1px 3px rgba(0, 0, 0, .04), 0 8px 24px rgba(31, 75, 150, .12); font-family: var(--md-font); opacity: 0; transform: translate(-50%, -6px) scale(.94); transform-origin: var(--ox, 50%) 0; transition: opacity .24s cubic-bezier(.22, 1, .36, 1), transform .42s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
+#hg-pop.on { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+#hg-pop::before { content: ""; position: absolute; bottom: 100%; left: calc(50% + var(--tx, 0px)); margin-left: -7px; border: 7px solid transparent; border-bottom-color: var(--md-surface); }
+#hg-pop .hp-say { margin: 0 4px 10px; font-size: 15px; font-weight: 500; line-height: 1.45; letter-spacing: -.008em; word-break: keep-all; }
+#hg-pop .hp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#hg-pop .hgb-chip { background: var(--ui-bg-2, #F4F4F7); box-shadow: none; transition: background .18s, transform .14s cubic-bezier(.25, .1, .25, 1); }
+#hg-pop .hgb-chip:hover { background: var(--ui-bg-3, #ECECF0); }
+#hg-pop .hgb-chip:active { transform: scale(.96); }
+#hg-pop .hgb-chip:disabled { opacity: .45; cursor: default; transform: none; }
+#hg-pop .hgb-chip:focus-visible { outline: 2px solid var(--md-primary, #0B57D0); outline-offset: 2px; }
+#hg-pop.on .hgb-chip { animation: hgPopIn .36s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 28ms + 80ms); }
+@keyframes hgPopIn { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { #hg-pop { transition: opacity 1ms; transform: translate(-50%, 0); } #hg-pop.on .hgb-chip { animation: none; } }
+</style>
+<script>/* HG-HBTNPOP-JS · 12-12 HPP2 · 첫 화면 위 허기 버튼 → 말풍선 추천 질문(누르면 그 질문을 첫 화면 대화로 물음). 허기 버튼 엔진은 고치지 않고 onActivate에서 HG_HBPOP.toggle()만 부름 */
+(function () {
+  var btn = document.getElementById('g-ai'); if (!btn) return;
+  var el = null, hideT = 0, EV = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'resize'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function qs() { try { return (window.HG_MAIN && window.HG_MAIN.presets()) || []; } catch (e) { return []; } }
+  function busy() { try { return !!(window.HG_MAIN && window.HG_MAIN.busy()); } catch (e) { return false; } }
+  function place() {
+    var r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, hw = el.offsetWidth / 2, cl = Math.min(Math.max(cx, hw + 12), innerWidth - hw - 12);
+    el.style.left = cl + 'px'; el.style.top = (r.bottom + 12) + 'px'; el.style.setProperty('--tx', (cx - cl) + 'px'); el.style.setProperty('--ox', 'calc(50% + ' + (cx - cl) + 'px)');
+  }
+  function close(back) {
+    if (!el || !el.classList.contains('on')) return;
+    el.classList.remove('on'); EV.forEach(function (t) { removeEventListener(t, away, true); });
+    clearTimeout(hideT); hideT = setTimeout(function () { if (!el.classList.contains('on')) el.hidden = true; }, 320);
+    if (back) try { btn.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function away(e) {
+    if (e.type === 'keydown') { if (e.key === 'Escape') { e.stopPropagation(); close(true); } return; }
+    if (e.type === 'pointerdown' && (el.contains(e.target) || btn.contains(e.target))) return;   // 버튼을 다시 누르면 toggle이 닫음
+    if ((e.type === 'wheel' || e.type === 'touchmove') && el.contains(e.target)) return;
+    close();
+  }
+  function open() {
+    var L = qs(); if (!L.length) return false;
+    if (!el) {
+      el = document.createElement('div'); el.id = 'hg-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '추천 질문'); el.hidden = true; document.body.appendChild(el);
+      el.addEventListener('click', function (e) { var c = e.target.closest('.hgb-chip'); if (!c || c.disabled) return; var q = c.dataset.q; close(); try { if (window.HG_MAIN && !busy()) window.HG_MAIN.ask(q); } catch (x) {} });
+    }
+    var off = busy() ? ' disabled' : '';
+    el.innerHTML = '<p class="hp-say">이런 걸 많이 물어봐요</p><div class="hp-chips">' + L.map(function (q, i) { return '<button type="button" class="hgb-chip" style="--i:' + Math.min(i, 10) + '" data-q="' + esc(q) + '"' + off + '>' + esc(q) + '</button>'; }).join('') + '</div>';
+    var tip = document.getElementById('hg-tip'); if (tip) tip.classList.remove('on');   // 첫 질문 뒤 뜨는 안내 말풍선과 겹치지 않게
+    clearTimeout(hideT); el.hidden = false; place(); void el.offsetWidth; el.classList.add('on');
+    setTimeout(function () { EV.forEach(function (t) { addEventListener(t, away, true); }); }, 0);
+    return true;
+  }
+  window.HG_HBPOP = { toggle: function () { if (el && el.classList.contains('on')) { close(); return true; } return open(); }, close: close };
+})();
+/* HG-HBTNPOP-JS-END */</script>
 <!-- HG-I18N-BEGIN (HPP3 12-02: 언어 · 글자 크기를 사이트 전체에. 사전은 scratchpad i18n/tr_*.json에서 build_block.py로) -->
 <style>/* HG-I18N 글자 크기(12-02 사용자 "글자크기도 반영해주고"): '크게'면 대화 글만이 아니라 사이트 전체 읽는 글을 한 단계(×1.125, 본문 16 → 18) 크게.
    프로젝트 · 소개 · 연락 · 상세 창 안 글. 위 버튼 줄 · 메뉴 · 허기는 그대로(움직임 계산이 화면 좌표를 씀). 대화 글은 원래 규칙(HG-PREFS) 그대로 */
