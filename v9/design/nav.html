@@ -5976,8 +5976,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   /* ── 많이 묻는 질문 목록 ───────────────────────────── */
   var IN = $('#ask-input'), SUG = $('#sug'), ASK = $('#ask'), sel = -1;
-  function openSug() {
-    if ($('#hero').classList.contains('chat')) { closeSug(); return; }   // 11-15 사용자: 대화가 시작된 뒤에는 답 안의 추천 버튼과 겹치므로 추천 목록을 열지 않음
+  function openSug(force) {
+    if (!force && $('#hero').classList.contains('chat')) { closeSug(); return; }   // 12-12 HG-HBTNSUG: 위 허기 버튼으로 열 때(force)는 대화 중에도 추천 질문 목록을 엶   // 11-15 사용자: 대화가 시작된 뒤에는 답 안의 추천 버튼과 겹치므로 추천 목록을 열지 않음
     var v = norm(IN.value);
     var list = PRESETS.filter(function (p) { return !v || norm(p.q).indexOf(v) > -1 || p.keys.some(function (k) { return v.indexOf(k) > -1; }); });
     if (!list.length) { closeSug(); return; }
@@ -6004,6 +6004,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     IN.setAttribute('aria-activedescendant', items[sel].id);
   }
   IN.addEventListener('focus', function () { if (!$('#hero').classList.contains('chat')) openSug(); });
+  if (window.HG_MAIN) window.HG_MAIN.sug = function () { if (sugOpen()) { closeSug(); return; } try { IN.focus({ preventScroll: true }); } catch (e) {} openSug(true); };   // 12-12 HG-HBTNSUG 사용자 "히어로 페이지 허기 버튼 기능 없는데 누르면 추천 질문": 첫 화면에서 위 허기 버튼 = 추천 질문 목록 열기 · 닫기(질문은 보내지 않음)
   function hasText() { $('#ask-form').classList.toggle('has', !!IN.value.trim() || !!(PENDING && !PENDING.bad)); }
   IN.addEventListener('input', function () { hasText(); openSug(); if (window.HUGI && !BUSY) window.HUGI.typing(IN.value); if (window.HUGI_ORB && !BUSY) window.HUGI_ORB.typing(IN.value); if (window.HUGI_PANEL && !BUSY) try { window.HUGI_PANEL.typing(IN.value); } catch (e) {} });   // HG-EXPR 12-06: 치는 글에 맞는 듣는 표정
   IN.addEventListener('keydown', function (e) {
@@ -6013,7 +6014,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     else if (e.key === 'Enter' && sel > -1 && sugOpen()) { e.preventDefault(); ask(SUG.querySelectorAll('[role=option]')[sel].dataset.q); }
   });
   SUG.addEventListener('mousedown', function (e) { var li = e.target.closest('[data-q]'); if (li) { e.preventDefault(); ask(li.dataset.q); } });
-  document.addEventListener('click', function (e) { if (!ASK.contains(e.target)) closeSug(); });
+  document.addEventListener('click', function (e) { if (!ASK.contains(e.target) && !(e.target.closest && e.target.closest('#g-ai'))) closeSug(); });   // 12-12 HG-HBTNSUG: 위 허기 버튼 누름은 바깥 누름으로 보지 않음(버튼이 목록을 열고 닫음)
   (function () {   // 11-15 모바일 키보드: 검색창을 눌러도 히어로에 머물고, 질문창만 키보드 바로 위로 부드럽게 올렸다 내림(Gemini처럼). 폰(손가락 · 폭 820 이하)만
     var MQ = window.matchMedia('(pointer: coarse) and (max-width: 820px)'), vv = window.visualViewport, H = $('#hero'), B = document.body;
     var GAP = 10, lockY = null, shift = 0, raf = 0, fake = null;
@@ -8650,7 +8651,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       var IN = document.getElementById('ask-input'); if (!IN) return;
       var r = IN.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) { try { IN.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }
-      try { IN.focus({ preventScroll: true }); } catch (e) {}
+      if (window.HG_MAIN && window.HG_MAIN.sug) window.HG_MAIN.sug(); else try { IN.focus({ preventScroll: true }); } catch (e) {}   // 12-12 HG-HBTNSUG: 추천 질문 목록까지 엶
       try { if (window.HUGI && !/^(thinking|speaking)$/.test(window.HUGI.state || '')) window.HUGI.set('wave'); } catch (e) {}
     }
   });
