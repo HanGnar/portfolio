@@ -11023,7 +11023,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
     young: function () { return Date.now() - t0 < 700; }, hook: function (f) { cb = f; }
   };
   window.addEventListener('load', function () { setTimeout(build, 2200); });   // 처음 켤 때 멈칫하지 않게 미리 만듦
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && on) { e.stopPropagation(); e.preventDefault(); window.HG_GUIDE.stop(); } }, true);
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && on) { e.stopPropagation(); e.preventDefault(); window.HG_GUIDE.stop(busyBack); } }, true);   // 12-16 HG-ESCGUIDE: 돌아가는 움직임이 멈춰 busyBack이 남으면 Esc를 매번 삼켜 상세가 안 닫힘(HPP3 실제 크롬) → 그때는 바로 끝냄
   document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('#hgb .hgb-x'); if (on && x) { e.stopPropagation(); e.preventDefault(); busyBack = false;
     var c = hw.querySelector('.hugi-char'), r = c && c.getBoundingClientRect(); mood('idle'); flip = 1; drawH(); r = c && c.getBoundingClientRect() || r;
     stop(true, function () { if (r && r.width) window.HG_PANELFROM = { r: r, t: Date.now() }; x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }); } }, true);   // 12-04 HG-GUIDEX: 창을 닫으면 허기가 지금 자리에서 바로 내비 버튼으로 날아감(같은 순간 창 허기로 바꿔 끼움)
