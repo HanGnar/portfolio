@@ -506,7 +506,7 @@ function copy(txt,msg){function fb(){var t=document.createElement('textarea');t.
 function load(){
   $('gerr').textContent='';
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(RO?{ro:1,days:90}:{key:key,days:90})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
-    if(x.s===403){ls('hg-stats-k',null);gate('비밀번호가 맞지 않음');return}
+    if(x.s===403){ls('hg-stats-k',null);gate(RO?'':'비밀번호가 맞지 않음');return}
     if(x.s===503){gate('서버 비밀번호 설정 전');return}
     if(x.s===429){gate(x.j&&x.j.err==='lock'?'비밀번호를 여러 번 틀려 내일까지 잠김':'요청이 많아 1분 뒤 다시 시도');return}
     if(!x.j||!x.j.rows){gate('불러오기 실패 · 잠시 뒤 다시 시도');return}
@@ -516,7 +516,7 @@ function load(){
 }
 function take(j){data=j.rows;fixes=j.fixes||[];notes=j.notes||[];topics=Object.assign({},j.topics||{},LBL);window.__now=j.now}
 function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=m||'';setTimeout(function(){$('pw').focus()},50)}
-$('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;load()});
+$('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;RO=false;document.documentElement.classList.remove('ro');load()});
 
 /* 화면 · 기간 */
 function setView(v){view=v;ls('hg-stats-view',v);['fix','lib','all','stat'].forEach(function(k){$('v-'+k).hidden=k!==v});$('per').style.visibility=v==='lib'?'hidden':'';if(v==='lib')requestAnimationFrame(function(){thumb($('lgrp'),false)});press($('tabs'),$('tabs').querySelector('[data-v="'+v+'"]'));if(v==='fix')requestAnimationFrame(function(){thumb($('grp'),false)});scrollTo({top:0})}
