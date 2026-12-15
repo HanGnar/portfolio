@@ -207,6 +207,7 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
   .qr{grid-template-columns:minmax(0,1fr) 44px}.qr .t{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important}}
+html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!important}
 </style>
 </head>
 <body>
@@ -335,7 +336,7 @@ var IC_BACK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-w
 var IC_COPY='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
 
 var $=function(i){return document.getElementById(i)};
-var sugBusy=false,key='',days=7,data=null,notes=[],topics={},topN=10,view='fix',grp='all',sel=null,items=[],open={},reviewing=false;
+var RO=/[?&]ro(=|&|$)/.test(location.search),sugBusy=false,key='',days=7,data=null,notes=[],topics={},topN=10,view='fix',grp='all',sel=null,items=[],open={},reviewing=false;
 var RM=matchMedia('(prefers-reduced-motion: reduce)'),NARROW=matchMedia('(max-width:1000px)');
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -504,7 +505,7 @@ function copy(txt,msg){function fb(){var t=document.createElement('textarea');t.
 /* 불러오기 */
 function load(){
   $('gerr').textContent='';
-  return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
+  return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(RO?{ro:1,days:90}:{key:key,days:90})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
     if(x.s===403){ls('hg-stats-k',null);gate('비밀번호가 맞지 않음');return}
     if(x.s===503){gate('서버 비밀번호 설정 전');return}
     if(x.s===429){gate(x.j&&x.j.err==='lock'?'비밀번호를 여러 번 틀려 내일까지 잠김':'요청이 많아 1분 뒤 다시 시도');return}
@@ -546,7 +547,7 @@ $('idet').addEventListener('click',function(e){
   if(b.dataset.act==='sug'){suggest([it]);return}
   if(b.dataset.act==='reset'){ls('hg-ins:'+it.k,null);drawList();hud('처음 내용으로 되돌림')}
 });
-function suggest(list){if(sugBusy||!list.length)return;sugBusy=true;drawList();
+function suggest(list){if(RO){hud('보기 전용');return}if(sugBusy||!list.length)return;sugBusy=true;drawList();
   fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90,suggest:list.slice(0,10).map(function(it){return {id:it.r.id,flag:it.g,note:val(it).note}})})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
     sugBusy=false;
     if(x.s===200&&x.j&&x.j.rows){list.slice(0,10).forEach(function(it){var o=st(it);delete o.fix;delete o.note;ls('hg-ins:'+it.k,Object.keys(o).length?JSON.stringify(o):null)});take(x.j);draw();hud(list.length>1?'추천 '+Math.min(list.length,10)+'개 받음':'추천 받음');return}
@@ -556,7 +557,7 @@ $('sugAll').addEventListener('click',function(){suggest(visItems().filter(functi
 $('copyAll').addEventListener('click',function(){var L=visItems();if(!L.length)return;copy('허기 답 개선 목록 · '+perLabel()+' · '+L.length+'개\n\n'+L.map(itemText).join('\n\n'),L.length+'개 복사됨')});
 
 /* 다시 검토(무료 Gemini 하루 6회) */
-$('rev').addEventListener('click',function(){if(reviewing)return;reviewing=true;var b=$('rev');b.disabled=true;b.textContent='검토 중';$('summ').className='cap';$('summ').textContent=perLabel()+' 기록 검토 중 · 10~30초';
+$('rev').addEventListener('click',function(){if(RO){hud('보기 전용');return}if(reviewing)return;reviewing=true;var b=$('rev');b.disabled=true;b.textContent='검토 중';$('summ').className='cap';$('summ').textContent=perLabel()+' 기록 검토 중 · 10~30초';
   fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key,days:90,review:days})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
     reviewing=false;b.disabled=false;b.textContent='다시 검토';
     if(x.s===200&&x.j&&x.j.rows){take(x.j);draw();hud('검토 끝남');return}
@@ -593,7 +594,7 @@ function drawLdet(){
   D.querySelectorAll('.ed').forEach(grow);
   if(NARROW.matches)D.classList.add('open');
 }
-function post(body,ok){body.key=key;body.days=90;
+function post(body,ok){if(RO){hud('보기 전용');return}body.key=key;body.days=90;
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
     if(x.s===200&&x.j&&x.j.fixes){fixes=x.j.fixes;if(ok)hud(ok);return true}
     hud(x.s===429?'요청이 많아 1분 뒤 다시':'저장 실패 · 잠시 뒤 다시');return false;
@@ -628,7 +629,7 @@ var tip=$('tip');document.addEventListener('mousemove',function(e){var t=e.targe
 var d0=+ls('hg-stats-days');if([1,7,30,90].indexOf(d0)>=0){days=d0;press($('per'),$('per').querySelector('[data-d="'+d0+'"]'))}
 var v0=ls('hg-stats-view');if(v0==='lib'||v0==='all'||v0==='stat')setView(v0);
 window.__HG_STATS={take:take,draw:draw,show:function(){$('gate').hidden=true;$('app').hidden=false;document.querySelectorAll('.seg').forEach(segInit);fillSel();draw()}};
-ls('hg-stats-k',null);key='';gate('');   // 12-10 사용자 "들어갈 때마다 비밀번호 입력": 비밀번호를 브라우저에 남기지 않음
+if(RO){document.documentElement.classList.add('ro');ls('hg-stats-k',null);key='';load()}else{ls('hg-stats-k',null);key='';gate('')}   // 12-16 HG-STATSRO: ?ro로 열면 비밀번호 없이 보기 전용 · 12-10 사용자 "들어갈 때마다 비밀번호 입력": 비밀번호를 브라우저에 남기지 않음
 })();
 </script>
 </body>
