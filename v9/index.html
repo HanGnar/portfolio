@@ -1674,6 +1674,13 @@ html.hg-intro-t .intro-typed { display: flex; }
 .hs-vb.out > * { visibility: hidden; }
 @media (hover: hover) { .hs-vb:hover img { transform: scale(1.03); } .hs-vb:hover .hs-vb-play { transform: scale(1.06); } }
 .hs-vid figcaption { font-size: 13px; line-height: 1.5; letter-spacing: -.004em; color: var(--ui-label-3); }
+/* HG-ATT2 12-16 HPP2: 세로 영상(폰 화면 녹화)은 좁은 상자에 제 비율로 · 페이지 링크 카드 */
+.hs-vb video.hs-vb-pv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform var(--ui-d4) var(--ui-ease-out); }
+@media (hover: hover) { .hs-vb:hover video.hs-vb-pv { transform: scale(1.03); } }
+.ans .hs-vid.tall { max-width: 232px; }
+.hs-vid.tall .hs-vb { aspect-ratio: var(--ar, 9 / 19.5); }
+@media (max-width: 640px) { .ans .hs-vid.tall { max-width: 196px; } }
+.hs-vid.tall figcaption { width: max-content; max-width: min(520px, calc(100vw - 48px)); }
 .hs-vlb { position: fixed; inset: 0; z-index: 66; }
 .hs-vlb[hidden] { display: none; }
 .hs-vlb.closing { pointer-events: none; }
@@ -4076,6 +4083,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   });
   var CARD = {}; K.cards.forEach(function (c) { CARD[c.id] = c; });
   var IMG = {}; (K.images || []).forEach(function (i) { IMG[i.id] = i; });   // AI가 답에 붙일 수 있는 실제 그림
+  var DOC = {}, PAGE = {}; (K.docs || []).forEach(function (d) { if (d && d.id && d.url && /^(https:\/\/|files\/|design\/)/.test(d.url)) DOC[d.id] = d; }); (K.pages || []).forEach(function (g) { if (g && g.id && /^https:\/\//.test(String(g.url))) PAGE[g.id] = g; });   // HG-ATT2 원본 파일 · 페이지 링크(서버가 id로 고름)
 
   var FILTERS = [{ id: 'all', label: '전체' }, { id: 'featured', label: '대표' }, { id: 'collab', label: '협업' }, { id: 'plan', label: '기획' }];
 
@@ -4691,7 +4699,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var src = (Array.isArray(r.sources) ? r.sources : []).filter(function (x) { return x && /^https:\/\//.test(x.url); }).slice(0, 2).map(function (x) { return { title: str(x.title, 60), url: String(x.url) }; });
     var mail = r.mail && (r.mail.subject || r.mail.body) ? { subject: str(r.mail.subject, 200), body: String(r.mail.body || '').slice(0, 3000) } : null;
     return { s: s, moods: moods, act: a ? [a.type, String(a.target || '').replace(/[\r\n@\s]/g, '').slice(0, 60), String(a.label || '연락하기').replace(/[\r\n]/g, ' ').slice(0, 24)] : null, ask: ask, next: next,
-      img: r.image && IMG[r.image] ? r.image : null, imgs: hgImgs(r.images), show: hgShow(r.show), duo: hgDuo(r.duo), stats: hgStats(r.stats), out: hgOut(r.out), v2: +r.v >= 2, src: src, mail: mail, file: cleanFile(r.file) };
+      img: r.image && IMG[r.image] ? r.image : null, imgs: hgImgs(r.images), show: hgShow(r.show), duo: hgDuo(r.duo), stats: hgStats(r.stats), out: hgOut(r.out), v2: +r.v >= 2, src: src, mail: mail, file: cleanFile(r.file), docs: hgIds(r.docs, DOC), pages: hgIds(r.pages, PAGE) };   // HG-ATT2
   }
   /* HG-DETAIL 12-03 사용자 "필요할 때 아 이건 있으면 잘 이해하고 좋겠네 하는 상황에서 보여줘": 서버가 고른 장표 · 사진 여러 장(2장 이상이면 기존 넘겨 보기) */
   /* HG-SHOW2 12-04 HPP3 · 사용자 "이미 만들어 놓은 시트에서 대화 맥락에 맞게 새로 만들어야 되거나 변형을 줘야 되거나 같이 나와야 되거나": 서버가 고른 칸(약속: show 변형 · duo · stats · out) */
@@ -4700,6 +4708,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     var v = {}; (a || []).forEach(function (x) { var p = x.split(':'), k = p[0], y = p[1] || ''; if (!y) return;
       if (k === 'profile' && /^(resume|cover)$/.test(y)) v.profile = y;
       if (k === 'skills' && /^(plan|ai|tool)$/.test(y)) v.skills = y;
+      if (k === 'video' && /^[a-z0-9-]{1,40}$/.test(y)) v.video = y;   // HG-ATT2
       if (k === 'projects') { var ids = y.split(',').filter(function (id, i, l) { return BY[id] && l.indexOf(id) === i; }).slice(0, 3); if (ids.length) v.projects = ids; } });
     return v;
   }
@@ -4708,6 +4717,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function hgStats(l) { return (Array.isArray(l) ? l : []).map(function (x) { return x ? { v: hgStr(x.v, 40), l: hgStr(x.l, 60), n: hgStr(x.n, 110) } : { v: '' }; }).filter(function (x) { return x.v; }).slice(0, 4); }
   function hgOut(o) { var t = o && String(o.text == null ? '' : o.text).replace(/\[\[[^\]]*\]\]/g, '').replace(/\r/g, '').trim().slice(0, 3000); return t ? { label: hgStr(o.label, 40), text: t } : null; }
   function hgParts(p) { var o = []; if (!p) return o; if (p.stats && p.stats.length) o.push('stats'); if (p.duo) o.push('duo'); if (p.out) o.push('out'); if (/<table/.test(p.html || '')) o.push('표'); (p.show0 || []).forEach(function (x) { o.push('show:' + x); }); if ((p.imgs && p.imgs.length) || p.img) o.push('그림'); return o.slice(0, 4); }   // 다음 질문 때 서버에 알릴 이 답에서 보여 준 것
+  function hgIds(a, M) { var o = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x); if (M[x] && o.indexOf(x) < 0) o.push(x); }); return o.slice(0, 3); }   // HG-ATT2
   function hgImgs(a) { var o = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x); if (IMG[x] && o.indexOf(x) < 0) o.push(x); }); return o.slice(0, 4); }
   var FORMS = ['p', 'line', 'para', 'li', 'ol', 'row'];   // 답 모양(worker.js의 SCHEMA와 같음)
   var MOOD_OK = ['welcome', 'sure', 'think', 'oops', 'shy', 'play', 'calm', 'alert', 'bye', 'sad', 'angry', 'proud', 'moved', 'excited', 'nervous', 'panic', 'sulky', 'unsure', 'private'];   // worker.js MOODS와 같게
@@ -4882,6 +4892,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     if (r.out) t += '\n@out ' + JSON.stringify(r.out);
     if (r.v2) t += '\n@v2';
     if (r.src && r.src.length) t += '\n@src ' + JSON.stringify(r.src);
+    if (r.docs && r.docs.length) t += '\n@docs ' + JSON.stringify(r.docs);   // HG-ATT2
+    if (r.pages && r.pages.length) t += '\n@pages ' + JSON.stringify(r.pages);
     if (r.mail) t += '\n@mail ' + JSON.stringify(r.mail);
     if (r.file) (Array.isArray(r.file) ? r.file : [r.file]).forEach(function (f) { if (f) { FILEQ.push(f); t += '\n@file ' + (FILEQ.length - 1); } });   // HG-CVPAIR 파일 여러 개
     return t;
@@ -4903,10 +4915,10 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
 
   // 답 글 → 화면: 문단 · 근거 링크 · 동작 줄 분리
   function parse(raw) {
-    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, files = [], ask = null, nextq = [], img = null, imgs = [], show = [], duo = null, stats = [], out = null, v2 = false, src = [], mail = null, retry = false;
+    var lines = raw.split('\n'), body = [], act = null, askTeam = false, file = null, files = [], ask = null, nextq = [], img = null, imgs = [], show = [], duo = null, stats = [], out = null, v2 = false, src = [], mail = null, retry = false, docs = [], pages = [];
     var js = function (x, d) { try { return JSON.parse(x); } catch (e) { return d; } };
     lines.forEach(function (l) {
-      var m = l.trim().match(/^@(open|filter|scroll|contact|ask-team|ask|next|imgs|img|show|duo|stats|out|v2|src|mail|file|retry)\b\s*(.*)$/);
+      var m = l.trim().match(/^@(open|filter|scroll|contact|ask-team|ask|next|imgs|img|show|duo|stats|out|v2|src|mail|file|retry|docs|pages)\b\s*(.*)$/);
       if (m) {
         if (m[1] === 'retry') retry = true;   // 11-15 시트 14단계: 답이 안 와 미리 쓴 안내로 끝난 답 → 다시 보내기
         else if (m[1] === 'ask-team') askTeam = true;
@@ -4921,6 +4933,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         else if (m[1] === 'v2') v2 = true;
         else if (m[1] === 'src') src = (js(m[2], []) || []).filter(function (x) { return x && /^https:\/\//.test(String(x.url || '')); }).slice(0, 2);   // 12-02 보안: https 출처만
         else if (m[1] === 'mail') mail = js(m[2], null);
+        else if (m[1] === 'docs') docs = hgIds(js(m[2], []), DOC);   // HG-ATT2
+        else if (m[1] === 'pages') pages = hgIds(js(m[2], []), PAGE);
         else if (m[1] === 'file') { var fi = FILEQ[+m[2]] ? +m[2] : null; if (fi != null) { files.push(fi); if (file == null) file = fi; } }   // HG-CVPAIR
         else if (!act) act = [m[1], m[2].trim()];
       } else if (!/^@/.test(l.trim())) body.push(l);
@@ -4965,7 +4979,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
         return '<tr class="sn" data-sn="' + (plain ? k++ : -1) + '">' + r.map(function (c) { return '<' + cell + '>' + cite(c) + '</' + cell + '>'; }).join('') + '</tr>';
       }).join('') + '</table></div>' + tblBtns() + '</div>';
     }).join('');
-    return { html: html, act: act, askTeam: askTeam, said: said, file: file, files: files, ask: ask, next: nextq, imgs: imgs, show: show.map(function (x) { return x.split(':')[0]; }), show0: show, showv: hgShowV(show), duo: duo, stats: stats, out: out, v2: v2, img: img, src: src, mail: mail, retry: retry };
+    return { html: html, act: act, askTeam: askTeam, said: said, file: file, files: files, ask: ask, next: nextq, imgs: imgs, show: show.map(function (x) { return x.split(':')[0]; }), show0: show, showv: hgShowV(show), duo: duo, stats: stats, out: out, v2: v2, img: img, src: src, mail: mail, retry: retry, docs: docs, pages: pages };
   }
   function actLabel(a) {
     if (a[0] === 'open' && BY[a[1]]) return BY[a[1]].name + ' 자세히 보기';
@@ -5019,6 +5033,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      영상을 묻는 질문(영상 · 동영상 · 시연 · 비디오 · 데모)이고 그 프로젝트 영상이 있으면 답 아래에 영상 상자(같은 프로젝트 그림 상자는 뺌). 크게 보기는 맨 끝 HG-VIDEO 묶음 */
   var HS_VIDS = [{ id: 'plx-demo', src: 'files/plx_demo.mp4', poster: 'files/plx_demo.jpg', w: 960, h: 540, dur: '0:10', alt: 'PARALLAX 주요 화면 모음', proj: /parallax|패럴랙스|페럴렉스|패럴렉스|페러렉스/i, img: /^plx/ }];
   var HS_VID_Q = /영상|동영상|비디오|시연|데모|video|demo/i;
+  (K.videos || []).forEach(function (x) { if (!x || !x.id || !x.src) return; HS_VIDS.push({ id: x.id, src: x.src, poster: x.poster || '', w: +x.w || 960, h: +x.h || 540, dur: String(x.dur || '0:10'), alt: String(x.alt || ''), proj: new RegExp(x.proj || '^\\b$', 'i'), img: new RegExp(x.img || '^\\b$') }); });   // HG-ATT2 지식 영상(세로 영상 포함)
+  function hsDur(d) { var m = /^(\d+):(\d\d)$/.exec(d); if (!m) return d; return (+m[1] ? +m[1] + '분 ' : '') + (+m[2] || !+m[1] ? +m[2] + '초' : '').trim(); }
   var hsTail0 = tail;
   tail = function (r) {
     var h = hsTail0.apply(this, arguments);
@@ -5026,17 +5042,34 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       var qs = TH ? TH.querySelectorAll('.msg-q') : [], q = qs.length ? qs[qs.length - 1].textContent : '';
       if (!HS_VID_Q.test(q) && !(r.show && r.show.indexOf('video') > -1)) return h;
       var txt = q + ' ' + (r.said || '') + ' ' + (r.html || '');
-      var v = HS_VIDS.filter(function (x) { return x.proj.test(txt) || (r.img && x.img.test(r.img)); })[0] || (r.show && r.show.indexOf('video') > -1 ? HS_VIDS[0] : null);   // 12-04 서버가 고르면 프로젝트 이름이 글에 없어도
+      var vw = r.showv && r.showv.video, v = (vw && HS_VIDS.filter(function (x) { return x.id === vw; })[0]) || HS_VIDS.filter(function (x) { return x.proj.test(txt) || (r.img && x.img.test(r.img)); })[0] || (r.show && r.show.indexOf('video') > -1 ? HS_VIDS[0] : null);   // 12-04 서버가 고르면 프로젝트 이름이 글에 없어도
       if (!v) return h;
       if (r.img && v.img.test(r.img)) h = h.replace(/<figure class="shot">[\s\S]*?<\/figure>/, '');
-      return '<figure class="hs-vid"><button class="hs-vb" type="button" data-hsv="' + v.id + '" data-src="' + v.src + '" data-w="' + v.w + '" data-h="' + v.h + '" data-t="' + esc(v.alt) + '" aria-label="' + esc(v.alt) + ' 영상 크게 보기">' +
-        '<img loading="lazy" src="' + v.poster + '" alt="">' +
+      return '<figure class="hs-vid' + (v.h > v.w ? ' tall" style="--ar:' + v.w + ' / ' + v.h : '') + '"><button class="hs-vb" type="button" data-hsv="' + v.id + '" data-src="' + v.src + '" data-w="' + v.w + '" data-h="' + v.h + '" data-t="' + esc(v.alt) + '" aria-label="' + esc(v.alt) + ' 영상 크게 보기">' +
+        (v.poster ? '<img loading="lazy" src="' + v.poster + '" alt="">' : '<video class="hs-vb-pv" muted playsinline preload="metadata" src="' + v.src + '#t=0.5" aria-hidden="true"></video>') +   // HG-ATT2 미리보기 그림 없으면 영상 첫 장면
         '<span class="hs-vb-play hs-glass" aria-hidden="true"><span class="ms">play_arrow</span></span>' +
         '<span class="hs-vb-dur hs-glass" aria-hidden="true">' + v.dur + '</span></button>' +
-        '<figcaption>' + esc(v.alt) + ' · ' + v.dur.replace('0:', '') + '초</figcaption></figure>' + h;
+        '<figcaption>' + esc(v.alt) + ' · ' + hsDur(v.dur) + '</figcaption></figure>' + h;
     } catch (e) { return h; }
   };
   /* HG-VIDEO-TAIL-END */
+  /* HG-ATT2-TAIL · 12-16 HPP2(사용자 "사진이면 사진, 영상이면 영상, 파일이면 파일"): 서버가 고른 원본 파일(docs)은 내려받기 카드, 페이지(pages)는 새 탭 카드. 파일 · 출처 카드 묶음(.ans-files) 맨 앞에 넣음 */
+  var hsAttTail0 = tail;
+  tail = function (r) {
+    var h = hsAttTail0.apply(this, arguments);
+    try {
+      var c = '';
+      (r.docs || []).forEach(function (id) { var d = DOC[id]; if (!d) return; var ext = String(d.kind || (/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(d.url) || [])[1] || 'file').toUpperCase(), nm = String(d.name || d.title || id), op = !!d.open || /^HTML?$/.test(ext), xo = /^https:\/\//.test(d.url) && d.url.indexOf(location.origin + '/') !== 0;
+        c += '<a class="ans-file ans-doc" href="' + esc(d.url) + '"' + (op || xo ? ' target="_blank" rel="noopener"' : ' download="' + esc(nm) + '"') + ' aria-label="' + esc(nm) + (op ? ', 새 탭에서 열기' : ' 받기') + '"><span class="af-ty" aria-hidden="true">' + esc(ext) + '</span><span class="af-tx"><span class="af-name">' + esc(nm) + '</span><span class="af-meta">' + esc(ext + (d.size ? ' · ' + d.size : '') + ' · ' + (d.note || '한정민이 만든 원본')) + '</span></span><span class="af-go" aria-hidden="true"><span class="ms">' + (op ? 'open_in_new' : 'download') + '</span></span></a>'; });
+      (r.pages || []).forEach(function (id) { var g = PAGE[id]; if (!g) return; var host = ''; try { host = new URL(g.url).hostname.replace(/^www\./, ''); } catch (e) {}
+        c += '<a class="ans-file ans-page" href="' + esc(g.url) + '" target="_blank" rel="noopener" aria-label="' + esc(g.title || host) + ', 새 탭에서 열기"><span class="af-ty link" aria-hidden="true"><span class="ms">link</span></span><span class="af-tx"><span class="af-name">' + esc(g.title || host) + '</span><span class="af-meta">' + esc(g.note || ('웹 페이지 · ' + host)) + '</span></span><span class="af-go" aria-hidden="true"><span class="ms">open_in_new</span></span></a>'; });
+      if (!c) return h;
+      if (h.indexOf('<div class="ans-files">') > -1) return h.replace('<div class="ans-files">', '<div class="ans-files">' + c);
+      var i = h.indexOf('<div class="next">'); c = '<div class="ans-files">' + c + '</div>';
+      return i > -1 ? h.slice(0, i) + c + h.slice(i) : h + c;
+    } catch (e) { return h; }
+  };
+  /* HG-ATT2-TAIL-END */
   /* HG-KW-TAIL · 11-17 HPP: 역량 키워드 상자(대화 시트 14판 6-8). tail() 본문은 그대로 두고 바깥에서 감싼다(영상 HG-VIDEO-TAIL 뒤).
      역량 · 키워드 · 스킬 · 할 줄 아는 것을 물으면 답 아래 [기획 역량 · AI 역량] 탭 상자. 특정 프로젝트 이름이 들어간 질문은 빼서 그 프로젝트에 다 썼다고 보이지 않게 함 */
   var HS_KW = [[["정의 · 기획", ["프리뷰(한 줄 소개, 문제정의, 매체, 사용자)", "프로젝트 브리프", "문제정의", "내 역할", "핵심가치", "유저 정의", "요구분석", "RFP 분석", "스코프 In/Out", "Value Proposition Canvas"]], ["조사 · 분석", ["데스크리서치(통계, 논문, 뉴스, 소셜매트릭스)", "필드리서치(1차, 2차)", "사용자 인터뷰(1차, 2차)", "심층 인터뷰", "에스노그라피", "타운워칭", "벤치마킹", "SWOT 분석", "3Cs", "트렌드 분석", "조사보고서 작성"]], ["발상 · 전략", ["페르소나 분석", "사용자 니즈·원츠 도출", "유저저니맵", "포지셔닝", "마인드매핑", "브레인스토밍", "브레인라이팅"]], ["설계 · 검증", ["요구사항 정의서", "기능 정의서", "정보구조도", "레이블링", "카드소팅", "사용 시나리오", "플로우차트", "와이어프레임", "스토리보드", "프로토타이핑", "사용성평가(1차, 2차)", "사용성테스트", "아이트래킹"]], ["협업 · 관리", ["스테이크홀더맵", "WBS", "R&R", "Decision Log", "운영정의서", "팀규칙", "회의록", "프레젠테이션", "경청", "공감", "커뮤니케이션", "SNS, 유튜브, 블로그 등 운영"]]], [["만들기", ["바이브 코딩", "백엔드 바이브 코딩", "웹 제작", "프로토타입", "디자인 시스템", "인터랙션"]], ["콘텐츠", ["장표 제작", "이미지 생성", "영상", "모션그래픽", "3D모델링"]], ["리서치 · 문서", ["딥리서치", "데이터 분석", "정보 문서화"]], ["자동화 · 검수", ["업무 자동화", "병렬 에이전트 작업", "QA"]]]];
