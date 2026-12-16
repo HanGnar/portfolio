@@ -636,6 +636,8 @@ html[lang^="ja"] #thread > .ans::before, html[lang^="ja"] .hgb-m.a::before { con
 .dbar .dbtn:focus-visible { outline: 2px solid var(--ui-label-3); outline-offset: 2px; }
 @media (max-width: 1099px) { .dbar .dai { display: none; } }
 .dbar .dver[aria-pressed="true"] { background: var(--md-on-surface); color: var(--md-surface, #fff); }   /* HG-LOTTE2 고른 판 */
+.dbar .dver { padding: 0 16px; }   /* HG-DVERICON 12-16 사용자 "전체 발표, 면접용 발표 버튼 … 아이콘 밤티야": slideshow · timer가 아이콘 글꼴 묶음에 없어 S · T로 찍힘 → 글자만 */
+@media (max-width: 640px) { .dbar .dbtn.dver { width: auto; padding: 0 12px; font-size: 13px; gap: 0; } }   /* HG-DVERICON 폰: 다른 버튼은 아이콘 원이지만 판 고르기는 글자 알약 */
 @media (max-width: 640px) { .dbar .dbtn { width: 40px; padding: 0; justify-content: center; gap: 0; font-size: 0; } .dbar .dbtn .ms { font-size: 22px; } .dbar .dbtn .sz { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dbar .dbtn { transition: none; } }
 /* }HG-DPLAN */
@@ -4646,7 +4648,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   var SDOC = { lotte: 'https://hangnar.github.io/movie-research-slide/sd.html' };   // 12-16 HG-LOTTESD 사용자 "포폴에 롯데시네마 화면설계서 업로드해줘": 상세 위 막대에 화면설계서(60장, 진짜 글자 HTML) 새 창 버튼
   var LOTTE_BRIEF = 'https://hangnar.github.io/movie-research-slide/?brief', LOTTE_V = 'web';   // HG-LOTTE2 12-16 HPP5 사용자 "대표프로젝트에 롯데시네마도 넣어주고 … 원래 풀 내용이랑 면접용 발표 링크 두 개 줄 수 있게": 상세 위 막대에서 전체 발표(?web) · 면접용 발표(?brief) 고르기, 고른 판은 이 방문 동안 기억
   function lotteSrc() { return (LOTTE_V === 'brief' ? LOTTE_BRIEF : LOTTE_URL) + '&v=' + Math.floor(Date.now() / 36e5); }
-  function dver(id) { return id === 'lotte' ? [['web', 'slideshow', '전체 발표'], ['brief', 'timer', '면접용 발표']].map(function (x) { return '<button class="dbtn dver" type="button" data-lv="' + x[0] + '" aria-pressed="' + (LOTTE_V === x[0]) + '" aria-label="' + x[2] + ' 보기"><span class="ms" aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') : ''; }
+  function dver(id) { return id === 'lotte' ? [['web', '', '전체 발표'], ['brief', '', '면접용 발표']].map(function (x) { return '<button class="dbtn dver" type="button" data-lv="' + x[0] + '" aria-pressed="' + (LOTTE_V === x[0]) + '" aria-label="' + x[2] + ' 보기">' + x[2] + '</button>'; }).join('') : ''; }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.dbar .dver'); if (!b) return; var v = b.getAttribute('data-lv'); if (v === LOTTE_V) return; LOTTE_V = v; [].forEach.call(document.querySelectorAll('.dbar .dver'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-lv') === v); }); var lf = document.querySelector('#detail iframe.lframe:not(.sframe)'); if (!lf) return; lf.addEventListener('load', function () { setTimeout(function () { try { lf.focus({ preventScroll: true }); } catch (x) {} }, 120); }, { once: true }); lf.src = lotteSrc(); });
   function dact(id) { if (SDOC[id]) return '<div class="dact">' + dver(id) + '<a class="dbtn dsd" href="' + SDOC[id] + '" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span>화면설계서</a></div>'; var q = PLAN[id]; return q ? '<div class="dact"><a class="dbtn dpdf" href="' + q.f + '" download="' + q.n + '" aria-label="기획서 PDF 다운로드"><span class="ms" aria-hidden="true">download</span>기획서<span class="sz">PDF</span></a><button class="dbtn dai" type="button" aria-label="AI가 프로젝트를 단계별로 넘기며 설명"><span class="ms" aria-hidden="true">auto_awesome</span>AI 설명</button></div>' : ''; }
   document.addEventListener('click', function (e) {   // HG-DPLAN: 상세 위 'AI 설명' = 대화 창을 열고(닫혀 있으면) 대화 창의 'AI 설명'을 누름(같은 길 · 같은 조건)
@@ -11292,6 +11294,39 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
 })();
 </script>
 <!-- HG-I18N-END -->
+<script>/* HG-CTRL1-BEGIN · 12-16 사용자 "컨트롤 1 누르면 포폴 웹 LLM에서 한정민 자기소개 타이핑 자동으로 되고 틀어지게": Ctrl+1(Windows 기준, ⌘ 아님, 입력 중에도 · 숫자패드 1도) → 상세가 열려 있으면 닫고, 질문창이 안 보이면 홈으로 간 뒤, 질문을 한 글자씩 쓰고 보냄. 인트로 중이면 끝날 때까지 기다림 */
+(function () {
+  var Q = '한정민 자기소개 해줘', run = 0, R = document.documentElement;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function shown(el) { if (!el || !el.getClientRects().length) return false; var b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0; }
+  function until(fn, max) { var t0 = Date.now(); return new Promise(function (r) { (function k() { if (fn() || Date.now() - t0 > max) r(); else setTimeout(k, 120); })(); }); }
+  async function go() {
+    var id = ++run, D = document.getElementById('detail');
+    if (R.classList.contains('hg-intro') && window.HG_INTRO_SKIP) { try { window.HG_INTRO_SKIP(); } catch (e) {} }
+    await until(function () { return !R.classList.contains('hg-intro'); }, 4000); await wait(200);
+    if (D && !D.hidden) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await wait(450); }
+    var I = document.getElementById('ask-input'), F = document.getElementById('ask-form');
+    if (!I || !F) { run = 0; return; }
+    if (!shown(I)) { var h = document.getElementById('g-home'); if (h) h.click(); await until(function () { return shown(document.getElementById('ask-input')); }, 2500); await wait(300); }
+    I = document.getElementById('ask-input'); F = document.getElementById('ask-form');
+    try { I.focus({ preventScroll: true }); } catch (e) {}
+    I.value = ''; I.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(250);
+    for (var i = 1; i <= Q.length; i++) { if (id !== run) return; I.value = Q.slice(0, i); I.dispatchEvent(new Event('input', { bubbles: true })); await wait(Q[i - 1] === ' ' ? 60 : 85 + Math.random() * 70); }
+    await wait(450); if (id !== run) return;
+    if (window.HG_MAIN && window.HG_MAIN.busy()) { run = 0; return; }
+    if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    run = 0;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.code !== 'Digit1' && e.code !== 'Numpad1' && e.key !== '1') return;   // Windows 크롬 · 엣지의 Ctrl+1(첫 탭으로)은 페이지가 먼저 받아 막을 수 있음
+    e.preventDefault(); e.stopPropagation();
+    if (run || (window.HG_MAIN && window.HG_MAIN.busy())) return;
+    go();
+  }, true);
+})();
+/* HG-CTRL1-END */</script>
 
 <style>/* HG-POWER-BEGIN · 12-02 사용자 "모버일도 최적화 해줘" · "발열이 생기더라고": 휴대폰 · 태블릿(손가락)에서는 첫 화면 바탕 빛 숨쉬기를 멈춤(그 위 유리 버튼까지 매 프레임 다시 그려 GPU가 계속 일했음). 모양은 중간 밝기로 고정 */
 @media (any-pointer: coarse) { .hero::before { animation: none; opacity: .5; } }
