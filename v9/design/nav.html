@@ -12126,6 +12126,39 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
 })();
 </script>
 <!-- HG-I18N-END -->
+<script>/* HG-CTRL1-BEGIN · 12-16 사용자 "컨트롤 1 누르면 포폴 웹 LLM에서 한정민 자기소개 타이핑 자동으로 되고 틀어지게": Ctrl+1(Windows 기준, ⌘ 아님, 입력 중에도 · 숫자패드 1도) → 상세가 열려 있으면 닫고, 질문창이 안 보이면 홈으로 간 뒤, 질문을 한 글자씩 쓰고 보냄. 인트로 중이면 끝날 때까지 기다림 */
+(function () {
+  var Q = '한정민 자기소개 해줘', run = 0, R = document.documentElement;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function shown(el) { if (!el || !el.getClientRects().length) return false; var b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0; }
+  function until(fn, max) { var t0 = Date.now(); return new Promise(function (r) { (function k() { if (fn() || Date.now() - t0 > max) r(); else setTimeout(k, 120); })(); }); }
+  async function go() {
+    var id = ++run, D = document.getElementById('detail');
+    if (R.classList.contains('hg-intro') && window.HG_INTRO_SKIP) { try { window.HG_INTRO_SKIP(); } catch (e) {} }
+    await until(function () { return !R.classList.contains('hg-intro'); }, 4000); await wait(200);
+    if (D && !D.hidden) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await wait(450); }
+    var I = document.getElementById('ask-input'), F = document.getElementById('ask-form');
+    if (!I || !F) { run = 0; return; }
+    if (!shown(I)) { var h = document.getElementById('g-home'); if (h) h.click(); await until(function () { return shown(document.getElementById('ask-input')); }, 2500); await wait(300); }
+    I = document.getElementById('ask-input'); F = document.getElementById('ask-form');
+    try { I.focus({ preventScroll: true }); } catch (e) {}
+    I.value = ''; I.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(250);
+    for (var i = 1; i <= Q.length; i++) { if (id !== run) return; I.value = Q.slice(0, i); I.dispatchEvent(new Event('input', { bubbles: true })); await wait(Q[i - 1] === ' ' ? 60 : 85 + Math.random() * 70); }
+    await wait(450); if (id !== run) return;
+    if (window.HG_MAIN && window.HG_MAIN.busy()) { run = 0; return; }
+    if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    run = 0;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.code !== 'Digit1' && e.code !== 'Numpad1' && e.key !== '1') return;   // Windows 크롬 · 엣지의 Ctrl+1(첫 탭으로)은 페이지가 먼저 받아 막을 수 있음
+    e.preventDefault(); e.stopPropagation();
+    if (run || (window.HG_MAIN && window.HG_MAIN.busy())) return;
+    go();
+  }, true);
+})();
+/* HG-CTRL1-END */</script>
 
 <style>/* HG-POWER-BEGIN · 12-02 사용자 "모버일도 최적화 해줘" · "발열이 생기더라고": 휴대폰 · 태블릿(손가락)에서는 첫 화면 바탕 빛 숨쉬기를 멈춤(그 위 유리 버튼까지 매 프레임 다시 그려 GPU가 계속 일했음). 모양은 중간 밝기로 고정 */
 @media (any-pointer: coarse) { .hero::before { animation: none; opacity: .5; } }
