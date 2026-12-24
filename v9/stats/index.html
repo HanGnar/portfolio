@@ -208,7 +208,18 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important}}
 html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!important}
+.map{height:380px;border-radius:12px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
+.map.leaflet-container{background:var(--bg);font:inherit;outline:0}
+.map path.land{fill:var(--fill2);fill-opacity:1;stroke:var(--card);stroke-width:.6}
+.map path.dot{fill:var(--chart);fill-opacity:.45;stroke:var(--chart);stroke-width:1.5}
+.map .leaflet-bar{border:0;box-shadow:none;border-radius:9px;overflow:hidden}
+.map .leaflet-bar a,.map .leaflet-bar a:hover{background:var(--card)!important;color:var(--ink)!important;border-color:var(--sep)!important}
+.map .leaflet-bar a.leaflet-disabled{color:var(--ink3)!important}
+.leaflet-tooltip.gt{background:var(--card);color:var(--ink);border:0;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.18);font-size:13px;font-weight:500;line-height:1.4;padding:6px 10px}.leaflet-tooltip.gt:before{display:none}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 </head>
 <body>
 <div class="tip" id="tip"></div>
@@ -304,6 +315,9 @@ html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!imp
 
         <div class="card c4"><div class="h2">질문한 곳</div><ol class="rank" id="place"></ol></div>
         <div class="card c8"><div class="h2">질문할 때 보던 화면</div><ol class="rank" id="vwhere"></ol></div>
+
+        <div class="card c8"><div class="hrow"><div class="h2">질문한 위치</div><span class="cap" id="geon"></span></div><div class="map" id="geomap"></div></div>
+        <div class="card c4"><div class="h2">도시</div><ol class="rank" id="city"></ol></div>
 
         <div class="card c4"><div class="h2">보던 프로젝트와 질문</div><ol class="rank" id="match"></ol></div>
         <div class="card c4"><div class="h2">상세 페이지 열람 단계</div><ol class="rank" id="vstep"></ol></div>
@@ -430,7 +444,7 @@ function drawDet(){
     '<div class="blk"><label class="lbl" for="ed-note">문제<span class="src">'+esc(it.src)+(st(it).note!=null?' · 직접 고침':'')+'</span></label><textarea class="ed" id="ed-note" data-f="note" rows="1" placeholder="무엇이 아쉬웠는지">'+esc(v.note)+'</textarea></div>'+
     '<div class="blk"><div class="lbl"><label for="ed-fix">고칠 방법</label>'+(st(it).fix!=null?'<span class="src">직접 고침</span>':'')+'<span class="sp"></span><button class="link" data-act="sug"'+(sugBusy?' disabled':'')+'>'+(sugBusy?'추천 받는 중':v.fix?'AI 다시 추천':'AI 추천')+'</button></div><textarea class="ed" id="ed-fix" data-f="fix" rows="1" placeholder="허기 답이나 사이트를 어떻게 바꿀지">'+esc(v.fix)+'</textarea></div>'+
     '<div class="acts"><button class="btn pri" data-act="copy">'+IC_COPY+'복사</button><button class="btn" data-act="done">'+(v.done?'반영 취소':'반영함으로 저장')+'</button><span class="sp"></span>'+(v.edited?'<button class="link" data-act="reset">처음 내용으로</button>':'')+'</div>'+
-    '<details class="how"><summary>'+IC_CHEV+'자세한 기록</summary><dl class="meta" style="margin-top:12px"><dt>분류</dt><dd>'+esc(catOf(r))+'</dd><dt>결과</dt><dd>'+esc(RES[r.res]||r.res||'')+(r.ms?' · '+sec(r.ms):'')+'</dd><dt>질문 방식</dt><dd>'+(r.pre?'추천 질문 누름':'직접 씀')+'</dd>'+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'<dt>답한 방법</dt><dd>'+stepsHtml(r)+'</dd></dl></details>';
+    '<details class="how"><summary>'+IC_CHEV+'자세한 기록</summary><dl class="meta" style="margin-top:12px"><dt>분류</dt><dd>'+esc(catOf(r))+'</dd><dt>결과</dt><dd>'+esc(RES[r.res]||r.res||'')+(r.ms?' · '+sec(r.ms):'')+'</dd><dt>질문 방식</dt><dd>'+(r.pre?'추천 질문 누름':'직접 씀')+'</dd>'+(locOf(r)?'<dt>위치</dt><dd>'+esc(locOf(r))+'</dd>':'')+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'<dt>답한 방법</dt><dd>'+stepsHtml(r)+'</dd></dl></details>';
   D.querySelectorAll('.ed').forEach(grow);
   var p=$('ansp');if(p&&p.scrollHeight>p.clientHeight+4){p.classList.add('cut');$('ansm').hidden=false}
   if(NARROW.matches)D.classList.add('open');
@@ -475,9 +489,31 @@ function drawStat(){
   var hv=[];for(var h=0;h<24;h++)hv.push(a.filter(function(r){return kst(r.t).getUTCHours()===h}).length);cols('byhour',hv,hv.map(function(_,h){return h+'시'}));
   mini('lang',count(a,function(r){return LANG[r.lang]||r.lang}));
   mini('cc',count(a,function(r){return r.cc||'알 수 없음'}).slice(0,8));
+  drawGeo(a);
   mini('dev',count(rows(true),function(r){return DEV[r.dev]||r.dev}));
   var gq=a.filter(function(r){return r.gem!=null}),gs=gq.reduce(function(s,r){return s+(+r.gem||0)},0);
   mini('gem',gq.length?[['전체',gs+'회'],['질문당',(gs/gq.length).toFixed(1)+'회'],['저장한 답으로 답함',gq.filter(function(r){return !+r.gem}).length+'개'],['과다 트래픽 표시',a.filter(function(r){return fl(r).indexOf('heavy')>=0}).length+'개']]:[]);
+}
+
+/* 위치 지도 · 12-25 HG-QGEO 사용자 "방문 기록은 질문한 위치도 찍히게 · 지도로": 서버가 IP로 짐작한 도시 · 좌표(소수 1자리)만, 30일 뒤 서버에서 지움 */
+var KO_CITY={Seoul:'서울',Busan:'부산',Incheon:'인천',Daegu:'대구',Daejeon:'대전',Gwangju:'광주',Ulsan:'울산',Sejong:'세종',Suwon:'수원',Seongnam:'성남',Goyang:'고양',Yongin:'용인',Bucheon:'부천',Ansan:'안산',Anyang:'안양',Namyangju:'남양주',Hwaseong:'화성',Pyeongtaek:'평택',Uijeongbu:'의정부',Siheung:'시흥',Paju:'파주',Gimpo:'김포',Gwangmyeong:'광명',Hanam:'하남',Gunpo:'군포',Osan:'오산',Icheon:'이천',Guri:'구리',Uiwang:'의왕',Gwacheon:'과천',Cheongju:'청주',Cheonan:'천안',Asan:'아산',Jeonju:'전주',Changwon:'창원',Gimhae:'김해',Pohang:'포항',Gumi:'구미',Jinju:'진주',Gyeongju:'경주',Wonju:'원주',Chuncheon:'춘천',Gangneung:'강릉',Jeju:'제주','Jeju City':'제주',Seogwipo:'서귀포',Mokpo:'목포',Yeosu:'여수',Suncheon:'순천',Iksan:'익산',Gunsan:'군산',Andong:'안동',Yangsan:'양산',Geoje:'거제',Gimcheon:'김천',Tokyo:'도쿄',Osaka:'오사카'};
+var KO_CC={KR:'',JP:'일본',US:'미국',CN:'중국',TW:'대만',HK:'홍콩',SG:'싱가포르',VN:'베트남',DE:'독일',GB:'영국',FR:'프랑스',CA:'캐나다',AU:'호주'};
+function koCity(c){c=String(c||'');var b=c.replace(/-(si|gun|gu|do)$/i,'');return KO_CITY[c]||KO_CITY[b]||c}
+function locOf(r){if(!r.city&&!r.cc)return '';var c=r.city?koCity(r.city):'',n=r.cc?(KO_CC[r.cc]!=null?KO_CC[r.cc]:r.cc):'';return [c,n].filter(Boolean).join(' · ')||(r.cc==='KR'?'한국':'')}
+var GM=null,GL=null,GK='',GB=null,GLAND=null;
+function geoLand(){if(GLAND||!window.topojson)return;GLAND=fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(function(r){return r.json()}).then(function(t){L.geoJSON(topojson.feature(t,t.objects.countries),{pane:'land',interactive:false,style:{className:'land'}}).addTo(GM)}).catch(function(){})}
+function geoFit(){if(!GM)return;GM.invalidateSize();if(GB)GM.fitBounds(GB,{maxZoom:8,padding:[40,40]});else GM.setView([36.2,127.8],6)}
+function drawGeo(a){
+  var pts={};a.forEach(function(r){if(r.lat==null||r.lon==null)return;var k=r.lat+','+r.lon,p=pts[k]=pts[k]||{la:+r.lat,lo:+r.lon,n:0,lab:{}};p.n++;var l=locOf(r)||'알 수 없음';p.lab[l]=(p.lab[l]||0)+1});
+  var P=Object.keys(pts).map(function(k){var p=pts[k];p.name=Object.keys(p.lab).sort(function(x,y){return p.lab[y]-p.lab[x]})[0];return p}).sort(function(x,y){return y.n-x.n});
+  var gn=P.reduce(function(s,p){return s+p.n},0);
+  rank('city',count(a.filter(function(r){return r.city}),locOf),8);
+  $('geon').textContent=gn?gn+'개 · '+P.length+'곳':'12.25부터 기록';
+  var el=$('geomap');if(!window.L){el.innerHTML='<div class="cap" style="padding:16px">지도 불러오기 실패</div>';return}
+  if(!GM){GM=L.map(el,{attributionControl:false,scrollWheelZoom:false,minZoom:2,maxZoom:9,worldCopyJump:true,zoomSnap:.25});GM.createPane('land').style.zIndex=300;GL=L.layerGroup().addTo(GM);geoLand();
+    var lw=0;if(window.ResizeObserver)new ResizeObserver(function(){var w=el.clientWidth;if(w&&w!==lw){lw=w;geoFit()}}).observe(el)}
+  GL.clearLayers();P.forEach(function(p){L.circleMarker([p.la,p.lo],{radius:Math.min(26,5+Math.sqrt(p.n)*3.2),className:'dot'}).bindTooltip(esc(p.name)+' · '+p.n+'개',{className:'gt',direction:'top',offset:[0,-6]}).addTo(GL)});
+  var key=P.map(function(p){return p.la+','+p.lo}).join('|')+':'+days;if(key!==GK){GK=key;GB=P.length?L.latLngBounds(P.map(function(p){return [p.la,p.lo]})):null;if(el.clientWidth)geoFit()}
 }
 
 /* 총평 */
