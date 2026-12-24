@@ -4207,6 +4207,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   // 아티팩트는 바깥 서버에 접속할 수 없어서 Claude로 답하고, 읽어 주기는 꺼진다.
   var SERVER = /(^|\.)github\.io$/.test(location.hostname) || /hanjungmin[a-z0-9-]*\.vercel\.app$/.test(location.hostname) ? 'https://hungry-ai.publichk03.workers.dev' : '';
   var AI_ENDPOINT = SERVER;
+  if (SERVER && /(^|[?&])ai=next(&|$)/.test(location.search)) AI_ENDPOINT = 'https://hugi-next.publichk03.workers.dev';   /* HG-NEXT 12-25: 주소에 ?ai=next가 있을 때만 새 시험 서버(hugi-next)로 물음, 일반 방문자 · 읽어 주기 · 연락은 그대로 hungry-ai */
   // 11-18 답 언어: 설정 '언어'(localStorage 'nv4-set'의 lang)를 읽는다. en · ja · zh가 아니거나 읽을 수 없으면 'ko'(지금과 같음). 설정 화면이 먼저 정의했으면 그것을 쓴다
   /* 11-19 사용자 "내가 실패한 게 아니라 너가 실패한건데": 답을 못 가져왔을 때 허기가 책임지는 말 + 화면 언어로 */
   window.HG_FAIL = function () { var l = (window.HG_LANG && window.HG_LANG()) || 'ko'; return ({ ko: ['제가 답을 가져오지 못했어요. 연결이 잠깐 붐벼서 그래요. 아래 버튼을 누르면 바로 다시 가져올게요.', '다시 가져오기'], en: ["Sorry, I couldn't fetch an answer — the connection is busy right now. Tap below and I'll try again.", 'Try again'], ja: ['すみません、回答を取得できませんでした。混み合っているようです。下のボタンでもう一度取りに行きます。', 'もう一度'], zh: ['抱歉，我没能取到回答，连接有点拥挤。点下面的按钮，我马上再试一次。', '再试一次'] })[l] || ['', '']; };
