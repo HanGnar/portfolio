@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UI 디자인 시스템 · 한정민</title>
+<style>
+@font-face{font-family:"Pretendard Variable";font-weight:100 900;font-display:swap;src:url(../PretendardVariable.woff2) format("woff2")}
+@font-face{font-family:"UIDS Noto";font-weight:100 900;font-display:swap;src:url(noto.woff2) format("woff2")}
+@font-face{font-family:"UIDS Roboto";font-weight:100 900;font-display:swap;src:url(roboto.woff2) format("woff2")}
+/* 값은 사이트 상세 페이지(코레일톡 · 플로레터)와 같은 것만 씀 */
+:root{--bg:#FBFBFD;--surface:#FFF;--label:#1D1D1F;--label-2:#6E6E73;--label-3:#8E8E93;--sep:rgba(0,0,0,.07);--glow:#CFE0FA;
+  --card-sh:0 0 0 1px rgba(0,0,0,.035),0 1px 3px rgba(0,0,0,.04),0 8px 24px rgba(31,75,150,.08);
+  --art:linear-gradient(180deg,#F6F7FB 0%,#EAEEF3 46%,#DAE1EA 100%);--gray:#E9EBF0;
+  --glass:rgba(255,255,255,.8);--glass-l:rgba(0,0,0,.06);--ease:cubic-bezier(.16,1,.3,1);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0B0D;--surface:#1C1C1E;--label:#F5F5F7;--label-2:#A1A1A6;--label-3:#76767B;--sep:rgba(255,255,255,.09);--glow:rgba(66,133,244,.22);
+  --card-sh:0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.35);--art:linear-gradient(180deg,#2A2B30,#17181B);--gray:#2A2A2D;--glass:rgba(44,44,48,.72);--glass-l:rgba(255,255,255,.08);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0B0D;--surface:#1C1C1E;--label:#F5F5F7;--label-2:#A1A1A6;--label-3:#76767B;--sep:rgba(255,255,255,.09);--glow:rgba(66,133,244,.22);
+  --card-sh:0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.35);--art:linear-gradient(180deg,#2A2B30,#17181B);--gray:#2A2A2D;--glass:rgba(44,44,48,.72);--glass-l:rgba(255,255,255,.08);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px;background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:3px}
+body{margin:0;padding-bottom:96px;background:radial-gradient(min(52vw,760px) min(46vh,420px) at 54% 58%,var(--glow) 0%,transparent 100%) fixed,var(--bg);color:var(--label);font:400 17px/1.7 var(--font);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+h1,h2,p,dl,dd,ul,figure{margin:0;padding:0}img{display:block;flex:none;max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
+.hd{padding-top:56px;text-align:center}
+.hd-n{font:700 56px/1.15 var(--font);letter-spacing:-.032em}
+.hd-l{margin-top:12px;font:400 22px/1.4 var(--font);letter-spacing:-.018em;color:var(--label-2)}
+/* 첫 그림: 화면 다섯 개 */
+.art{margin-top:40px;height:572px;border-radius:28px;background:var(--art);box-shadow:var(--card-sh);display:flex;align-items:center;justify-content:center;gap:20px;overflow:hidden}
+.ph{position:relative;display:block;flex:none;padding:5px;border:0;background:#0A0A0B;border-radius:calc(12.9% + 2px)/calc(5.95% + 1px);box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 18px 40px -14px rgba(20,34,64,.42),0 4px 12px -4px rgba(20,34,64,.2)}
+.ph img{width:100%;border-radius:12.3%/5.67%}
+.art .o0{width:222px}.art .o1{width:184px}.art .o2{width:154px}
+/* 단원 */
+.us{padding-top:112px}
+.us-n{text-align:center;font:700 40px/1.2 var(--font);letter-spacing:-.028em}
+.bento{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:120px;gap:16px}
+.b{position:relative;min-width:0;border-radius:24px;background:var(--surface);box-shadow:var(--card-sh);overflow:hidden;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.k{position:absolute;z-index:2;left:24px;top:20px;font:500 13px/1.4 var(--font);letter-spacing:-.004em;color:var(--label-2)}
+.b.app{background:#fff;padding-top:24px}.b.app .k{color:#6E6E73}
+.b.dk{background:#060709}.b.dk .k,.k.on{color:rgba(255,255,255,.72)}
+.b.gr{background:var(--gray);padding-top:24px}
+.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}
+/* 색 */
+.pal{display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr)}
+.pal>div{align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 16px 16px;font:400 12px/1.45 var(--font);letter-spacing:0;color:#1D1D1F}
+.pal>div:first-of-type{padding:0 0 20px 24px;font-size:13px}
+.pal b{font-weight:600}.pal div span{opacity:.72;font-variant-numeric:tabular-nums}
+/* 서체 */
+.n{font-family:"UIDS Noto","Noto Sans KR",sans-serif}.r{font-family:"UIDS Roboto",Roboto,sans-serif}
+.fam{flex-direction:column;padding-top:16px}
+.fam strong{font-weight:400;font-size:136px;line-height:1.25;letter-spacing:-.03em}
+.fam strong.r{letter-spacing:-.02em}
+.fam p{font:600 17px/1.5 var(--font);letter-spacing:-.012em}
+.fam p.w{margin-top:8px;display:flex;gap:12px;font-weight:400;font-size:13px;letter-spacing:0;color:var(--label-2)}.fam p.w.n{font-family:"UIDS Noto","Noto Sans KR",sans-serif}.fam p.w.r{font-family:"UIDS Roboto",Roboto,sans-serif}
+.typ{align-items:stretch;justify-content:flex-start;padding:56px 24px 22px}
+.typ dl{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.typ dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}
+.typ dt{font:400 13px/1.4 var(--font);letter-spacing:0;color:var(--label-3);font-variant-numeric:tabular-nums}
+.typ dd{line-height:1.25;letter-spacing:-.022em;white-space:nowrap}
+/* 레이아웃 */
+.lay{background:#fff}.lay .k{color:#6E6E73}
+.fr{position:relative;width:430px;margin-top:10px}
+.fr:before{content:"";position:absolute;inset:0 0 0 0;box-shadow:-1px 0 0 #E1E1E1,1px 0 0 #E1E1E1}
+.fr i{position:absolute;top:0;height:196px;background:rgba(235,63,70,.13)}.fr i.g{background:rgba(235,63,70,.34)}
+.fr p{position:relative;height:28px;font:400 12px/28px "UIDS Roboto",Roboto,sans-serif;letter-spacing:0;color:#EB3F46}
+.fr p span{position:absolute;translate:-50% 0}.fr p .c{color:#1D1D1F}
+/* 아이콘 */
+.ico{padding-top:22px;color:var(--label)}
+.ico>div{display:grid;grid-template-columns:repeat(6,48px);gap:32px 24px}.ico svg{justify-self:center;align-self:center;color:inherit}
+/* 라운드 */
+.rad{padding-top:22px}.rad ul{display:flex;gap:18px;list-style:none}
+.rad li{display:flex;flex-direction:column;align-items:center;width:72px;font:400 12px/1.4 var(--font);letter-spacing:0;color:var(--label-2)}
+.rad i{width:72px;height:60px;border:1.5px solid var(--label);background:color-mix(in srgb,var(--label) 4%,transparent)}
+.rad li:last-child i{height:32px;margin:14px 0}
+.rad b{margin-top:14px;font:600 15px/1.3 var(--font);color:var(--label)}
+/* 컴포넌트 */
+.pc{border-radius:4px}.md{border-radius:6px;box-shadow:0 12px 32px -12px rgba(0,0,0,.28)}
+.lg{display:grid;grid-template-columns:auto auto;gap:12px 22px;align-items:center;justify-items:center}
+.dk .col{padding-top:20px}.dk .col img{mix-blend-mode:lighten}
+.fill img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%}
+.b.rec{align-items:flex-end;background:#000}.rec img{width:100%}
+/* 화면 */
+.scr{margin-top:40px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px 20px}
+.scr .ph{width:100%;cursor:zoom-in;transition:transform .42s var(--ease),box-shadow .42s var(--ease)}
+.scr figcaption{margin-top:14px;text-align:center;font:500 15px/1.4 var(--font);letter-spacing:-.008em}
+.ph:focus-visible{outline:2px solid var(--label-3);outline-offset:4px}
+@media (hover:hover){.scr .ph:hover{transform:translateY(-6px)}}
+.scr .ph:active{transform:scale(.98);transition-duration:.12s}
+/* 크게 보기 */
+.lb{position:fixed;inset:0;z-index:66}
+.lb-s{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);opacity:0;transition:opacity .3s var(--ease)}
+.lb-i{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;border-radius:12.6%/5.8%;box-shadow:0 0 0 6px #0A0A0B,0 30px 70px -20px rgba(20,34,64,.5);transition:transform .46s var(--ease)}
+.lb-t{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 15px/1.4 var(--font);opacity:0;transition:opacity .3s}
+.lb-b{position:absolute;width:44px;height:44px;border:0;padding:0;border-radius:99px;display:grid;place-items:center;color:var(--label);cursor:pointer;background:var(--glass);box-shadow:0 0 0 1px var(--glass-l),0 8px 24px -12px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .42s var(--ease)}
+.lb-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.lb-b.x{right:24px;top:24px}.lb-b.pv{left:24px;top:50%;margin-top:-22px}.lb-b.nx{right:24px;top:50%;margin-top:-22px}
+@media (hover:hover){.lb-b:hover{transform:scale(1.04)}}.lb-b:active{transform:scale(.95,.93)}.lb-b:focus-visible{outline:2px solid var(--label-3);outline-offset:2px}
+.lb.on .lb-s,.lb.on .lb-t,.lb.on .lb-b{opacity:1}
+/* 화면에 들어오면 나타남(상세 페이지와 같은 값, 스크립트가 켤 때만) */
+html.rv-js .rv:not(.in){opacity:0;filter:blur(4px);translate:0 8px}
+html.rv-js .rv.in{transition:opacity .42s var(--ease),filter .42s var(--ease),translate .42s var(--ease);transition-delay:calc(var(--k,0)*40ms)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
+/* 좁은 화면: 차례대로 쌓음 */
+@media (max-width:1000px){.wrap{padding-left:20px;padding-right:20px}.art{height:auto;padding:40px 16px;gap:10px}.art .o0{width:30%}.art .o1{width:24%}.art .o2{display:none}
+  .hd-n{font-size:40px}.us{padding-top:80px}.us-n{font-size:32px}.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  .b{grid-area:auto/span 2!important;min-height:120px;padding:52px 16px 24px!important}.b.fam,.b.app.h{grid-area:auto/span 1!important}.pal{padding:0!important;height:340px}.fill{height:300px}.rec{padding:44px 0 0!important}
+  .row{flex-wrap:wrap;justify-content:center}.fr{transform:scale(.8);margin:-10px -43px}.typ dl{gap:12px}.typ dl>div{grid-template-columns:96px minmax(0,1fr)}.typ dd{white-space:normal}
+  .ico>div{grid-template-columns:repeat(4,48px)}.rad ul{gap:8px}.rad li{width:56px}.rad i{width:56px;height:56px}.scr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+<body>
+<main class="wrap">
+<header class="hd">
+  <h1 class="hd-n">UI 디자인 시스템</h1>
+  <p class="hd-l">롯데시네마 앱 To-Be 프로토타입</p>
+  <div class="art rv"><span class="ph o2"><img src="s/booking.webp" srcset="s/booking.webp 560w, s/booking_l.webp 1080w" sizes="180px" width="430" height="932" alt="영화관 예매" decoding="async"></span><span class="ph o1"><img src="s/home.webp" srcset="s/home.webp 560w, s/home_l.webp 1080w" sizes="210px" width="430" height="932" alt="홈" decoding="async"></span><span class="ph o0"><img src="s/compare.webp" srcset="s/compare.webp 560w, s/compare_l.webp 1080w" sizes="250px" width="430" height="932" alt="영화관 비교" decoding="async"></span><span class="ph o1"><img src="s/seat.webp" srcset="s/seat.webp 560w, s/seat_l.webp 1080w" sizes="210px" width="430" height="932" alt="좌석 선택" decoding="async"></span><span class="ph o2"><img src="s/rec.webp" srcset="s/rec.webp 560w, s/rec_l.webp 1080w" sizes="180px" width="430" height="932" alt="AI 추천" decoding="async"></span></div>
+</header>
+
+<section class="us" id="u1"><h2 class="us-n">스타일</h2>
+<div class="bento">
+  <div class="b pal rv" style="grid-area:1/1/4/3"><span class="k on">색</span>
+    <div style="grid-area:1/1/3/3;background:#EB3F46;color:#fff"><b>빨강</b><span>#EB3F46</span></div>
+    <div style="grid-area:1/3/2/5;background:#070707;color:#fff"><b>검정</b><span>#070707</span></div>
+    <div style="grid-area:2/3/3/4;background:#3D3D3D;color:#fff"><b>진회색</b><span>#3D3D3D</span></div>
+    <div style="grid-area:2/4/3/5;background:#9F9F9F;color:#fff"><b>회색</b><span>#9F9F9F</span></div>
+    <div style="grid-area:3/1/4/2;background:#507458;color:#fff"><b>초록</b><span>#507458</span></div>
+    <div style="grid-area:3/2/4/3;background:#E1E1E1"><b>선</b><span>#E1E1E1</span></div>
+    <div style="grid-area:3/3/4/4;background:#F5F5F5"><b>바탕</b><span>#F5F5F5</span></div>
+    <div style="grid-area:3/4/4/5;background:#FFFFFF"><b>흰색</b><span>#FFFFFF</span></div>
+  </div>
+  <div class="b fam rv" style="grid-area:1/3/4/4;--k:1"><span class="k">서체</span><strong class="n" data-i18n-skip>가</strong><p>Noto Sans KR</p><p class="w n"><span>Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:700">Bold</span></p></div>
+  <div class="b fam rv" style="grid-area:1/4/4/5;--k:2"><span class="k">숫자</span><strong class="r" data-i18n-skip>25</strong><p>Roboto</p><p class="w r"><span>Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:700">Bold</span></p></div>
+  <div class="b typ rv" style="grid-area:4/1/7/3"><span class="k">글자 크기</span><dl><div><dt>18 Bold</dt><dd class="n" data-i18n-skip style="font-weight:700;font-size:18px">지금 인기있는</dd></div><div><dt>16 Regular</dt><dd class="n" data-i18n-skip style="font-weight:400;font-size:16px">영화관 선택</dd></div><div><dt>15.5 Medium</dt><dd class="n" data-i18n-skip style="font-weight:500;font-size:15.5px">2026.10.25(일) · 월드타워 21관</dd></div><div><dt>15 Regular</dt><dd class="n" data-i18n-skip style="font-weight:400;font-size:15px">극장판 치이카와: 인어 섬의 비밀</dd></div><div><dt>13 Regular</dt><dd class="n" data-i18n-skip style="font-weight:400;font-size:13px">앞뒤 1시간</dd></div><div><dt>10.5 Regular</dt><dd class="n" data-i18n-skip style="font-weight:400;font-size:10.5px">자막</dd></div><div><dt>25 Regular</dt><dd class="r" data-i18n-skip style="font-weight:400;font-size:25px">25</dd></div><div><dt>18.8 Medium</dt><dd class="r" data-i18n-skip style="font-weight:500;font-size:18.8px">10:50</dd></div><div><dt>13 Regular</dt><dd class="r" data-i18n-skip style="font-weight:400;font-size:13px">25/32</dd></div></dl></div>
+  <div class="b lay rv" style="grid-area:4/3/7/5;--k:1"><span class="k">레이아웃</span>
+    <div class="fr"><img src="p/posters.webp" width="430" height="196" alt="" loading="lazy" decoding="async"><i style="left:0;width:20px"></i><i class="g" style="left:146px;width:6px"></i><i class="g" style="left:278px;width:6px"></i><i style="left:410px;width:20px"></i>
+      <p><span style="left:10px">20</span><span class="c" style="left:83px">126</span><span style="left:149px">6</span><span class="c" style="left:215px">126</span><span style="left:281px">6</span><span class="c" style="left:347px">126</span><span style="left:420px">20</span></p></div></div>
+  <div class="b ico rv" style="grid-area:7/1/9/3"><span class="k">아이콘</span><div><svg aria-hidden="true" style="width:32px;height:30.5px" viewBox="0 0 22 21"><path d="M2 10 11 2l9 8M4.5 8v11h4.5v-6h4v6h4.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg><svg aria-hidden="true" style="width:28px;height:28.0px" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="m12 12 4.2 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg><svg aria-hidden="true" style="width:28px;height:29.4px" viewBox="0 0 20 21"><path d="M10 1.6a5.8 5.8 0 0 0-5.8 5.8v4.4L2.3 15h15.4l-1.9-3.2V7.4A5.8 5.8 0 0 0 10 1.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M7.7 17.6a2.3 2.3 0 0 0 4.6 0" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg><svg aria-hidden="true" style="width:32px;height:26.2px" viewBox="0 0 22 18"><path d="M3 1.8h16a2 2 0 0 1 2 2v3.1a2.1 2.1 0 0 0 0 4.2v3.1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3.8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6"></path><path d="M12.3 6.2v5.6" stroke="currentColor" stroke-width="1.6"></path></svg><svg aria-hidden="true" style="width:26px;height:26.0px" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.7 2.2h4v9.6h-4zM8.3 2.2h4v9.6h-4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg><svg aria-hidden="true" style="width:34px;height:34.0px" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7s2.3-4 6-4 6 4 6 4-2.3 4-6 4-6-4-6-4z" fill="none" stroke="currentColor" stroke-width="1.1"></path><circle cx="7" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.1"></circle></svg><svg aria-hidden="true" style="width:31px;height:31.0px" viewBox="0 0 20 20"><path d="M2.2 18.2 6.6 6.4l7.4 7.4z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"></path><path d="M9.6 9.4c.9-1.6 2.6-2.4 4.4-2.1M9.4 2.2c.6.9.7 2 .3 3" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"></path><circle cx="15.6" cy="3.6" r="1.75" fill="none" stroke="currentColor" stroke-width="1.35"></circle><path d="M17.6 7.6l.9-.4M15.9 10.4l1.5.3" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"></path></svg><svg aria-hidden="true" style="width:28px;height:30.0px" viewBox="0 0 20 21.4"><path d="M3.3 8.6h13.4l-1.6 11.4H4.9z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"></path><path d="M3.3 8.6C1.6 8.3 1.4 5.6 3.4 5.3 3.6 2.8 6.3 2.3 7.4 3.6 8.3 1.4 11.6 1.4 12.5 3.6c1.3-1.2 4-.5 4 1.8 2 .5 1.6 3-.2 3.2" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"></path><path d="M8.6 6.4c.8-.7 2-.7 2.8 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg><svg aria-hidden="true" style="width:26px;height:29.9px" viewBox="0 0 18.6 21.4"><circle cx="9.3" cy="5.2" r="4.3" fill="none" stroke="currentColor" stroke-width="1.45"></circle><path d="M1 20.3v-.8a8.3 7.2 0 0 1 16.6 0v.8z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"></path></svg><svg aria-hidden="true" style="width:28px;height:24.4px" viewBox="0 0 15.5 13.5"><path d="M0 1h15.5M0 6.8h15.5M0 12.6h15.5" stroke="currentColor" stroke-width="1.6"></path></svg><svg aria-hidden="true" style="width:30px;height:30.0px" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.3" fill="none" stroke="currentColor" stroke-width="1.3"></circle><path d="M9 8v4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><circle cx="9" cy="5.6" r=".9" fill="currentColor"></circle></svg><svg aria-hidden="true" style="width:25px;height:25.0px" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="1.6"></path></svg></div></div>
+  <div class="b rad rv" style="grid-area:7/3/9/5;--k:1"><span class="k">라운드</span><ul><li><i style="border-radius:3px"></i><b>3</b><span>버튼</span></li><li><i style="border-radius:4px"></i><b>4</b><span>카드</span></li><li><i style="border-radius:12px 12px 0 0;border-bottom-color:transparent"></i><b>12</b><span>선택창</span></li><li><i style="border-radius:16px 16px 0 0;border-bottom-color:transparent"></i><b>16</b><span>결제창</span></li><li><i style="border-radius:99px"></i><b>반원</b><span>알약 버튼</span></li></ul></div>
+</div></section>
+
+<section class="us" id="u2"><h2 class="us-n">컴포넌트</h2>
+<div class="bento">
+  <div class="b app rv" style="grid-area:1/1/3/3"><span class="k">회차 카드</span><div class="row" style="gap:7px"><img src="p/card_charlotte.webp" width="145" height="129" alt="" loading="lazy" decoding="async"><img src="p/card_splex.webp" width="145" height="129" alt="" loading="lazy" decoding="async"><img src="p/card_low.webp" width="145" height="129" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="b app rv" style="grid-area:1/3/3/5;--k:1"><span class="k">날짜 · 시간</span><div class="col" style="gap:14px"><img src="p/dates.webp" width="419" height="59" alt="" loading="lazy" decoding="async"><img src="p/hours.webp" width="450" height="34" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="b app rv" style="grid-area:3/1/7/2"><span class="k">영화 카드</span><img src="p/pc1.webp" width="199" height="412" alt="" loading="lazy" decoding="async" class="pc"></div>
+  <div class="b app rv" style="grid-area:3/2/5/3;--k:1"><span class="k">인원</span><img src="p/step.webp" width="187" height="66" alt="" loading="lazy" decoding="async"></div>
+  <div class="b app rv" style="grid-area:5/2/6/3;--k:2"><span class="k">관람 등급</span><div class="row" style="gap:8px"><svg aria-hidden="true" style="width:38px;height:38.0px" viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="#3f9a55"></rect><text x="6" y="9" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff" font-family="Roboto,Arial">ALL</text></svg><svg aria-hidden="true" style="width:38px;height:38.0px" viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="#e3a50f"></rect><text x="6" y="9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff" font-family="Roboto,Arial">12</text></svg><svg aria-hidden="true" style="width:38px;height:38.0px" viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="#e47b2b"></rect><text x="6" y="9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff" font-family="Roboto,Arial">15</text></svg><svg aria-hidden="true" style="width:38px;height:38.0px" viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="#d2262b"></rect><text x="6" y="9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff" font-family="Roboto,Arial">19</text></svg></div></div>
+  <div class="b app rv" style="grid-area:6/2/7/3;--k:3"><span class="k">스페셜관 표시</span><div class="lg"><img src="p/lg_charlotte.webp" width="80" height="15" alt="" loading="lazy" decoding="async"><img src="p/lg_splex.webp" width="63" height="19" alt="" loading="lazy" decoding="async"><img src="p/lg_gwang.webp" width="73" height="17" alt="" loading="lazy" decoding="async"><img src="p/lg_sled.webp" width="31" height="12" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="b dk rv" style="grid-area:3/3/7/5;--k:1"><span class="k">좌석도</span><div class="col" style="gap:22px;align-items:center"><img src="p/seats.webp" width="424" height="321" alt="" loading="lazy" decoding="async"><img src="p/legend.webp" width="451" height="26" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="b dk fill rv" style="grid-area:7/1/10/3"><span class="k">좌석 시야</span><img src="p/view.webp" width="430" height="300" alt="" loading="lazy" decoding="async"></div>
+  <div class="b app rv" style="grid-area:7/3/9/5;--k:1"><span class="k">영화관 선택</span><div class="col" style="gap:20px;align-items:flex-start"><img src="p/slots.webp" width="445" height="51" alt="" loading="lazy" decoding="async"><div class="row" style="gap:10px"><img src="p/cmp0.webp" width="150" height="34" alt="" loading="lazy" decoding="async"><img src="p/cmp1.webp" width="135" height="34" alt="" loading="lazy" decoding="async"></div></div></div>
+  <div class="b app rv" style="grid-area:9/3/10/5;--k:2"><span class="k">스페셜관 선택</span><img src="p/special.webp" width="339" height="34" alt="" loading="lazy" decoding="async"></div>
+  <div class="b app rv" style="grid-area:10/1/12/3"><span class="k">버튼</span><div class="col" style="gap:12px"><img src="p/btn_seat.webp" width="426" height="48" alt="" loading="lazy" decoding="async"><img src="p/btn_out.webp" width="425" height="48" alt="" loading="lazy" decoding="async"><div class="row" style="gap:10px;justify-content:space-between"><img src="p/pill_same.webp" width="220" height="32" alt="" loading="lazy" decoding="async"><img src="p/pill_view.webp" width="139" height="32" alt="" loading="lazy" decoding="async"></div></div></div>
+  <div class="b app rv" style="grid-area:10/3/11/5;--k:1"><span class="k">검색창</span><img src="p/search0.webp" width="421" height="48" alt="" loading="lazy" decoding="async"></div>
+  <div class="b app rv" style="grid-area:11/3/12/5;--k:2"><span class="k">관람 목적</span><img src="p/purpose.webp" width="422" height="29" alt="" loading="lazy" decoding="async"></div>
+  <div class="b gr rv" style="grid-area:12/1/15/3"><span class="k">안내창</span><img src="p/modal.webp" width="393" height="299" alt="" loading="lazy" decoding="async" class="md"></div>
+  <div class="b app rv" style="grid-area:15/1/16/3"><span class="k">탭바</span><img src="p/tabbar.webp" width="386" height="64" alt="" loading="lazy" decoding="async"></div>
+  <div class="b dk rec rv" style="grid-area:12/3/16/5;--k:1"><span class="k">AI 추천</span><img src="p/rec.webp" width="430" height="402" alt="" loading="lazy" decoding="async"></div>
+</div></section>
+
+<section class="us" id="u3"><h2 class="us-n">UI 화면</h2>
+<div class="scr"><figure class="rv" style="--k:0"><button type="button" class="ph " data-lb="s/home_l.webp"><img src="s/home.webp" srcset="s/home.webp 560w, s/home_l.webp 1080w" sizes="190px" width="430" height="932" alt="홈" loading="lazy" decoding="async"></button><figcaption>홈</figcaption></figure><figure class="rv" style="--k:1"><button type="button" class="ph " data-lb="s/purpose_l.webp"><img src="s/purpose.webp" srcset="s/purpose.webp 560w, s/purpose_l.webp 1080w" sizes="190px" width="430" height="932" alt="영화 찾기" loading="lazy" decoding="async"></button><figcaption>영화 찾기</figcaption></figure><figure class="rv" style="--k:2"><button type="button" class="ph " data-lb="s/search_l.webp"><img src="s/search.webp" srcset="s/search.webp 560w, s/search_l.webp 1080w" sizes="190px" width="430" height="932" alt="검색" loading="lazy" decoding="async"></button><figcaption>검색</figcaption></figure><figure class="rv" style="--k:3"><button type="button" class="ph " data-lb="s/booking_l.webp"><img src="s/booking.webp" srcset="s/booking.webp 560w, s/booking_l.webp 1080w" sizes="190px" width="430" height="932" alt="영화관 예매" loading="lazy" decoding="async"></button><figcaption>영화관 예매</figcaption></figure><figure class="rv" style="--k:4"><button type="button" class="ph " data-lb="s/compare_l.webp"><img src="s/compare.webp" srcset="s/compare.webp 560w, s/compare_l.webp 1080w" sizes="190px" width="430" height="932" alt="영화관 비교" loading="lazy" decoding="async"></button><figcaption>영화관 비교</figcaption></figure><figure class="rv" style="--k:0"><button type="button" class="ph " data-lb="s/region_l.webp"><img src="s/region.webp" srcset="s/region.webp 560w, s/region_l.webp 1080w" sizes="190px" width="430" height="932" alt="영화관 선택" loading="lazy" decoding="async"></button><figcaption>영화관 선택</figcaption></figure><figure class="rv" style="--k:1"><button type="button" class="ph " data-lb="s/splex_l.webp"><img src="s/splex.webp" srcset="s/splex.webp 560w, s/splex_l.webp 1080w" sizes="190px" width="430" height="932" alt="스페셜관 회차" loading="lazy" decoding="async"></button><figcaption>스페셜관 회차</figcaption></figure><figure class="rv" style="--k:2"><button type="button" class="ph " data-lb="s/spinfo_l.webp"><img src="s/spinfo.webp" srcset="s/spinfo.webp 560w, s/spinfo_l.webp 1080w" sizes="190px" width="430" height="932" alt="스페셜관 정보" loading="lazy" decoding="async"></button><figcaption>스페셜관 정보</figcaption></figure><figure class="rv" style="--k:3"><button type="button" class="ph " data-lb="s/modal_l.webp"><img src="s/modal.webp" srcset="s/modal.webp 560w, s/modal_l.webp 1080w" sizes="190px" width="430" height="932" alt="안내창" loading="lazy" decoding="async"></button><figcaption>안내창</figcaption></figure><figure class="rv" style="--k:4"><button type="button" class="ph " data-lb="s/people_l.webp"><img src="s/people.webp" srcset="s/people.webp 560w, s/people_l.webp 1080w" sizes="190px" width="430" height="932" alt="인원 선택" loading="lazy" decoding="async"></button><figcaption>인원 선택</figcaption></figure><figure class="rv" style="--k:0"><button type="button" class="ph " data-lb="s/seat_l.webp"><img src="s/seat.webp" srcset="s/seat.webp 560w, s/seat_l.webp 1080w" sizes="190px" width="430" height="932" alt="좌석 선택" loading="lazy" decoding="async"></button><figcaption>좌석 선택</figcaption></figure><figure class="rv" style="--k:1"><button type="button" class="ph " data-lb="s/other_l.webp"><img src="s/other.webp" srcset="s/other.webp 560w, s/other_l.webp 1080w" sizes="190px" width="430" height="932" alt="같은 조건으로 다른 영화관" loading="lazy" decoding="async"></button><figcaption>같은 조건으로 다른 영화관</figcaption></figure><figure class="rv" style="--k:2"><button type="button" class="ph " data-lb="s/view_l.webp"><img src="s/view.webp" srcset="s/view.webp 560w, s/view_l.webp 1080w" sizes="190px" width="430" height="932" alt="좌석 비교" loading="lazy" decoding="async"></button><figcaption>좌석 비교</figcaption></figure><figure class="rv" style="--k:3"><button type="button" class="ph " data-lb="s/spview_l.webp"><img src="s/spview.webp" srcset="s/spview.webp 560w, s/spview_l.webp 1080w" sizes="190px" width="430" height="932" alt="스페셜관 비교" loading="lazy" decoding="async"></button><figcaption>스페셜관 비교</figcaption></figure><figure class="rv" style="--k:4"><button type="button" class="ph " data-lb="s/rec_l.webp"><img src="s/rec.webp" srcset="s/rec.webp 560w, s/rec_l.webp 1080w" sizes="190px" width="430" height="932" alt="AI 추천" loading="lazy" decoding="async"></button><figcaption>AI 추천</figcaption></figure></div></section>
+</main>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="화면 크게 보기"><div class="lb-s"></div><img class="lb-i" alt=""><p class="lb-t" data-i18n-skip></p><button type="button" class="lb-b x" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="lb-b pv" aria-label="이전 화면"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="lb-b nx" aria-label="다음 화면"><svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
+<script>
+(function () {
+  var D = document, R = D.documentElement, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 화면에 들어오면 흐림 → 또렷 */
+  if (!RM && 'IntersectionObserver' in window) { R.classList.add('rv-js'); var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('in'); } }); }, { rootMargin: '0px 0px -6% 0px', threshold: .05 }); [].forEach.call(D.querySelectorAll('.rv'), function (e) { io.observe(e); }); }
+  /* 크게 보기: 누른 화면이 그 자리에서 커짐 */
+  var L = D.getElementById('lb'), I = L.querySelector('.lb-i'), T = L.querySelector('.lb-t'), B = [].slice.call(D.querySelectorAll('[data-lb]')), n = -1, ing = 0;
+  function fit() { var h = Math.min(innerHeight - 112, 932), w = h * 430 / 932; return { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2 - 12, w: w }; }
+  function put(r) { var z = parseFloat(getComputedStyle(D.body).zoom) || 1; I.style.width = '430px'; I.style.height = '932px'; I.style.transform = 'translate(' + r.x / z + 'px,' + r.y / z + 'px) scale(' + r.w / 430 / z + ')'; }   // z = 설정의 글자 크게
+  function at(b) { var r = b.querySelector('img').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; }
+  function show(i) { n = (i + B.length) % B.length; var b = B[n]; I.src = b.querySelector('img').currentSrc || b.querySelector('img').src; var g = new Image(), k = n; g.onload = function () { if (k === n && !L.hidden) I.src = g.src; }; g.src = b.dataset.lb; var c = b.parentNode.querySelector('figcaption'); T.textContent = c ? c.textContent : ''; I.alt = T.textContent; }
+  function open(i) { show(i); L.hidden = false; I.style.transition = 'none'; put(at(B[n])); I.offsetWidth; I.style.transition = ''; B[n].style.visibility = 'hidden'; L.classList.add('on'); put(fit()); L.querySelector('.x').focus({ preventScroll: true }); }
+  function go(d) { B[n].style.visibility = ''; I.style.transition = 'none'; show(n + d); put(fit()); if (I.animate && !RM) I.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); }
+  function close() { if (L.hidden || ing) return; ing = 1; var b = B[n], r = at(b), out = r.y > innerHeight || r.y + r.w * 2.17 < 0; L.classList.remove('on'); I.style.transition = ''; if (out) I.style.opacity = 0; else put(r); setTimeout(function () { L.hidden = true; I.style.opacity = ''; b.style.visibility = ''; ing = 0; b.focus({ preventScroll: true }); }, RM ? 10 : 400); }
+  B.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+  L.addEventListener('click', function (e) { var b = e.target.closest('.lb-b'); if (b && b.classList.contains('pv')) go(-1); else if (b && b.classList.contains('nx')) go(1); else close(); });
+  addEventListener('resize', function () { if (!L.hidden) { I.style.transition = 'none'; put(fit()); } });
+  D.addEventListener('keydown', function (e) { if (!L.hidden) { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); return; }
+    if (e.key === 'Escape' && parent !== window) parent.postMessage({ hgKorail: 'close' }, location.origin); });   // 상세 창 닫기(코레일톡 페이지와 같은 신호)
+})();
+
+</script>
+</body>
+</html>
