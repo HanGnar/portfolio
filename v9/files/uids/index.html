@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>UI 디자인 시스템 · 한정민</title>
+<link rel="stylesheet" href="../pv/pv.css">
+<script>if (parent !== window) (function (R) { R.classList.add('emb'); try { var t = parent.document.documentElement.dataset.theme; if (t) R.dataset.theme = t; } catch (e) {} })(document.documentElement);</script>
 <style>
-@font-face{font-family:"Pretendard Variable";font-weight:100 900;font-display:swap;src:url(../PretendardVariable.woff2) format("woff2")}
 @font-face{font-family:"UIDS Noto";font-weight:100 900;font-display:swap;src:url(noto.woff2) format("woff2")}
 @font-face{font-family:"UIDS Roboto";font-weight:100 900;font-display:swap;src:url(roboto.woff2) format("woff2")}
 /* 값은 사이트 상세 페이지(코레일톡 · 플로레터)와 같은 것만 씀 */
@@ -20,6 +21,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 ::-webkit-scrollbar{width:6px;height:6px;background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:3px}
 body{margin:0;padding-bottom:96px;background:radial-gradient(min(52vw,760px) min(46vh,420px) at 54% 58%,var(--glow) 0%,transparent 100%) fixed,var(--bg);color:var(--label);font:400 17px/1.7 var(--font);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.emb body{padding-top:48px}   /* 사이트 상세 창 안: 위 버튼 줄 자리를 처음부터 비움 */
 h1,h2,p,dl,dd,ul,figure{margin:0;padding:0}img{display:block;flex:none;max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
 .hd{padding-top:56px;text-align:center}
