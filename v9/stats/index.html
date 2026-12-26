@@ -139,10 +139,10 @@ details.how[open] summary svg{transform:rotate(90deg)}
 select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2386868B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
 .filters .cnt{margin-left:auto;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .qlist{list-style:none;margin:0;padding:6px;background:var(--card);border-radius:18px}
-.qr{display:grid;grid-template-columns:88px minmax(0,1fr) 150px 64px;gap:16px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:12px;cursor:pointer;transition:background .18s}
+.qr{display:grid;grid-template-columns:88px minmax(0,1fr) 190px 130px 44px;gap:16px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:12px;cursor:pointer;transition:background .18s}
 .qr:hover{background:var(--fill)}
 .qr[aria-expanded="true"]{background:var(--fill)}
-.qr .t,.qr .a,.qr .r{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr .t,.qr .a,.qr .w,.qr .r{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qr .r.bad{color:var(--warn)}
 .qr .q{font-size:15px;overflow-wrap:anywhere}
 .qr .q .chip{margin-left:6px;vertical-align:1px}
@@ -193,7 +193,7 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
   .back svg{width:16px;height:16px}
   .det .dq{font-size:21px}
   .c3{grid-column:span 6}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}
-  .qr{grid-template-columns:72px minmax(0,1fr) 52px}.qr .a{display:none}
+  .qr{grid-template-columns:72px minmax(0,1fr) 52px}.qr .a,.qr .w{display:none}
   .qx{padding-left:14px}.qx .grid2{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
@@ -205,13 +205,33 @@ select.field{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:p
   .card{padding:18px}
   .tile .v{font-size:28px}
   .qr{grid-template-columns:minmax(0,1fr) 44px}.qr .t{display:none}
+  .map{height:420px}.map .leaflet-popup-content{width:240px!important}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important}}
 html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!important}
-.map{height:380px;border-radius:12px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
+.map{height:520px;border-radius:12px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
 .map.leaflet-container{background:var(--bg);font:inherit;outline:0}
 .map path.land{fill:var(--fill2);fill-opacity:1;stroke:var(--card);stroke-width:.6}
-.map path.dot{fill:var(--chart);fill-opacity:.45;stroke:var(--chart);stroke-width:1.5}
+.map path.area{fill:var(--chart);fill-opacity:.09;stroke:var(--chart);stroke-opacity:.4;stroke-width:1}
+.map .spot{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--chart);color:var(--card);border:2px solid var(--card);box-shadow:0 1px 5px rgba(0,0,0,.28);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .2s cubic-bezier(.25,.1,.25,1)}
+.map .spot:hover{transform:scale(1.08)}
+.map .spot.rough{width:max-content;height:26px;padding:0 10px;border-radius:13px;background:var(--card);color:var(--ink);border:1.5px solid var(--chart);transform:translate(-50%,-150%)}
+.map .spot.rough:hover{transform:translate(-50%,-150%) scale(1.05)}
+.map .leaflet-marker-icon.on .spot{background:var(--acc);color:#fff;border-color:var(--card)}
+.map .leaflet-marker-icon:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:50%}
+.map .credit{position:absolute;right:10px;bottom:7px;z-index:500;font-size:10px;line-height:14px;color:var(--ink2)}.map .credit a{color:inherit;text-decoration:none}
+.map .leaflet-popup-content-wrapper{background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 6px 28px rgba(0,0,0,.2);padding:1px}
+.map .leaflet-popup-tip{background:var(--card);box-shadow:none}
+.map .leaflet-popup-content{margin:18px 18px 12px;width:300px!important;font:inherit;line-height:1.5}
+.map a.leaflet-popup-close-button{top:10px;right:10px;color:var(--ink3);font-size:20px}
+.gp .pt{font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.02em;padding-right:20px}
+.gp .ps{font-size:12px;line-height:18px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}
+.gp ul{list-style:none;margin:10px -8px 0;padding:0;max-height:216px;overflow:auto}
+.gp li button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:7px 8px;border-radius:8px;font:inherit;font-size:13px;line-height:19px;cursor:pointer}
+.gp li button:hover{background:var(--fill)}.gp li .t{color:var(--ink2);font-variant-numeric:tabular-nums}.gp li .q{overflow-wrap:anywhere}
+.hr{display:inline-flex;align-items:center;gap:14px}
+.rank.go li{display:block}.rank.go button{display:grid;grid-template-columns:20px minmax(0,1fr) 36px;gap:10px;align-items:start;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.rank.go button:hover .q,.rank.go button[aria-pressed="true"] .q{color:var(--acc)}.rank.go button[aria-pressed="true"] .b i{background:var(--acc)}
 .map .leaflet-bar{border:0;box-shadow:none;border-radius:9px;overflow:hidden}
 .map .leaflet-bar a,.map .leaflet-bar a:hover{background:var(--card)!important;color:var(--ink)!important;border-color:var(--sep)!important}
 .map .leaflet-bar a.leaflet-disabled{color:var(--ink3)!important}
@@ -219,7 +239,6 @@ html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!imp
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 </head>
 <body>
 <div class="tip" id="tip"></div>
@@ -284,7 +303,7 @@ html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!imp
     <!-- 모든 질문 -->
     <section id="v-all" class="view" hidden>
       <div class="filters">
-        <input class="field" type="search" id="fq" placeholder="질문 검색" aria-label="질문 검색">
+        <input class="field" type="search" id="fq" placeholder="질문 · 위치 검색" aria-label="질문 · 위치 검색">
         <select class="field" id="fa" aria-label="분류"><option value="">모든 분류</option></select>
         <select class="field" id="fw" aria-label="질문한 곳"><option value="">모든 곳</option><option value="hero">첫 화면</option><option value="page">프로젝트 목록 옆 창</option><option value="detail">프로젝트 상세 옆 창</option></select>
         <select class="field" id="fp" aria-label="추천 · 직접"><option value="">추천 · 직접 쓴 질문</option><option value="1">추천 질문</option><option value="0">직접 쓴 질문</option></select>
@@ -293,7 +312,7 @@ html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!imp
         <span class="cnt" id="cnt"></span>
       </div>
       <ul class="qlist" id="all"></ul>
-      <p class="note">직접 쓴 질문과 답은 메일 주소 · 전화번호 · 링크를 지운 뒤 저장 · 30일 뒤 원문 삭제(분류는 남김) · IP 저장 안 함</p>
+      <p class="note">직접 쓴 질문과 답은 메일 주소 · 전화번호 · 링크를 지운 뒤 저장 · 30일 뒤 원문과 위치 삭제(분류는 남김) · IP 저장 안 함 · 위치는 IP로 어림한 값</p>
     </section>
 
     <!-- 통계 -->
@@ -316,8 +335,8 @@ html.ro #rev,html.ro [data-act="sug"],html.ro [data-act="done"]{display:none!imp
         <div class="card c4"><div class="h2">질문한 곳</div><ol class="rank" id="place"></ol></div>
         <div class="card c8"><div class="h2">질문할 때 보던 화면</div><ol class="rank" id="vwhere"></ol></div>
 
-        <div class="card c8"><div class="hrow"><div class="h2">질문한 위치</div><span class="cap" id="geon"></span></div><div class="map" id="geomap"></div></div>
-        <div class="card c4"><div class="h2">도시</div><ol class="rank" id="city"></ol></div>
+        <div class="card c8"><div class="hrow"><div class="h2">질문한 위치</div><span class="hr"><button class="link" id="geoall" hidden>전체 보기</button><span class="cap" id="geon"></span></span></div><div class="map" id="geomap"></div></div>
+        <div class="card c4"><div class="h2">위치 순위</div><ol class="rank go" id="city"></ol></div>
 
         <div class="card c4"><div class="h2">보던 프로젝트와 질문</div><ol class="rank" id="match"></ol></div>
         <div class="card c4"><div class="h2">상세 페이지 열람 단계</div><ol class="rank" id="vstep"></ol></div>
@@ -444,7 +463,7 @@ function drawDet(){
     '<div class="blk"><label class="lbl" for="ed-note">문제<span class="src">'+esc(it.src)+(st(it).note!=null?' · 직접 고침':'')+'</span></label><textarea class="ed" id="ed-note" data-f="note" rows="1" placeholder="무엇이 아쉬웠는지">'+esc(v.note)+'</textarea></div>'+
     '<div class="blk"><div class="lbl"><label for="ed-fix">고칠 방법</label>'+(st(it).fix!=null?'<span class="src">직접 고침</span>':'')+'<span class="sp"></span><button class="link" data-act="sug"'+(sugBusy?' disabled':'')+'>'+(sugBusy?'추천 받는 중':v.fix?'AI 다시 추천':'AI 추천')+'</button></div><textarea class="ed" id="ed-fix" data-f="fix" rows="1" placeholder="허기 답이나 사이트를 어떻게 바꿀지">'+esc(v.fix)+'</textarea></div>'+
     '<div class="acts"><button class="btn pri" data-act="copy">'+IC_COPY+'복사</button><button class="btn" data-act="done">'+(v.done?'반영 취소':'반영함으로 저장')+'</button><span class="sp"></span>'+(v.edited?'<button class="link" data-act="reset">처음 내용으로</button>':'')+'</div>'+
-    '<details class="how"><summary>'+IC_CHEV+'자세한 기록</summary><dl class="meta" style="margin-top:12px"><dt>분류</dt><dd>'+esc(catOf(r))+'</dd><dt>결과</dt><dd>'+esc(RES[r.res]||r.res||'')+(r.ms?' · '+sec(r.ms):'')+'</dd><dt>질문 방식</dt><dd>'+(r.pre?'추천 질문 누름':'직접 씀')+'</dd>'+(locOf(r)?'<dt>위치</dt><dd>'+esc(locOf(r))+'</dd>':'')+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'<dt>답한 방법</dt><dd>'+stepsHtml(r)+'</dd></dl></details>';
+    '<details class="how"><summary>'+IC_CHEV+'자세한 기록</summary><dl class="meta" style="margin-top:12px"><dt>분류</dt><dd>'+esc(catOf(r))+'</dd><dt>결과</dt><dd>'+esc(RES[r.res]||r.res||'')+(r.ms?' · '+sec(r.ms):'')+'</dd><dt>질문 방식</dt><dd>'+(r.pre?'추천 질문 누름':'직접 씀')+'</dd>'+locDd(r)+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'<dt>답한 방법</dt><dd>'+stepsHtml(r)+'</dd></dl></details>';
   D.querySelectorAll('.ed').forEach(grow);
   var p=$('ansp');if(p&&p.scrollHeight>p.clientHeight+4){p.classList.add('cut');$('ansm').hidden=false}
   if(NARROW.matches)D.classList.add('open');
@@ -455,9 +474,9 @@ function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
 function fillSel(){var s=$('fa'),v=s.value;s.innerHTML='<option value="">모든 분류</option>'+Object.keys(AREA).map(function(k){return '<option value="'+k+'">'+AREA[k]+'</option>'}).join('');s.value=v}
 function drawAll(){
   if(!data)return;var f=$('fq').value.trim().toLowerCase(),fa=$('fa').value,fp=$('fp').value,fw=$('fw').value,ff=$('ff').value;
-  var a=rows($('ft').checked).filter(function(r){return (!f||(r.q||'').toLowerCase().indexOf(f)>=0)&&(!fa||r.area===fa)&&(fp===''||String(+!!r.pre)===fp)&&(!fw||r.place===fw)&&(!ff||fl(r).indexOf(ff)>=0)}).sort(function(x,y){return y.t-x.t});
+  var a=rows($('ft').checked).filter(function(r){return (!f||((r.q||'')+' '+locOf(r)+' '+(r.zip||'')).toLowerCase().indexOf(f)>=0)&&(!fa||r.area===fa)&&(fp===''||String(+!!r.pre)===fp)&&(!fw||r.place===fw)&&(!ff||fl(r).indexOf(ff)>=0)}).sort(function(x,y){return y.t-x.t});
   $('cnt').textContent=a.length+'개'+(a.length>500?' · 최근 500개 표시':'');
-  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){var bad=r.res==='idk'||r.res==='err',an=ansText(r);return '<li'+(open[r.id]?' class="x"':'')+'><button class="qr" data-id="'+r.id+'" aria-expanded="'+(!!open[r.id])+'"><span class="t">'+dstr(r.t)+'</span><span class="q">'+esc(qText(r))+(r.pre?'<span class="chip">추천</span>':'')+'</span><span class="a">'+esc(catOf(r))+'</span><span class="r'+(bad?' bad':'')+'">'+esc(RES[r.res]||r.res||'')+'</span></button>'+(open[r.id]?'<div class="qx"><div class="grid2"><div><div class="lbl">허기 답</div>'+(an?'<p class="ans">'+esc(an)+'</p>':'<p class="ans none">'+esc(ansEmpty(r))+'</p>')+'</div><div><div class="lbl">기록</div><dl class="meta"><dt>질문한 곳</dt><dd>'+esc(whereOf(r))+'</dd><dt>순서</dt><dd>'+r.turn+'번째</dd>'+(r.ms?'<dt>응답</dt><dd>'+sec(r.ms)+'</dd>':'')+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'</dl><div class="lbl" style="margin-top:16px">답한 방법</div>'+stepsHtml(r)+'</div></div></div>':'')+'</li>'}).join(''):'<li class="empty">조건에 맞는 질문 없음</li>';
+  $('all').innerHTML=a.length?a.slice(0,500).map(function(r){var bad=r.res==='idk'||r.res==='err',an=ansText(r);return '<li'+(open[r.id]?' class="x"':'')+'><button class="qr" data-id="'+r.id+'" aria-expanded="'+(!!open[r.id])+'"><span class="t">'+dstr(r.t)+'</span><span class="q">'+esc(qText(r))+(r.pre?'<span class="chip">추천</span>':'')+'</span><span class="w" title="'+esc(locOf(r))+'">'+esc(locOf(r))+'</span><span class="a">'+esc(catOf(r))+'</span><span class="r'+(bad?' bad':'')+'">'+esc(RES[r.res]||r.res||'')+'</span></button>'+(open[r.id]?'<div class="qx"><div class="grid2"><div><div class="lbl">허기 답</div>'+(an?'<p class="ans">'+esc(an)+'</p>':'<p class="ans none">'+esc(ansEmpty(r))+'</p>')+'</div><div><div class="lbl">기록</div><dl class="meta"><dt>질문한 곳</dt><dd>'+esc(whereOf(r))+'</dd>'+locDd(r)+'<dt>순서</dt><dd>'+r.turn+'번째</dd>'+(r.ms?'<dt>응답</dt><dd>'+sec(r.ms)+'</dd>':'')+(r.why?'<dt>자동 표시</dt><dd>'+esc(r.why)+'</dd>':'')+'</dl><div class="lbl" style="margin-top:16px">답한 방법</div>'+stepsHtml(r)+'</div></div></div>':'')+'</li>'}).join(''):'<li class="empty">조건에 맞는 질문 없음</li>';
 }
 
 /* 그리기: 통계 */
@@ -488,33 +507,68 @@ function drawStat(){
   cols('byday',dv,dl);$('dayax').innerHTML='<span>'+dl[0]+'</span><span>'+dl[dl.length-1]+'</span>';
   var hv=[];for(var h=0;h<24;h++)hv.push(a.filter(function(r){return kst(r.t).getUTCHours()===h}).length);cols('byhour',hv,hv.map(function(_,h){return h+'시'}));
   mini('lang',count(a,function(r){return LANG[r.lang]||r.lang}));
-  mini('cc',count(a,function(r){return r.cc||'알 수 없음'}).slice(0,8));
+  mini('cc',count(a,function(r){return r.cc?koCC(r.cc):'알 수 없음'}).slice(0,8));
   drawGeo(a);
   mini('dev',count(rows(true),function(r){return DEV[r.dev]||r.dev}));
   var gq=a.filter(function(r){return r.gem!=null}),gs=gq.reduce(function(s,r){return s+(+r.gem||0)},0);
   mini('gem',gq.length?[['전체',gs+'회'],['질문당',(gs/gq.length).toFixed(1)+'회'],['저장한 답으로 답함',gq.filter(function(r){return !+r.gem}).length+'개'],['과다 트래픽 표시',a.filter(function(r){return fl(r).indexOf('heavy')>=0}).length+'개']]:[]);
 }
 
-/* 위치 지도 · 12-25 HG-QGEO 사용자 "방문 기록은 질문한 위치도 찍히게 · 지도로": 서버가 IP로 짐작한 도시 · 좌표(소수 1자리)만, 30일 뒤 서버에서 지움 */
-var KO_CITY={Seoul:'서울',Busan:'부산',Incheon:'인천',Daegu:'대구',Daejeon:'대전',Gwangju:'광주',Ulsan:'울산',Sejong:'세종',Suwon:'수원',Seongnam:'성남',Goyang:'고양',Yongin:'용인',Bucheon:'부천',Ansan:'안산',Anyang:'안양',Namyangju:'남양주',Hwaseong:'화성',Pyeongtaek:'평택',Uijeongbu:'의정부',Siheung:'시흥',Paju:'파주',Gimpo:'김포',Gwangmyeong:'광명',Hanam:'하남',Gunpo:'군포',Osan:'오산',Icheon:'이천',Guri:'구리',Uiwang:'의왕',Gwacheon:'과천',Cheongju:'청주',Cheonan:'천안',Asan:'아산',Jeonju:'전주',Changwon:'창원',Gimhae:'김해',Pohang:'포항',Gumi:'구미',Jinju:'진주',Gyeongju:'경주',Wonju:'원주',Chuncheon:'춘천',Gangneung:'강릉',Jeju:'제주','Jeju City':'제주',Seogwipo:'서귀포',Mokpo:'목포',Yeosu:'여수',Suncheon:'순천',Iksan:'익산',Gunsan:'군산',Andong:'안동',Yangsan:'양산',Geoje:'거제',Gimcheon:'김천',Tokyo:'도쿄',Osaka:'오사카'};
-var KO_CC={KR:'',JP:'일본',US:'미국',CN:'중국',TW:'대만',HK:'홍콩',SG:'싱가포르',VN:'베트남',DE:'독일',GB:'영국',FR:'프랑스',CA:'캐나다',AU:'호주'};
+/* 위치 지도 · 12-26 HG-QGEO2 사용자 "방문기록에서 질문한 위치는 상세하게 기록되게 해줘 지도도 마찬가지고": 서버가 IP로 짐작한 우편번호 구역까지. 우편번호 → 시 · 구 · 동은 zip-kr.json(GeoNames · 통계청 행정동 경계). 30일 뒤 서버에서 지움 */
+var KO_CITY={Seoul:'서울',Busan:'부산',Incheon:'인천',Daegu:'대구',Daejeon:'대전',Gwangju:'광주',Ulsan:'울산',Sejong:'세종',Suwon:'수원시',Seongnam:'성남시',Goyang:'고양시',Yongin:'용인시',Bucheon:'부천시',Ansan:'안산시',Anyang:'안양시',Namyangju:'남양주시',Hwaseong:'화성시',Pyeongtaek:'평택시',Uijeongbu:'의정부시',Siheung:'시흥시',Paju:'파주시',Gimpo:'김포시',Gwangmyeong:'광명시',Hanam:'하남시',Gunpo:'군포시',Osan:'오산시',Icheon:'이천시',Guri:'구리시',Uiwang:'의왕시',Gwacheon:'과천시',Cheongju:'청주시',Cheonan:'천안시',Asan:'아산시',Jeonju:'전주시',Changwon:'창원시',Gimhae:'김해시',Pohang:'포항시',Gumi:'구미시',Jinju:'진주시',Gyeongju:'경주시',Wonju:'원주시',Chuncheon:'춘천시',Gangneung:'강릉시',Jeju:'제주시','Jeju City':'제주시',Seogwipo:'서귀포시',Mokpo:'목포시',Yeosu:'여수시',Suncheon:'순천시',Iksan:'익산시',Gunsan:'군산시',Andong:'안동시',Yangsan:'양산시',Geoje:'거제시',Gimcheon:'김천시',Tokyo:'도쿄',Osaka:'오사카'};
+var KO_RG={Seoul:'서울',Busan:'부산',Incheon:'인천',Daegu:'대구',Daejeon:'대전',Gwangju:'광주',Ulsan:'울산',Sejong:'세종',Gyeonggi:'경기',Gangwon:'강원',Chungcheongbuk:'충북',North_Chungcheong:'충북',Chungcheongnam:'충남',South_Chungcheong:'충남',Jeollabuk:'전북',North_Jeolla:'전북',Jeollanam:'전남',South_Jeolla:'전남',Gyeongsangbuk:'경북',North_Gyeongsang:'경북',Gyeongsangnam:'경남',South_Gyeongsang:'경남',Jeju:'제주'};
+var CCN=null;try{CCN=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}
+function koCC(c){if(c==='KR')return '한국';try{return CCN&&/^[A-Z]{2}$/.test(c)?CCN.of(c):c}catch(e){return c}}
 function koCity(c){c=String(c||'');var b=c.replace(/-(si|gun|gu|do)$/i,'');return KO_CITY[c]||KO_CITY[b]||c}
-function locOf(r){if(!r.city&&!r.cc)return '';var c=r.city?koCity(r.city):'',n=r.cc?(KO_CC[r.cc]!=null?KO_CC[r.cc]:r.cc):'';return [c,n].filter(Boolean).join(' · ')||(r.cc==='KR'?'한국':'')}
-var GM=null,GL=null,GK='',GB=null,GLAND=null;
-function geoLand(){if(GLAND||!window.topojson)return;GLAND=fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(function(r){return r.json()}).then(function(t){L.geoJSON(topojson.feature(t,t.objects.countries),{pane:'land',interactive:false,style:{className:'land'}}).addTo(GM)}).catch(function(){})}
-function geoFit(){if(!GM)return;GM.invalidateSize();if(GB)GM.fitBounds(GB,{maxZoom:8,padding:[40,40]});else GM.setView([36.2,127.8],6)}
+function koRg(c){c=String(c||'').replace(/-(si|do)$/i,'').replace(/ Province$/i,'');return KO_RG[c]||KO_RG[c.replace(/ /g,'_')]||c}
+var ZK=null,ZN=null;   // 우편번호 구간의 시작 번호 · 이름 번호
+function zipLoad(){fetch('zip-kr.json').then(function(r){return r.json()}).then(function(d){var k=0,a=[],b=[];for(var i=0;i<d.r.length;i+=2){k+=d.r[i];a.push(k);b.push(d.r[i+1])}ZN=d.n;ZK=[a,b];if(data)draw()}).catch(function(){})}
+function zipName(z){if(!ZK||!/^\d{5}$/.test(z||''))return '';var a=ZK[0],lo=0,hi=a.length-1,n=+z;if(n<a[0])return '';while(lo<hi){var m=(lo+hi+1)>>1;if(a[m]<=n)lo=m;else hi=m-1}var i=ZK[1][lo];return i<0?'':ZN[i]}
+function locOf(r){   // 서울 강남구 역삼1동 · 우편번호를 모르면 경기 의왕시 · 해외는 도시, 지역, 나라
+  if(r.cc==='KR'||(!r.cc&&r.city)){var z=zipName(r.zip);if(z)return z;var g=koRg(r.rg),c=koCity(r.city);return c?(g&&g!==c&&c.indexOf(g)!==0?g+' '+c:c):g||(r.cc?'한국':'')}
+  if(!r.cc)return '';return [koCity(r.city),r.rg&&koCity(r.rg)!==koCity(r.city)?r.rg:'',koCC(r.cc)].filter(Boolean).join(', ')}
+function locDd(r){var n=locOf(r);if(!n)return '';return '<dt>위치</dt><dd>'+esc(n)+(r.zip?' · '+esc(r.zip):'')+(r.lat!=null?' <button class="link" data-map="'+esc(spotKey(r))+'">지도에서 보기</button>':'')+'</dd>'}
+function spotKey(r){return r.zip?'z:'+r.cc+':'+r.zip:'c:'+(r.cc||'')+':'+(r.rg||'')+':'+(r.city||'')}   // 우편번호가 없으면 도시 하나로 묶음
+var GM=null,GL=null,GK='',GV=null,GF=null,GS={},GSEL='',GAREA=null,GBASE=0;
+function spots(a){var m={};a.forEach(function(r){if(r.lat==null||r.lon==null)return;var k=spotKey(r),p=m[k]=m[k]||{k:k,rows:[],rough:!r.zip,la:+r.lat,lo:+r.lon,name:locOf(r)||'알 수 없음',zip:r.zip||''};p.rows.push(r);if(String(r.lat).length>String(p.la).length){p.la=+r.lat;p.lo=+r.lon}});
+  return Object.keys(m).map(function(k){var p=m[k];p.n=p.rows.length;p.rows.sort(function(x,y){return y.t-x.t});return p}).sort(function(x,y){return y.n-x.n||y.rows[0].t-x.rows[0].t})}
+function km(a,b){var R=Math.PI/180,x=(b.lo-a.lo)*R*Math.cos((a.la+b.la)/2*R),y=(b.la-a.la)*R;return 6371*Math.sqrt(x*x+y*y)}
+function firstView(P){   // 처음 보일 자리: 질문이 가장 많이 모인 곳 둘레(40km)에 절반 넘게 있으면 그곳, 아니면 나라 안 전체, 아니면 모두
+  if(!P.length)return null;var all=P.reduce(function(s,p){return s+p.n},0),best=null,bn=0,sm=function(L){return L.reduce(function(s,p){return s+p.n},0)};
+  P.forEach(function(c){var L=P.filter(function(p){return km(c,p)<=40}),n=sm(L);if(n>bn){bn=n;best=L}});
+  var kr=P.filter(function(p){return p.la>32.5&&p.la<39.5&&p.lo>124&&p.lo<132.5});if(bn<all/2)best=sm(kr)>=all/2?kr:P;return L.latLngBounds(best.map(function(p){return [p.la,p.lo]}))}
+function geoFit(){if(!GM)return;GM.invalidateSize();if(GV)GM.fitBounds(GV,{maxZoom:14,paddingTopLeft:[56,44],paddingBottomRight:[44,44],animate:false});else GM.setView([36.2,127.8],7,{animate:false});GF=[GM.getCenter(),GM.getZoom()];$('geoall').hidden=true}   // GF: 처음 보인 자리. 거기서 벗어나면 '전체 보기'가 나옴
+function isDark(){var t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function addJs(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function geoLand(){return addJs('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js').then(function(){return fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')}).then(function(r){return r.json()}).then(function(t){L.geoJSON(topojson.feature(t,t.objects.countries),{pane:'land',interactive:false,style:{className:'land'}}).addTo(GM)}).catch(function(){})}   // 자세한 지도를 못 불러올 때만 나라 윤곽선
+function koStyle(st,dark){var KO=['coalesce',['get','name:ko'],['get','name']];st.layers.forEach(function(l){var f=l.layout&&l.layout['text-field'];if(f&&/name/.test(JSON.stringify(f)))l.layout['text-field']=KO;if(f&&dark)l.paint=Object.assign({},l.paint,{'text-color':'#A1A1A6','text-halo-color':'rgba(0,0,0,.85)','text-halo-width':1.2})});return st}
+function geoBase(){if(GBASE)return;GBASE=1;var el=$('geomap'),css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css';document.head.appendChild(css);
+  Promise.all([addJs('https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js').then(function(){return addJs('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js')}),fetch('https://tiles.openfreemap.org/styles/'+(isDark()?'dark':'positron')).then(function(r){return r.json()})]).then(function(x){
+    L.maplibreGL({style:koStyle(x[1],isDark()),interactive:false,attributionControl:false,localIdeographFontFamily:"Pretendard,'Apple SD Gothic Neo',sans-serif"}).addTo(GM);
+    var c=document.createElement('div');c.className='credit';c.innerHTML='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>';el.appendChild(c)
+  }).catch(geoLand)}
+function spotPop(p){var v=new Set(p.rows.map(function(r){return r.v})).size;return '<div class="gp"><div class="pt">'+esc(p.name)+'</div><div class="ps">'+(p.zip?'우편번호 '+esc(p.zip)+' · ':p.rough?'동네 모름 · ':'')+'질문 '+p.n+'개 · 방문자 '+v+'명</div><ul>'+p.rows.slice(0,30).map(function(r){return '<li><button data-q="'+r.id+'"><span class="t">'+dstr(r.t)+'</span><span class="q">'+esc(qText(r))+'</span></button></li>'}).join('')+'</ul></div>'}
+function pick(k,fly){var p=GS[k];if(!p||!GM)return;GSEL=k;markSel();if(GAREA)GAREA.remove();GAREA=L.circle([p.la,p.lo],{radius:p.rough?9000:600,className:'area',interactive:false}).addTo(GM);
+  var op=function(){L.popup({offset:[0,p.rough?-32:-p.sz/2+4],maxWidth:320,autoPanPadding:[24,24]}).setLatLng([p.la,p.lo]).setContent(spotPop(p)).on('remove',function(){if(GSEL===k){GSEL='';markSel();if(GAREA){GAREA.remove();GAREA=null}}}).openOn(GM)};
+  if(fly){GM.closePopup();GSEL=k;markSel();GAREA=GAREA||null;if(!GAREA||!GM.hasLayer(GAREA))GAREA=L.circle([p.la,p.lo],{radius:p.rough?9000:600,className:'area',interactive:false}).addTo(GM);GM.setView([p.la,p.lo],p.rough?11:15,{animate:!RM.matches});RM.matches?op():GM.once('moveend',op)}else op()}
+function markSel(){Object.keys(GS).forEach(function(k){var e=GS[k].mk&&GS[k].mk.getElement();if(e)e.classList.toggle('on',k===GSEL)});document.querySelectorAll('#city button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.map===GSEL)})}
 function drawGeo(a){
-  var pts={};a.forEach(function(r){if(r.lat==null||r.lon==null)return;var k=r.lat+','+r.lon,p=pts[k]=pts[k]||{la:+r.lat,lo:+r.lon,n:0,lab:{}};p.n++;var l=locOf(r)||'알 수 없음';p.lab[l]=(p.lab[l]||0)+1});
-  var P=Object.keys(pts).map(function(k){var p=pts[k];p.name=Object.keys(p.lab).sort(function(x,y){return p.lab[y]-p.lab[x]})[0];return p}).sort(function(x,y){return y.n-x.n});
-  var gn=P.reduce(function(s,p){return s+p.n},0);
-  rank('city',count(a.filter(function(r){return r.city}),locOf),8);
-  $('geon').textContent=gn?gn+'개 · '+P.length+'곳':'12.25부터 기록';
-  var el=$('geomap');if(!window.L){el.innerHTML='<div class="cap" style="padding:16px">지도 불러오기 실패</div>';return}
-  if(!GM){GM=L.map(el,{attributionControl:false,scrollWheelZoom:false,minZoom:2,maxZoom:9,worldCopyJump:true,zoomSnap:.25});GM.createPane('land').style.zIndex=300;GL=L.layerGroup().addTo(GM);geoLand();
+  var P=spots(a),gn=P.reduce(function(s,p){return s+p.n},0),mx=P.length?P[0].n:1;GS={};P.forEach(function(p){GS[p.k]=p;p.sz=p.n===1?18:Math.min(46,24+Math.sqrt(p.n)*4)});
+  $('city').innerHTML=P.length?P.slice(0,11).map(function(p,i){return '<li><button data-map="'+esc(p.k)+'" aria-pressed="'+(p.k===GSEL)+'"><span class="n">'+(i+1)+'</span><span style="min-width:0"><span class="lab"><span class="q" title="'+esc(p.name)+'">'+esc(p.name)+(p.rough&&!p.zip&&/^(KR)?$/.test(p.rows[0].cc||'')?' · 동네 모름':'')+'</span></span><span class="b" style="display:block"><i style="width:'+(p.n/mx*100).toFixed(1)+'%"></i></span></span><span class="c">'+p.n+'</span></button></li>'}).join(''):'<li class="empty" style="display:block;padding:8px 0">기록 없음</li>';
+  $('geon').textContent=gn?'IP로 어림한 위치 · '+gn+'개 · '+P.length+'곳':'위치 기록 없음';
+  if(view!=='stat')return;var el=$('geomap');if(!window.L){el.innerHTML='<div class="cap" style="padding:16px">지도 불러오기 실패</div>';return}
+  if(!GM){GM=L.map(el,{attributionControl:false,scrollWheelZoom:false,minZoom:2,maxZoom:18,worldCopyJump:true,zoomSnap:.25,wheelPxPerZoomLevel:90});GM.createPane('land').style.zIndex=300;GL=L.layerGroup().addTo(GM);geoBase();
+    GM.on('moveend',function(){$('geoall').hidden=!GF||(Math.abs(GM.getZoom()-GF[1])<.3&&GM.latLngToContainerPoint(GF[0]).distanceTo(GM.getSize().divideBy(2))<60)});$('geoall').addEventListener('click',function(){GM.closePopup();geoFit()});
+    GM.on('click',function(){GM.scrollWheelZoom.enable()});el.addEventListener('mouseleave',function(){GM.scrollWheelZoom.disable()});   // 지도를 한 번 누른 뒤에만 휠로 확대(화면 넘기기를 막지 않게)
+    el.addEventListener('wheel',function(e){if(!e.ctrlKey||GM.scrollWheelZoom.enabled())return;e.preventDefault();GM.setZoomAround(GM.mouseEventToLatLng(e),GM.getZoom()-e.deltaY*.02,{animate:false})},{passive:false});   // 두 손가락 벌리기는 바로
+    el.addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)goQ(+b.dataset.q)});
     var lw=0;if(window.ResizeObserver)new ResizeObserver(function(){var w=el.clientWidth;if(w&&w!==lw){lw=w;geoFit()}}).observe(el)}
-  GL.clearLayers();P.forEach(function(p){L.circleMarker([p.la,p.lo],{radius:Math.min(26,5+Math.sqrt(p.n)*3.2),className:'dot'}).bindTooltip(esc(p.name)+' · '+p.n+'개',{className:'gt',direction:'top',offset:[0,-6]}).addTo(GL)});
-  var key=P.map(function(p){return p.la+','+p.lo}).join('|')+':'+days;if(key!==GK){GK=key;GB=P.length?L.latLngBounds(P.map(function(p){return [p.la,p.lo]})):null;if(el.clientWidth)geoFit()}
+  GL.clearLayers();P.slice().reverse().forEach(function(p){p.mk=L.marker([p.la,p.lo],{icon:p.rough?L.divIcon({className:'',iconSize:[0,0],html:'<div class="spot rough">'+esc(p.name.split(', ')[0])+' '+p.n+'</div>'}):L.divIcon({className:'',iconSize:[p.sz,p.sz],html:'<div class="spot">'+(p.n>1?p.n:'')+'</div>'}),alt:p.name+' 질문 '+p.n+'개',riseOnHover:true}).bindTooltip(esc(p.name)+' · '+p.n+'개',{className:'gt',direction:'top',offset:[0,p.rough?-36:-p.sz/2]}).on('click',function(){pick(p.k)}).addTo(GL)});markSel();
+  var key=P.map(function(p){return p.k}).sort().join('|')+':'+days;if(key!==GK){GK=key;GV=firstView(P);if(el.clientWidth)geoFit()}
 }
+function goQ(id){['fq','fa','fp','fw','ff'].forEach(function(k){$(k).value=''});open={};open[id]=1;setView('all');drawAll();var b=$('all').querySelector('[data-id="'+id+'"]');if(b)b.scrollIntoView({block:'center'})}   // 지도에서 고른 질문을 모든 질문에서 펼침
+function toMap(e){var b=e.target.closest('[data-map]');if(!b)return false;var k=b.dataset.map;if(view!=='stat')setView('stat');$('geomap').scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});setTimeout(function(){pick(k,true)},80);return true}
+$('city').addEventListener('click',toMap);$('idet').addEventListener('click',toMap);zipLoad();
 
 /* 총평 */
 function drawSum(){
@@ -555,7 +609,7 @@ function gate(m){$('app').hidden=true;$('gate').hidden=false;$('gerr').textConte
 $('gf').addEventListener('submit',function(e){e.preventDefault();key=$('pw').value.trim();if(!key)return;RO=false;document.documentElement.classList.remove('ro');load()});
 
 /* 화면 · 기간 */
-function setView(v){view=v;ls('hg-stats-view',v);['fix','lib','all','stat'].forEach(function(k){$('v-'+k).hidden=k!==v});$('per').style.visibility=v==='lib'?'hidden':'';if(v==='lib')requestAnimationFrame(function(){thumb($('lgrp'),false)});press($('tabs'),$('tabs').querySelector('[data-v="'+v+'"]'));if(v==='fix')requestAnimationFrame(function(){thumb($('grp'),false)});scrollTo({top:0})}
+function setView(v){view=v;ls('hg-stats-view',v);['fix','lib','all','stat'].forEach(function(k){$('v-'+k).hidden=k!==v});$('per').style.visibility=v==='lib'?'hidden':'';if(v==='lib')requestAnimationFrame(function(){thumb($('lgrp'),false)});press($('tabs'),$('tabs').querySelector('[data-v="'+v+'"]'));if(v==='fix')requestAnimationFrame(function(){thumb($('grp'),false)});if(v==='stat'&&data)drawGeo(rows());scrollTo({top:0})}
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)setView(b.dataset.v)});
 $('per').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;days=+b.dataset.d;ls('hg-stats-days',days);press($('per'),b);draw()});
 $('grp').addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(!b)return;grp=b.dataset.g;press($('grp'),b);sel=null;drawList()});
@@ -657,7 +711,7 @@ function saveDone(it,b){if(libBusy)return;var fx=fixOf(it),v=val(it);libBusy=tru
 
 /* 모든 질문 */
 ['fq','fa','fp','fw','ff','ft'].forEach(function(i){$(i).addEventListener(i==='fq'?'input':'change',drawAll)});
-$('all').addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b||(getSelection()+''))return;var id=+b.dataset.id;if(open[id])delete open[id];else open[id]=1;drawAll()});
+$('all').addEventListener('click',function(e){if(toMap(e))return;var b=e.target.closest('.qr');if(!b||(getSelection()+''))return;var id=+b.dataset.id;if(open[id])delete open[id];else open[id]=1;drawAll()});
 
 var tip=$('tip');document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px';tip.style.opacity=1});
 
