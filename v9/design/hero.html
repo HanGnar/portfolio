@@ -4242,9 +4242,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      AI 동작(@filter) · 팀 순서(fitTeam) · 원래 순서로(#fit-reset)가 같은 길로 부른다. 박스 누르면 data-open → 클릭 위임 → openDetail(주소 #id) 그대로.
      분류: 대표 = 사이트 knowledge groups의 featured(PARALLAX · 롯데시네마 — 허기 답 · PRESETS와 같은 값) · 협업/기획 = groups(kind 앞말) · 화면 설계 = 태그 화면설계서. FILTERS(AI에 보내는 목록)는 안 바꿈 */
   var PJ_SEG = [{ id: 'all', label: '전체' }, { id: 'featured', label: '대표' }, { id: 'collab', label: '협업' }, { id: 'plan', label: '기획' }, { id: 'screen', label: '화면 설계' }, { id: 'ai', label: 'AI' }];   // 12-14 HG-PJAI 사용자 "여기 AI 도 넣어줘 지금까지 AI로 만든 것들 넣을거야": 프로젝트 groups에 'ai'를 넣으면 이 분류에 나옴
-  var PJ_AI = [{ v: 'parallax', t: 'PARALLAX 차량 자율주행 실감미디어', d: '자율주행 차량 실감미디어 시연' }, { v: 'marvel', t: '3D MCP를 활용한 영상제작', d: '롯데시네마 프로젝트 팀 까치기동대 소개 인트로' }, { v: 'eyetracking', t: '아이 트래킹 · 사용성 평가 분석', d: '실제 테스트 녹화를 자동으로 분석한 과정' }, { v: 'cinema3d', t: '영화관 3D', d: '롯데시네마 To-Be 프로토타입 특별관 미리 체험 · 수퍼플렉스' }, { v: 'collect', t: '데이터 수집 및 분석 자동화', d: '3차 사용성 테스트 결과 페이지' }, { v: 'web', t: '웹 인터랙션', d: '롯데시네마 발표 웹 · 영화 포스터 인트로' }, { open: 'lottesd', thumb: '../files/lotte_sd_thumb.jpg', t: '롯데시네마 화면설계서', d: 'To-Be 프로토타입 화면설계서 60장' }, { v: 'sessions', t: 'AI를 통한 업무 구조화', d: '세션 10개 · 에이전트 10~60개' }, { v: 'deck', t: '장표 스킬화', d: 'PARALLAX 장표 · 박스형 · 저니맵 · SWOT · 정보구조도 · 플로우차트 · 화면 설명' }, { open: 'uids', k: '디자인 시스템', thumb: '../files/uids/thumb.jpg', t: 'UI 디자인 시스템', d: '롯데시네마 To-Be 프로토타입 · 화면 15개' }, { open: 'suwon', k: '3D 웹', prev: '../files/suwon/film/thumb.mp4', thumb: '../files/suwon/film/thumb.jpg', t: '수원화성 3D 디오라마', d: '사계절 · 낮과 밤 · 지금과 1796년' }];   // HG-AIV 스킬 모음집 Other 페이지 차례 · 글 그대로
+  var PJ_AI = [{ v: 'parallax', t: 'PARALLAX 차량 자율주행 실감미디어', d: '자율주행 차량 실감미디어 시연' }, { v: 'marvel', t: '3D MCP를 활용한 영상제작', d: '롯데시네마 프로젝트 팀 까치기동대 소개 인트로' }, { v: 'eyetracking', t: '아이 트래킹 · 사용성 평가 분석', d: '실제 테스트 녹화를 자동으로 분석한 과정' }, { v: 'cinema3d', t: '영화관 3D', d: '롯데시네마 To-Be 프로토타입 특별관 미리 체험 · 수퍼플렉스' }, { v: 'collect', t: '데이터 수집 및 분석 자동화', d: '3차 사용성 테스트 결과 페이지' }, { v: 'web', t: '웹 인터랙션', d: '롯데시네마 발표 웹 · 영화 포스터 인트로' }, { open: 'lottesd', thumb: '../files/lotte_sd_thumb.jpg', t: '롯데시네마 화면설계서', d: 'To-Be 프로토타입 화면설계서 60장' }, { v: 'sessions', t: 'AI를 통한 업무 구조화', d: '세션 10개 · 에이전트 10~60개' }, { v: 'deck', t: '장표 스킬화', d: 'PARALLAX 장표 · 박스형 · 저니맵 · SWOT · 정보구조도 · 플로우차트 · 화면 설명' }, { open: 'uids', k: '디자인 시스템', thumb: '../files/uids/thumb.jpg', t: 'UI 디자인 시스템', d: '롯데시네마 To-Be 프로토타입 · 화면 15개' }, { id: 'suwon', href: '../files/suwon/index.html', k: '3D 웹', prev: '../files/suwon/film/thumb.mp4', thumb: '../files/suwon/film/thumb.jpg', t: '수원화성 3D 디오라마', d: '사계절 · 낮과 밤 · 지금과 1796년' }];   // HG-AIV 스킬 모음집 Other 페이지 차례 · 글 그대로
   BY.uids = { id: 'uids', name: 'UI 디자인 시스템', kind: '디자인 시스템 · 모바일 앱', line: '롯데시네마 To-Be 프로토타입 · 화면 15개', thumb: '../files/uids/thumb.jpg', tags: [], groups: [], period: '', team: '', role: '' };   // HG-UIDS 12-26 HPP2 사용자 "프로젝트 AI영역에 … UI디자인 시스템 넣을거고 롯데시네마 Tobe프로토타입에서 UI화면 가져와서 넣어줘": AI 탭에만 나오는 카드(목록 P에는 안 넣음), 페이지는 files/uids/
-  BY.suwon = { id: 'suwon', name: '수원화성 3D 디오라마', kind: '3D 웹', line: '사계절 · 낮과 밤 · 지금과 1796년', thumb: '../files/suwon/film/thumb.jpg', tags: [], groups: [], period: '', team: '', role: '' };   // HG-SUWON 12-28 사용자 "포폴 웹 AI영역에 이 디오라마도 추가해줘 … 썸네일을 영상화로 … 그 안에서 사이트를 건들 수 있게": AI 탭에만 나오는 카드(목록 P에는 안 넣음), 페이지는 files/suwon/
   function HS_VIDS_AI(id) { var L = (K.videos || []).filter(function (x) { return x && x.id === 'ai-v-' + id; })[0]; return L ? { id: L.id, src: L.src, prev: L.prev || L.src, poster: L.poster, w: +L.w || 1920, h: +L.h || 1080, dur: String(L.dur || '') } : null; }
   var PJ_DOCS = [{ id: 'korail', thumb: 'design/case_files/sd/sd_01.webp', line: '예약된 승차권 조회 · 모바일 28장' }, { id: 'flo', thumb: 'design/case_files/flo/img/sd2/sd01.jpg', line: '화면설계서 2.0 · 모바일 30장' }];   // 12-08 HG-SDPILL 사용자 "화면 설계 알약 버튼을 누르면 각 화면설계서만 넣어줘 표지는 화면설계서 표지로" — 화면 설계에서는 프로젝트 카드 대신 화면설계서 카드(표지)만
   function pjCardIn(c) { if (c.hasAttribute('data-ai')) return FILTER === 'ai'; return c.dataset.sec === 'sd' ? FILTER === 'screen' : FILTER !== 'screen' && pjIn(BY[c.dataset.open], FILTER); }   // 12-08 HG-SDPILL
@@ -4292,11 +4291,11 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     }).join('') + '<a class="pc' + (FILTER === 'ai' ? '' : ' out') + '" data-ai="1" href="https://hangnar.github.io/hjm-skills/#plan" target="_blank" rel="noopener" id="card-ai-skills"><span class="in">' +   // HG-AIPLAN 12-16 HPP5 사용자 "프로젝트 영역에 AI에 https://hangnar.github.io/hjm-skills/#plan 이 링크 걸어줘": AI 탭 맨 앞 카드(모양은 다른 카드 그대로), 새 탭
       '<span class="th"><img src="../files/skills_plan_thumb.jpg" alt="스킬 파일 모음 기획 화면" loading="lazy"></span>' +
       '<span class="tx"><span class="k">스킬 파일</span><span class="n">스킬 파일 모음</span><span class="l">기획 59 · 디자인 37 · 프로그래밍 11 · 데이터 2</span></span></span></a>' + PJ_AI.map(function (a) {   // HG-AIV 사용자 "프로젝트 AI탭에도 저것들 다 그대로 넣어줘": 스킬 모음집 Other 차례 · 글 그대로, AI 탭에서만
-      var v = a.v && HS_VIDS_AI(a.v), op = a.open && BY[a.open]; if (!v && !op) return '';
-      return '<button class="pc' + (FILTER === 'ai' ? '' : ' out') + '" type="button" data-ai="1"' + (v ? ' data-aiv="' + v.id + '" aria-label="' + esc(a.t) + ' 영상 크게 보기"' : ' data-open="' + a.open + '"') + ' id="card-ai-' + (a.v || a.open) + '"><span class="in">' +
+      var v = a.v && HS_VIDS_AI(a.v), op = a.open && BY[a.open], hr = a.href; if (!v && !op && !hr) return '';   // HG-SUWON 12-28 사용자 "포폴 웹 안에서 디오라마 열면 렉이 너무 걸려서 그냥 외부 사이트로 이동하게 해줘": href가 있으면 창 대신 새 탭
+      return '<' + (hr ? 'a' : 'button') + ' class="pc' + (FILTER === 'ai' ? '' : ' out') + '"' + (hr ? '' : ' type="button"') + ' data-ai="1"' + (hr ? ' href="' + esc(hr) + '" target="_blank" rel="noopener"' : v ? ' data-aiv="' + v.id + '" aria-label="' + esc(a.t) + ' 영상 크게 보기"' : ' data-open="' + a.open + '"') + ' id="card-ai-' + (a.v || a.open || a.id) + '"><span class="in">' +
         '<span class="th' + (v ? ' pj-av" data-src="' + esc(v.src) + '" data-w="' + v.w + '" data-h="' + v.h + '" data-t="' + esc(a.t) + '"' : a.prev ? ' pj-av"' : '"') + '><img src="' + esc(v ? v.poster : a.thumb) + '" alt="' + esc(a.t) + ' 대표 화면" loading="lazy">' +
-        (v ? '<video class="hg-av" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-av="' + esc(v.prev || v.src) + '"></video><span class="hs-vb-dur hs-glass" aria-hidden="true">' + v.dur + '</span>' : a.prev ? '<video class="hg-av" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-av="' + esc(a.prev) + '"></video>' : '') + '</span>' +   // HG-AIV2 Other처럼 소리 없이 반복 재생 · HG-SUWON 창을 여는 카드도 prev가 있으면 영상
-        '<span class="tx"><span class="k">' + (v ? '영상' : a.k || '화면설계서') + '</span><span class="n">' + esc(a.t) + '</span><span class="l">' + esc(a.d) + '</span></span></span></button>';
+        (v ? '<video class="hg-av" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-av="' + esc(v.prev || v.src) + '"></video><span class="hs-vb-dur hs-glass" aria-hidden="true">' + v.dur + '</span>' : a.prev ? '<video class="hg-av" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-av="' + esc(a.prev) + '"></video>' : '') + '</span>' +   // HG-AIV2 Other처럼 소리 없이 반복 재생 · HG-SUWON 영상이 아닌 카드도 prev가 있으면 영상
+        '<span class="tx"><span class="k">' + (v ? '영상' : a.k || '화면설계서') + '</span><span class="n">' + esc(a.t) + '</span><span class="l">' + esc(a.d) + '</span></span></span></' + (hr ? 'a' : 'button') + '>';
     }).join('');
   }
   /* 처음 화면처럼: 보이는 박스가 차례로 커지며 나타남(0.04초 간격, spring 0.42초) */
@@ -4673,9 +4672,9 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function openDetail(id, focusSec) {
     var p = BY[id]; if (!p) return;
     if (closing) { closing.cancel(); closing = null; D.hidden = true; }
-    if (id !== 'uids' && id !== 'suwon' && CTX.seen.indexOf(id) < 0) CTX.seen.push(id);
+    if (id !== 'uids' && CTX.seen.indexOf(id) < 0) CTX.seen.push(id);
     var i = ORDER.indexOf(id), next = BY[ORDER[(i + 1) % ORDER.length]];
-    var secs = p.ready === false || id === 'flo' || id === 'lotte' || id === 'lottesd' || id === 'uids' || id === 'suwon' ? '' : K.sections.map(function (s) {
+    var secs = p.ready === false || id === 'flo' || id === 'lotte' || id === 'lottesd' || id === 'uids' ? '' : K.sections.map(function (s) {
       return '<section class="dsec" id="' + p.id + '-' + s.id + '"><h2>' + s.name + '</h2>' +
         '<p class="p"><span class="fx">' + esc(CARD[p.id + '-' + s.id].text) + '</span></p>' +
         '<div class="items">' + [1, 2].map(function (m) {
@@ -4705,22 +4704,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       (function () { var lf = D.querySelector('iframe.lframe'); if (!lf) return; var fo = function () { try { if (D.hidden || !D.contains(lf)) return; var a = document.activeElement; if (a && a !== document.body && a !== lf && !a.matches('[data-close]')) return; lf.focus({ preventScroll: true }); } catch (e) {} }; fo(); lf.addEventListener('load', function () { fo(); setTimeout(fo, 300); setTimeout(fo, 900); }, { once: true }); if (!window.__hgLEsc) { window.__hgLEsc = 1; window.addEventListener('message', function (e) { if (e.origin !== 'https://hangnar.github.io' || !e.data || e.data.hg !== 'esc') return; var dd = document.getElementById('detail'); if (!dd || dd.hidden || !dd.querySelector('iframe.lframe')) return; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }); } })();   // 12-16 HG-LOTTEFOCUS2(HPP3 크롬 QA: contentWindow.focus()를 같이 부르면 크롬에서 안쪽 문서가 초점을 못 받음 → iframe.focus()만, 발표 웹이 postMessage {hg:'esc'}를 보내면 Esc처럼 상세 닫기) · HG-LOTTEFOCUS(HPP5 WebKit QA: 초점이 뒤로 가기에 남아 Enter가 상세를 닫음) — 마우스 · 터치 · 키보드 단 iPad 모두 열자마자 Enter · 방향키가 발표 웹에 들어가게 iframe 요소에 초점, 다른 곳을 누르지 않았을 때만 0.3 · 0.9초 뒤 다시
       focusSec = null;
     }
-    if (id === 'suwon') {   /* 12-28 HG-SUWON: 디오라마(../files/suwon/, 같은 주소)를 창에 꽉 채워 띄움. 휠 · 끌기는 iframe 안에서만 먹음. */
-      D.innerHTML = '<div class="dbar" id="dbar"><div class="wrap"><button class="back" type="button" data-close><span class="ms" aria-hidden="true">arrow_back</span>프로젝트 목록</button><span class="t">' + esc(p.name) + '</span></div></div>' +
-        '<iframe class="kframe wframe" src="../files/suwon/index.html?v=' + SUWON_V + '" title="' + esc(p.name) + ' 상세" allow="autoplay; fullscreen"></iframe>';
-      (function () {
-        var wf = D.querySelector('iframe.wframe'); if (!wf) return;
-        var hook = function () { try { var w = wf.contentWindow, d = wf.contentDocument; if (!d || !d.body || w.__hgW || !/suwon/.test(w.location.pathname)) return; w.__hgW = 1;
-          var st = d.createElement('style'); st.id = 'hg-wpad'; st.textContent = '.hd{top:64px!important}.info{top:122px!important;max-height:calc(100dvh - 228px)!important}'; d.head.appendChild(st);   // 위 버튼 줄(목록 · 홈 · 메뉴)에 디오라마 제목 · 정보 버튼이 가리지 않게 그 아래로
-          w.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || e.altKey) return;
-            if (d.fullscreenElement || d.body.classList.contains('clean') || d.querySelector('[aria-expanded="true"], #tour[aria-pressed="true"], #fol-m [aria-pressed="true"]')) return;   // 안에서 닫거나 멈출 것이 있으면 그것부터, 없으면 상세를 닫음
-            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }, true);
-          var a = document.activeElement; if (!D.hidden && D.contains(wf) && (!a || a === document.body || a.matches('[data-close]'))) wf.focus({ preventScroll: true });   // 방향키 · 스페이스가 뒤로 가기 버튼이 아니라 디오라마에 들어가게
-        } catch (e) {} };
-        wf.addEventListener('load', hook);
-      })();
-      focusSec = null;
-    }
     /* 11-18 HPP3: 코레일톡은 디자인 시트 세부 페이지(시트/case → web_build.py → case_files/korail.html, deploy_sheets.py가 design/case_files/로 올림)를 상세 창 안에 띄움. 근거 카드 단계 → 페이지 단계(s1~s6) */
     if (id === 'korail' || id === 'flo' || id === 'uids') {   /* 12-08 HG-FLODETAIL: 플로레터도 같은 세부 페이지 틀(상세페이지_시안/플로레터_2026-12-06/v2 → flo_sd2.py → case_files/flo/) */
       var KSEC = { problem: 's2', solution: 's3', design: 's5', validation: 's4', retro: 's6' };
@@ -4739,8 +4722,8 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       focusSec = null;
     }
     document.documentElement.classList.remove('hg-kmodal');   // HG-QA1207D
-    D.classList.toggle('is-frame', id === 'korail' || id === 'flo' || id === 'parallax' || id === 'lotte' || id === 'lottesd' || id === 'uids' || id === 'suwon');   /* HG-PLXPRES */
-    document.documentElement.classList.toggle('hg-ltopen', id === 'lotte' || id === 'suwon');   /* 12-16 HG-LTLAG 사용자 "매니징 웹 내 포트폴리오 웹으로 옮기니깐 렉이 너무 심해지는데": 롯데 상세(발표 웹 iframe)가 열린 동안 뒤 화면 움직임 · 위 버튼 흐림을 끔 */
+    D.classList.toggle('is-frame', id === 'korail' || id === 'flo' || id === 'parallax' || id === 'lotte' || id === 'lottesd' || id === 'uids');   /* HG-PLXPRES */
+    document.documentElement.classList.toggle('hg-ltopen', id === 'lotte');   /* 12-16 HG-LTLAG 사용자 "매니징 웹 내 포트폴리오 웹으로 옮기니깐 렉이 너무 심해지는데": 롯데 상세(발표 웹 iframe)가 열린 동안 뒤 화면 움직임 · 위 버튼 흐림을 끔 */
     if (D.hidden) lastFocus = document.activeElement;
     D.hidden = false; var mtop = document.getElementById('top'); if (mtop) mtop.inert = true; document.body.style.overflow = 'hidden'; D.scrollTop = 0; if (id === 'parallax') plxFit(); else D.classList.remove('plx-fit');   // HG-PLXFIT
     curDetail = id;   /* QA 11-17: 상세를 열면 기록을 하나 쌓아, 폰 · 브라우저 뒤로 가기가 사이트를 떠나지 않고 상세만 닫게 함 */
@@ -4758,7 +4741,6 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
     D.classList.toggle('plx-fit', fit); if (!fit) { f.removeAttribute('style'); return; } var k = Math.min(W / 1440, (H - 56) / 900);   // 위 56은 목록 · 홈 버튼 자리(가로 폰에서 버튼이 화면을 가리지 않게)
     f.style.cssText = 'position:absolute;flex:none;width:1440px;height:900px;left:' + ((W - 1440 * k) / 2).toFixed(1) + 'px;top:' + Math.max(56, (H - 900 * k) / 2).toFixed(1) + 'px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')'; }
   addEventListener('resize', function () { if (!D.hidden) plxFit(); });
-  var SUWON_V = '20261228a';   // HG-SUWON 디오라마 판(바꿀 때 올림)
   var UIDS_V = '20261226b';   // HG-UIDS UI 디자인 시스템 페이지 판(바꿀 때 올림)
   var FLO_V = '20261208a';   /* HG-FLODETAIL 플로레터 세부 페이지 판(바꿀 때 올림) */
   var KOR_V = '20261208d';   /* 코레일톡 세부 페이지 판(바꿀 때 올림 — GitHub가 10분 저장해 이전 판이 열리지 않게 · 12-06 HG-KORV2 직관안 2) */
@@ -4889,7 +4871,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
      대화 화면(히어로)을 떠나 아래 화면 · 프로젝트 상세(코레일톡은 같은 주소 iframe 안)를 보고 있을 때만, 화면 이름과 지금 보이는 글 약 800자를 질문과 함께 보냄. 읽기만 함 */
   /* HG-DETAIL 12-03: 코레일톡 상세에서 1.2초 넘게 본 단계(s1~s6). 안 본 단계를 다음 질문으로 권할 때 씀 */
   var HG_PASS = {};
-  setInterval(function () { try { var Dd = document.getElementById('detail'); if (!Dd || Dd.hidden || !curDetail || document.hidden) return; var kf = Dd.querySelector('iframe.kframe:not(.pframe):not(.lframe):not(.wframe)'); if (!kf || !kf.contentDocument) return;   /* HG-PLXLIVE: 다른 주소인 PARALLAX 사이트는 1.2초마다 읽지 않음(사파리 보안 기록) */
+  setInterval(function () { try { var Dd = document.getElementById('detail'); if (!Dd || Dd.hidden || !curDetail || document.hidden) return; var kf = Dd.querySelector('iframe.kframe:not(.pframe):not(.lframe)'); if (!kf || !kf.contentDocument) return;   /* HG-PLXLIVE: 다른 주소인 PARALLAX 사이트는 1.2초마다 읽지 않음(사파리 보안 기록) */
     var vh = kf.contentWindow.innerHeight, c = null; [].forEach.call(kf.contentDocument.querySelectorAll('section.st[id]'), function (e) { var r = e.getBoundingClientRect(); if (r.top < vh * .5 && r.bottom > vh * .4) c = e.id; });
     if (c && c === HG_PASS._c) (HG_PASS[curDetail] = HG_PASS[curDetail] || {})[c] = 1; HG_PASS._c = c; } catch (e) {} }, 1200);
   /* 12-16 HG-LTSCENE 사용자 "허기가 내가 웹에서 보는 화면도 설명해주게 해줘": 롯데 상세 발표 웹(다른 주소 iframe)이 postMessage {mrs:'scene', n, id, title, text}로 지금 장을 알려 줌 → hgView가 where · text에 씀 */
@@ -4928,7 +4910,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       if (ht && where.indexOf(ht) < 0) where.push(ht);
       var txt = (lsc && lsc.text ? lsc.text + (out.length ? ' / ' : '') : '') + out.join(' / '); txt = txt.slice(0, 800);   // HG-LTSCENE: 발표 웹 장 글 먼저
       var ps = Dd && !Dd.hidden && curDetail && HG_PASS[curDetail] || null;
-      return where.length || txt ? { where: where.join(' · '), text: txt, proj: Dd && !Dd.hidden ? (curDetail === 'uids' ? 'lotte' : curDetail === 'suwon' ? '' : curDetail || '') : '', passed: ps ? Object.keys(ps) : undefined } : null;
+      return where.length || txt ? { where: where.join(' · '), text: txt, proj: Dd && !Dd.hidden ? (curDetail === 'uids' ? 'lotte' : curDetail || '') : '', passed: ps ? Object.keys(ps) : undefined } : null;
     } catch (e) { return null; }
   }
   // 서버는 SSE로 {p: 지금까지 나온 문장들} 여러 번 → {a: 완성된 답} → (읽어 주기가 켜져 있으면) 소리를 보낸다
@@ -8154,7 +8136,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
   function panTargets() {   // 상세가 열려 있어도 뒤의 본문까지 같이 줄여 둠(상세를 닫을 때 본문이 갑자기 작아지지 않게)
     return ['#top', '#contact', '#detail'].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && !e.hidden && e.offsetHeight > 0; }); }
   function panDocTop(el) { var t = 0, e = el; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }
-  function panPf(el) { return el.id === 'detail' && !!el.querySelector('iframe.pframe, iframe.lframe, iframe.wframe'); }   /* 12-06 HG-PLXPAN: 사용자 "페럴렉스 세부페이지도 사이드쳇 반응형 잘 작동하게 해줘 오류 안나게 부드럽게 전환되도록" — PARALLAX 사본은 1440 폭 그대로 짜여 있어 0.92배로 줄이면 양옆이 잘리고, 높이를 늘리면 안쪽 화면 높이가 바뀌어 고정 섹션이 다시 배치되며 튐 → 안쪽 크기는 그대로 두고 사이트 전체를 창 왼쪽 자리에 맞춰 통째로 줄인 카드로 */
+  function panPf(el) { return el.id === 'detail' && !!el.querySelector('iframe.pframe, iframe.lframe'); }   /* 12-06 HG-PLXPAN: 사용자 "페럴렉스 세부페이지도 사이드쳇 반응형 잘 작동하게 해줘 오류 안나게 부드럽게 전환되도록" — PARALLAX 사본은 1440 폭 그대로 짜여 있어 0.92배로 줄이면 양옆이 잘리고, 높이를 늘리면 안쪽 화면 높이가 바뀌어 고정 섹션이 다시 배치되며 튐 → 안쪽 크기는 그대로 두고 사이트 전체를 창 왼쪽 자리에 맞춰 통째로 줄인 카드로 */
   function panFit(el, z) { if (!panPf(el)) return { k: z.k, x: z.dx, y: 0 }; var vw = innerWidth, vh = innerHeight, L = vw - 432 - 32, k = Math.min(1, (L - 32) / vw, (vh - 48) / vh); return { k: k, x: Math.round((L - vw * k) / 2), y: Math.round((vh - vh * k) / 2), pf: 1, r: Math.round(18 / k) }; }
   function panScaleSet(el, z) {   // 지금 크기 · 옮김에서 출발해 목표로
     var t = panFit(el, z); if (t.pf) { var bg0 = getComputedStyle(el).backgroundColor; el._pz = el._pz || {}; el._pz.on = true; el._pz.fixed = true; el._pz.pf = 1; el.style.transformOrigin = '0px 0px'; el.style.scale = String(t.k); el.style.translate = t.x + 'px ' + t.y + 'px'; el.style.height = ''; el.style.borderRadius = t.r + 'px'; el.style.boxShadow = '0 ' + Math.round(20 / t.k) + 'px ' + Math.round(56 / t.k) + 'px rgba(0, 0, 0, .14), 0 0 0 ' + Math.ceil(innerWidth / t.k) + 'px ' + (/rgba\(.*, 0\)|transparent/.test(bg0) ? 'var(--ui-bg, #FBFBFD)' : 'var(--ui-bg, #FBFBFD)'); return; }
@@ -10750,7 +10732,6 @@ html[data-motion="less"] .hgg-veil, html[data-motion="less"] .hgg-b, html[data-m
 .detail.is-frame .pframe { will-change: auto; }
 /* 12-16 HG-LTLAG: 롯데 상세 = 발표 웹 iframe(1920×1080 장면 + 영상). 그 위에 겹친 흐림(backdrop-filter)은 발표 웹이 움직일 때마다 다시 계산되고, 가려진 뒤 화면 움직임도 계속 그려져 버벅임 → 열린 동안만 끔 */
 .detail.is-frame .lframe { will-change: auto; }
-.detail.is-frame .wframe { will-change: auto; background: #efeae0; }   /* 12-28 HG-SUWON: 받는 동안 디오라마 바탕색 */
 html.hg-ltopen #hero { animation-play-state: paused !important; }   /* 허기 대화(#thread)는 #hero 안이라 자식 움직임은 그대로 둠 */
 html.hg-ltopen .gbtn, html.hg-ltopen .hs-glass, html.hg-ltopen #detail .back, html.hg-ltopen .hgg-b, html.hg-ltopen #hgg-b { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 12-06 HG-PLXHQ: PARALLAX 사이트는 고정 배율로 굳히지 않음(흐려짐 방지) */
 .detail.plx-fit { background: var(--ui-bg, #FBFBFD); }   /* HG-PLXFIT: 줄인 화면 위아래 빈 곳 */
@@ -11052,7 +11033,7 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   function mood(k) { try { if (!H) return; if (k === 'speak') H.speak('guide'); else H.set(k); } catch (e) {} }
   /* 무엇을 짚나 */
   function ctx() {
-    var D = $('#detail'); if (!D || D.hidden) return null; var kf = $('iframe.kframe', D), pf = !!(kf && kf.classList.contains('pframe')), id = pf ? 'parallax' : kf ? (kf.classList.contains('sframe') ? 'lottesd' : kf.classList.contains('lframe') ? 'lotte' : kf.classList.contains('fframe') ? 'flo' : kf.classList.contains('uframe') ? 'uids' : kf.classList.contains('wframe') ? 'suwon' : 'korail') : null; if (!id || !DATA[id]) return null;   /* HG-PLXPRES · 12-06 HG-PLXGUIDE: PARALLAX는 팀 사이트 사본(.pframe) 안을 짚음, 대본도 사본 기준 */
+    var D = $('#detail'); if (!D || D.hidden) return null; var kf = $('iframe.kframe', D), pf = !!(kf && kf.classList.contains('pframe')), id = pf ? 'parallax' : kf ? (kf.classList.contains('sframe') ? 'lottesd' : kf.classList.contains('lframe') ? 'lotte' : kf.classList.contains('fframe') ? 'flo' : kf.classList.contains('uframe') ? 'uids' : 'korail') : null; if (!id || !DATA[id]) return null;   /* HG-PLXPRES · 12-06 HG-PLXGUIDE: PARALLAX는 팀 사이트 사본(.pframe) 안을 짚음, 대본도 사본 기준 */
     var c = { D: D, id: id, stops: DATA[id], kf: kf, pf: pf, lines: [] }; try { c.doc = kf ? kf.contentDocument : document; c.win = kf ? kf.contentWindow : null; if (!c.doc || !c.doc.body) return null; } catch (e) { return null; }
     c.stops.forEach(function (s, i) { s.lines.forEach(function (l) { c.lines.push({ stop: i, l: l }); }); }); return c;
   }
@@ -11337,7 +11318,6 @@ html:has(#detail:not([hidden])) .hdr { z-index: 50; }   /* 11-18: 41이면 메�
   }
   function target() {   // 상세 코레일톡(같은 주소 iframe)은 그 안 문서, 상세는 판 안 내용, 아래 화면은 main · 연락 — 화면에 보이는 부분만 잘라 찍음(창 왼쪽까지)
     var D = document.getElementById('detail'), dOpen = D && !D.hidden, kf = dOpen && D.querySelector('iframe.kframe');
-    if (kf && kf.classList.contains('wframe')) return null;   // HG-SUWON 3D 화면은 이 방법으로 찍으면 빈 그림이라 보내지 않음
     if (kf) { try { var w = kf.contentWindow, d = kf.contentDocument; if (!d || !d.body) return null; return { doc: d.body, x: w.scrollX, y: w.scrollY, W: w.innerWidth, H: w.innerHeight }; } catch (e) { return null; } }
     var L = el.getBoundingClientRect().left, W = L > 320 && L < innerWidth ? Math.round(L) : innerWidth, H = innerHeight;
     var roots = dOpen ? [].filter.call(D.children, function (n) { return !n.classList.contains('dbar'); }) : [document.querySelector('main'), document.getElementById('contact')];
@@ -12191,7 +12171,7 @@ html[data-text="lg"] #projects, html[data-text="lg"] #about, html[data-text="lg"
     } finally { OBS.forEach(function (o) { o.takeRecords(); }); BUSY = false; }
   }
   var NOFR = /\/parallax\/site\/(통제실_세화면|AR글래스_UI배치|가장최신_ui|웹쇼잉_2026-10-11\/앱_폴더블)\//;   // 2판: 폴더블 앱도(앱이 '접은' 글자로 접기 버튼을 판단 · 시계 글을 1초마다 다시 씀)   // 12-07 HG-I18N-DETAIL: PARALLAX 안 프로토타입 앱 화면(한국어 경찰 앱 그대로 · 앱이 글자로 버튼을 찾음)은 번역 안 함
-  function frame(f) { try { if (f.classList && (f.classList.contains('lframe') || f.classList.contains('wframe'))) return; var d = f.contentDocument; if (!d || !d.body || !/^https?:|^file:/.test(d.location.protocol)) return; try { if (NOFR.test(decodeURIComponent(d.location.pathname))) return; } catch (x) {} d.documentElement.lang = htmlLang(); hook(d); endHead(d); walkAll(d); [].forEach.call(d.querySelectorAll('iframe'), frame); } catch (e) {} }   // 12-07 HG-I18N-DETAIL: 사용자 "포폴 세부 내용도 같이 언어대로 바뀌어야해" — PARALLAX 사본(.pframe, 같은 주소)도 번역, 안쪽 발표 화면 iframe까지
+  function frame(f) { try { if (f.classList && f.classList.contains('lframe')) return; var d = f.contentDocument; if (!d || !d.body || !/^https?:|^file:/.test(d.location.protocol)) return; try { if (NOFR.test(decodeURIComponent(d.location.pathname))) return; } catch (x) {} d.documentElement.lang = htmlLang(); hook(d); endHead(d); walkAll(d); [].forEach.call(d.querySelectorAll('iframe'), frame); } catch (e) {} }   // 12-07 HG-I18N-DETAIL: 사용자 "포폴 세부 내용도 같이 언어대로 바뀌어야해" — PARALLAX 사본(.pframe, 같은 주소)도 번역, 안쪽 발표 화면 iframe까지
   function endHead(d) { var h = d.querySelector('h2.endHead[aria-label]'), t = h && h.querySelector('.t'); if (!t) return;   // PARALLAX 엔딩 제목은 end.js가 글자마다 span으로 쪼갬 → 문장째 바꾸고 같은 모양(.w > .c, --i)으로 다시 쪼갬
     if (h.__ko == null) { h.__ko = h.getAttribute('aria-label'); h.__cur = h.__ko; h.setAttribute('data-i18n-skip', ''); }
     var s = CUR === 'ko' ? h.__ko : (look(norm(h.__ko)) || h.__ko); if (s === h.__cur) return; h.__cur = s; h.setAttribute('aria-label', s);

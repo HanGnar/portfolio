@@ -2513,7 +2513,6 @@ html[data-motion="less"] .hgg-veil, html[data-motion="less"] .hgg-b, html[data-m
 .detail.is-frame .pframe { will-change: auto; }
 /* 12-16 HG-LTLAG: 롯데 상세 = 발표 웹 iframe(1920×1080 장면 + 영상). 그 위에 겹친 흐림(backdrop-filter)은 발표 웹이 움직일 때마다 다시 계산되고, 가려진 뒤 화면 움직임도 계속 그려져 버벅임 → 열린 동안만 끔 */
 .detail.is-frame .lframe { will-change: auto; }
-.detail.is-frame .wframe { will-change: auto; background: #efeae0; }   /* 12-28 HG-SUWON: 받는 동안 디오라마 바탕색 */
 html.hg-ltopen #hero { animation-play-state: paused !important; }   /* 허기 대화(#thread)는 #hero 안이라 자식 움직임은 그대로 둠 */
 html.hg-ltopen .gbtn, html.hg-ltopen .hs-glass, html.hg-ltopen #detail .back, html.hg-ltopen .hgg-b, html.hg-ltopen #hgg-b { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 12-06 HG-PLXHQ: PARALLAX 사이트는 고정 배율로 굳히지 않음(흐려짐 방지) */
 .detail.plx-fit { background: var(--ui-bg, #FBFBFD); }   /* HG-PLXFIT: 줄인 화면 위아래 빈 곳 */
