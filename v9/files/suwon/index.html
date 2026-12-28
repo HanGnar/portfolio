@@ -54,18 +54,25 @@
   </div>
 </div>
 <div id="veil"><h1>수원화성</h1><u id="pg"></u><p id="err" hidden></p></div>
-<div id="film"><video muted playsinline disablepictureinpicture preload="auto" poster="film/poster.jpg"><source src="film/film_h.mp4" type='video/mp4; codecs="hvc1.1.6.L153.B0"'><source src="film/film.mp4" type="video/mp4"></video><button type="button"><u></u><span>직접 둘러보기</span></button></div>
+<div id="film"><video muted playsinline disablepictureinpicture preload="auto" poster="film/poster.jpg"></video><button type="button"><u></u><span>직접 둘러보기</span></button></div>
 <script>
 (() => { // 영상 층: 영상이 나오는 동안 사이트를 준비하고, 끝나거나 누르면 사이트로 넘김
   const F = document.getElementById('film'), v = F.querySelector('video'), b = F.querySelector('button'), PRE = [["js/three.core.min.js","modulepreload","",0],["js/three.module.min.js","modulepreload","",0],["js/core.js","modulepreload","",0],["js/hanok.js","modulepreload","",0],["js/light.js","modulepreload","",0],["js/ground.js","modulepreload","",0],["js/post.js","modulepreload","",0],["js/cam.js","modulepreload","",0],["js/ui.js","modulepreload","",0],["js/places.js","modulepreload","",0],["js/fort.js","modulepreload","",0],["js/palace.js","modulepreload","",0],["js/city.js","modulepreload","",0],["js/wall.js","modulepreload","",0],["js/street.js","modulepreload","",0],["js/green.js","modulepreload","",0],["js/sim.js","modulepreload","",0],["js/life.js","modulepreload","",0],["data/dem.b.json","preload","fetch",0],["data/roads.json","preload","fetch",0],["data/city.json","preload","fetch",0],["data/water.json","preload","fetch",0],["data/fort.json","preload","fetch",0],["data/street.json","preload","fetch",0],["data/trees.b.json","preload","fetch",0],["data/hyeonpan.png","preload","fetch",1],["data/g5.webp","preload","fetch",1],["data/g2.webp","preload","fetch",1],["data/g3.webp","preload","fetch",1],["data/g1.webp","preload","fetch",1],["data/g4.webp","preload","fetch",1]]; let go = null, want = false, fin = false, on = false;
   const load = () => { if (on) return; on = true; for (const [href, rel, as, low] of PRE) { const l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = ''; } if (low) l.fetchPriority = 'low'; document.head.append(l); } const s = document.createElement('script'); s.type = 'module'; s.src = 'js/main.js'; document.body.append(s); };
   const check = () => { if (go && (want || fin)) { const g = go; go = null; g(); } }, skip = () => { want = true; F.classList.add('want'); load(); check(); };
+  // 사이트 파일은 영상이 12초 앞까지 받아진 뒤에 받기 시작함(같이 받으면 느린 인터넷에서 영상이 멈칫거림). 누르면 바로 받음
+  const far = () => { const r = v.buffered; for (let i = 0; i < r.length; i++) if (r.start(i) <= v.currentTime + .2 && r.end(i) > v.currentTime) return r.end(i) >= v.duration - .4 ? 99 : r.end(i) - v.currentTime; return 0; };
+  const T = setInterval(() => { if (on || !F.isConnected) return clearInterval(T); if (!v.paused && far() > 12) load(); }, 200); setTimeout(load, 18000);
   window.HSFILM = { prog: p => b.style.setProperty('--p', p), ready: () => new Promise(r => { go = r; check(); }),
     open: then => requestAnimationFrame(() => requestAnimationFrame(() => { F.classList.add('off'); then(); setTimeout(() => { v.pause(); v.replaceChildren(); v.removeAttribute('src'); v.load(); F.remove(); }, 900); })),
     fail: t => { b.querySelector('span').textContent = t; b.style.pointerEvents = 'none'; F.classList.remove('want'); v.loop = true; if (v.ended) v.play().catch(() => 0); } };
-  v.addEventListener('ended', () => { fin = true; check(); }); v.addEventListener('error', skip); v.lastElementChild.addEventListener('error', skip); v.addEventListener('playing', () => setTimeout(load, 400), { once: true }); setTimeout(load, 2000);
+  v.addEventListener('ended', () => { fin = true; check(); }); v.addEventListener('error', () => { if (v.getAttribute('src')) skip(); });
   F.addEventListener('click', skip); addEventListener('keydown', e => { if (F.isConnected && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); skip(); } });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) skip(); else v.play().catch(skip);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) skip(); else {
+    const go2 = u => { if (!F.isConnected || want) return; v.src = u; v.play().catch(skip); }, H = 'film/film.mp4'; let q = Promise.resolve(H);
+    if (false) try { q = navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.09M.10"', width: 1920, height: 1080, bitrate: 2700000, framerate: 60 } }).then(i => i.supported && i.powerEfficient ? 'film/film_a.mp4' : H, () => H); } catch (e) {} // 더 가벼운 영상은 기기가 힘들이지 않고 풀 수 있을 때만
+    Promise.race([q, new Promise(r => setTimeout(r, 300, H))]).then(go2);
+  }
 })();
 </script>
 </body>
