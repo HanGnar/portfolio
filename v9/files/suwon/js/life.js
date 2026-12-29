@@ -1,5 +1,5 @@
 // 수원화성 디오라마 · 움직이는 것들(차 · 사람 · 신호등 · 가로등 · 깃발 · 열기구 · 새)의 모양과 그리기
-import { THREE, U, H, PAL, M, Geo, MAT, mesh, patch } from './core.js';
+import { THREE, U, H, PAL, M, Geo, MAT, mesh, patch, loadBin } from './core.js';
 
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, min = Math.min, hyp = Math.hypot;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, step3 = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -610,26 +610,41 @@ const glyph = (() => { // 깃발 가운데 글자(令)를 붓 모양으로 그�
   L(.1, [.5, .1], [.34, .28], [.1, .43]); L(.12, [.52, .1], [.68, .27], [.9, .41]); L(.075, [.36, .43], [.64, .43]); L(.085, [.25, .58], [.73, .58], [.71, .76], [.6, .78]); L(.1, [.46, .58], [.46, .93]);
   const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { value: t };
 })();
+const FLT = { value: null }; // 천의 움직임: 바람에 날리는 천을 미리 셈해 둔 20초(data/flag.bin). 가로 = 천의 점 221개의 자리와 면 방향, 세로 = 1초에 24장
+const flagCloth = async () => { // 파일에는 모양 28개와 장마다 섞는 양만 있음 → 풀어서 그림 한 장으로
+  const b = await loadBin('data/flag.bin'), [nx, ny, F, K, fps] = new Int16Array(b, 0, 8), M = nx * ny, N = M * 3, sc = new Float32Array(b, 16, K + 1), q = new Int16Array(b, 20 + 4 * K), out = new Uint16Array(M * 2 * F * 4), P = new Float32Array(N), hf = THREE.DataUtils.toHalfFloat, one = hf(1);
+  for (let f = 0; f < F; f++) {
+    for (let i = 0; i < N; i++) P[i] = q[i] * sc[0];
+    for (let k = 0; k < K; k++) { const c = q[N + N * K + f * K + k] * sc[k + 1], o = N + N * k; for (let i = 0; i < N; i++) P[i] += q[o + i] * c; }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const v = j * nx + i, a = (j * nx + min(nx - 1, i + 1)) * 3, e = (j * nx + max(0, i - 1)) * 3, g = (min(ny - 1, j + 1) * nx + i) * 3, d = (max(0, j - 1) * nx + i) * 3, ux = P[a] - P[e], uy = P[a + 1] - P[e + 1], uz = P[a + 2] - P[e + 2], vx = P[g] - P[d], vy = P[g + 1] - P[d + 1], vz = P[g + 2] - P[d + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = 1 / (hyp(x, y, z) || 1), o = (f * M * 2 + v) * 4, r = o + M * 4;
+      for (let c = 0; c < 3; c++) out[o + c] = hf(P[v * 3 + c]); out[r] = hf(x * l); out[r + 1] = hf(y * l); out[r + 2] = hf(z * l); out[o + 3] = out[r + 3] = one;
+    }
+  }
+  const t = new THREE.DataTexture(out, M * 2, F, THREE.RGBAFormat, THREE.HalfFloatType); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t;
+};
 const FL_V = `
-attribute vec4 aK, iA0; varying vec3 vF; varying vec2 vUv2;
-vec3 cloth( vec2 q, vec3 o ) { // q.x 깃대에서 끝까지 0~1, q.y 아래에서 위로 0~1
-	vec2 w = normalize( uWind.xy + 1e-4 ); float t = uTime * 1.; vec2 at = o.xz; float gust = .72 + .28 * sin( t * .7 - dot( at, w ) * .035 ) + .16 * sin( t * 1.9 + iA0.y * 6.28 ), s = clamp( uWind.z * gust, 0., 2. ), dr = mix( 1.25, .1, smoothstep( .1, 1.05, s ) );
-	float L = 1.28 * q.x, k = 5.2, ph = q.x * k - t * ( 4.2 + 2.4 * s ) + iA0.y * 6.28 + q.y * .7, a = q.x * ( .07 + .1 * min( s, 1.4 ) ), off = a * sin( ph ) + a * .35 * sin( ph * 2.3 + 1.7 + q.y * 2. ), sw = .12 * sin( t * .9 + iA0.y * 9. );
-	vec2 d = normalize( w + vec2( - w.y, w.x ) * sw ), n = vec2( - d.y, d.x ); float hor = L * cos( dr ), ver = L * sin( dr ) * ( .55 + .45 * q.x ) + a * .3 * cos( ph );
-	return vec3( d.x * hor + n.x * off, 2.42 + 1.3 * q.y - ver, d.y * hor + n.y * off );
+attribute vec4 aK, iA0; varying vec3 vF; varying vec2 vUv2; uniform highp sampler2D uFl;
+void flagAt( vec2 q, vec3 o, out vec3 p, out vec3 n ) { // q.x 깃대에서 끝까지 0~1, q.y 아래에서 위로 0~1. 센 바람은 바람길을 따라 차례로 지나가고, 깃발마다 조금씩 다른 때에 움직임
+	vec2 w = normalize( uWind.xy + 1e-4 ); float f = fract( ( uTime - dot( o.xz, w ) / 5.5 + iA0.y * 2.4 ) / 20. ) * 480., k = fract( f ); int a = int( f ) % 480, b = ( a + 1 ) % 480, i = int( q.x * 16. + .5 ) + int( q.y * 12. + .5 ) * 17;
+	vec3 c0 = texelFetch( uFl, ivec2( i, ( a + 479 ) % 480 ), 0 ).xyz, c1 = texelFetch( uFl, ivec2( i, a ), 0 ).xyz, c2 = texelFetch( uFl, ivec2( i, b ), 0 ).xyz, c3 = texelFetch( uFl, ivec2( i, ( a + 2 ) % 480 ), 0 ).xyz; // 앞뒤 네 장을 곡선으로 이어 장이 바뀔 때 꺾이지 않음
+	vec3 P = c1 + .5 * k * ( c2 - c0 + k * ( 2. * c0 - 5. * c1 + 4. * c2 - c3 + k * ( 3. * ( c1 - c2 ) + c3 - c0 ) ) ), N = mix( texelFetch( uFl, ivec2( i + 221, a ), 0 ).xyz, texelFetch( uFl, ivec2( i + 221, b ), 0 ).xyz, k );
+	vec2 d = normalize( w + vec2( - w.y, w.x ) * ( iA0.y - .5 ) * .3 ), c = vec2( - d.y, d.x );
+	p = vec3( d.x * ( P.x + .028 ) + c.x * P.z, 2.42 + P.y, d.y * ( P.x + .028 ) + c.y * P.z ); n = normalize( vec3( d.x * N.x + c.x * N.z, N.y, d.y * N.x + c.y * N.z ) );
 }
 `;
-const FL_M = `if ( aK.x > .5 ) { vec3 o = instanceMatrix[ 3 ].xyz; vec2 q = uv; vec3 p0 = cloth( q, o ); float pr = .028; transformed = p0 + vec3( normalize( uWind.xy + 1e-4 ).x, 0., normalize( uWind.xy + 1e-4 ).y ) * pr; }`;
-const FL_N = `if ( aK.x > .5 ) { vec3 o = instanceMatrix[ 3 ].xyz, p0 = cloth( uv, o ), a = cloth( uv + vec2( .04, 0. ), o ) - p0, b = cloth( uv + vec2( 0., .05 ), o ) - p0; objectNormal = normalize( cross( a, b ) ); }`;
+const FL_M = `if ( aK.x > .5 ) { vec3 fn; flagAt( uv, instanceMatrix[ 3 ].xyz, transformed, fn ); }`;
+const FL_N = `if ( aK.x > .5 ) { vec3 fp; flagAt( uv, instanceMatrix[ 3 ].xyz, fp, objectNormal ); }`;
 const flagC = a => `vec3[5](${a.map(c => vec(rgb(c).map(v => { v /= 255; return v * (v * (v * .305306011 + .682171111) + .012522878); }))).join()})`;
 const FL_CUT = `float cutF( vec2 q ) { float z = abs( fract( q.y * 6.5 ) - .5 ) * 2., y = abs( fract( q.x * 6. + .25 ) - .5 ) * 2.; return min( 1. - q.x - z * .085, min( q.y, 1. - q.y ) + .0 - y * .062 * smoothstep( .02, .2, q.x ) ); }`;
-const flagMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { key: 'flag', uniforms: { uGl: glyph }, defines: { USE_UV: '', NO_SNOW: 1 }, vHead: FL_V, vNormal: FL_N, vMove: FL_M, vTail: 'vF = vec3( aK.x, iA0.x, 0. ); vUv2 = uv;', fHead: 'varying vec3 vF; varying vec2 vUv2; uniform sampler2D uGl;' + FL_CUT, fBase: 'diffuseColor.rgb *= lin( vColor.rgb );', fColor: `
+const flagMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { key: 'flag', uniforms: { uGl: glyph, uFl: FLT }, defines: { USE_UV: '', NO_SNOW: 1 }, vHead: FL_V, vNormal: FL_N, vMove: FL_M, vTail: 'vF = vec3( aK.x, iA0.x, 0. ); vUv2 = uv;', fHead: 'varying vec3 vF; varying vec2 vUv2; uniform sampler2D uGl;' + FL_CUT, fBase: 'diffuseColor.rgb *= lin( vColor.rgb );', fColor: `
 	floodAmt = .45; if ( vF.x > .5 ) { vec2 q = vUv2; float cf = cutF( q ); if ( cf < 0. ) discard; int i = int( vF.y + .5 ); vec3 C[5] = ${flagC(FLAG)}, E[5] = ${flagC(EDGE)}; float e = fwidth( cf ) + .004, b = smoothstep( .115 - e, .115 + e, cf ); vec3 c = mix( E[ i ], C[ i ], b );
 	float g = texture2D( uGl, vec2( ( q.x - .5 ) * 1.55 + .5, ( q.y - .5 ) * 1.55 + .5 ) ).r * step( abs( q.x - .5 ), .32 ) * step( abs( q.y - .5 ), .32 ); c = mix( c, i == 1 || i == 4 ? vec3( .035 ) : vec3( .82, .78, .68 ), g * .9 ); c *= .93 + .12 * texture2D( uNoise, q * vec2( 3., 9. ) ).b; diffuseColor.rgb = c; }`, fEmit: 'if ( vF.x > .5 ) totalEmissiveRadiance += diffuseColor.rgb * uSunCol * .16 * max( 0., - dot( wN, uSunDir ) );' });
-const flagDepth = depthOf('flag', FL_V, FL_M); flagDepth.onBeforeCompile = (f => s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ;').replace(/}\s*$/, 'vQ = aK.x > .5 ? uv : vec2( - 1. ); vF = vec3( 0. ); vUv2 = uv; }'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ;' + FL_CUT).replace('#include <map_fragment>', 'if ( vQ.x >= 0. && cutF( vQ ) < 0. ) discard;\n#include <map_fragment>'); })(flagDepth.onBeforeCompile);
+const flagDepth = depthOf('flag', FL_V, FL_M, { uFl: FLT }); flagDepth.onBeforeCompile = (f => s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ;').replace(/}\s*$/, 'vQ = aK.x > .5 ? uv : vec2( - 1. ); vF = vec3( 0. ); vUv2 = uv; }'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ;' + FL_CUT).replace('#include <map_fragment>', 'if ( vQ.x >= 0. && cutF( vQ ) < 0. ) discard;\n#include <map_fragment>'); })(flagDepth.onBeforeCompile);
 flagDepth.defines = { ...(flagDepth.defines || {}), USE_UV: '' };
 function flagGeo(lod) {
-  const g = new Mold(), nx = lod ? 4 : 12, ny = lod ? 1 : 5, P = { c: POLE };
+  const g = new Mold(), nx = [16, 8, 4][lod], ny = [12, 4, 2][lod], P = { c: POLE }; // 천의 점 17 × 13개에 맞게 나눔
   g.at(0, 0, 0, m => m.lathe(lod ? [[.04, 0], [.026, 4.0]] : [[.062, 0, { c: '#5b5f63' }], [.062, .22, { c: '#5b5f63' }], [.043, .24], [.03, 3.92]], lod ? 3 : 7, P));
   if (!lod) { g.at(0, 3.9, 0, m => m.lathe([[.02, 0], [.055, .05], [.05, .1], [.018, .13], [.045, .2], [.001, .42]], 6, { c: '#c79a45' })); g.at(0, 3.74, 0, m => m.lathe([[.02, 0], [.075, .015], [.05, .12], [.02, .16]], 6, { c: '#a83e33' })); g.rod([-.02, 3.72, 0], [.02, 3.72, 0], .012, 4, P); }
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = i / nx, b = (i + 1) / nx, c = j / ny, d = (j + 1) / ny, uv = [[a, c], [b, c], [b, d], [a, d]]; g.face(uv.map(q => [q[0] * 1.28, 2.42 + q[1] * 1.3, 0]), { k: 1, c: '#ffffff', sm: 2 }, uv); }
@@ -895,7 +910,7 @@ function targetGeo() { // 국궁 과녁: 흰 바탕에 검은 띠와 붉은 동�
 }
 
 // ───────── 만들기 ─────────
-export async function buildLife(ctx = {}, sim = null, fort = null) {
+export async function buildLife(ctx = {}, sim = null, fort = null) { const flagJob = FLT.value ? 0 : flagCloth().then(t => { FLT.value = t; }).catch(e => console.warn('깃발', e));
   const group = new THREE.Group(); group.name = 'life';
   const demo = !sim, Q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   const ox = +(Q.get('x') || 0), oz = +(Q.get('z') || 0);
@@ -1015,7 +1030,7 @@ export async function buildLife(ctx = {}, sim = null, fort = null) {
     for (const s of PS) s.end(); for (const q of PRS) q[1].end(); LT.end();
   }
   // 깃발
-  const FG = fort?.flags?.slice() || (demo ? Array.from({ length: 10 }, (_, i) => [ox - 30 + i * 3, G(ox - 30 + i * 3, oz + 22), oz + 22, 0, i % 5]) : []), FS = new Swarm(group, [{ geo: flagGeo(0), mat: flagMat, depth: flagDepth, cast: true, px: 14 }, { geo: flagGeo(1), mat: flagMat, px: P3 }, { geo: flagGeo(2), mat: flagMat, px: 0 }], FG.length + 8, 1);
+  await flagJob; const FG = fort?.flags?.slice() || (demo ? Array.from({ length: 10 }, (_, i) => [ox - 30 + i * 3, G(ox - 30 + i * 3, oz + 22), oz + 22, 0, i % 5]) : []), FS = new Swarm(group, [{ geo: flagGeo(0), mat: flagMat, depth: flagDepth, cast: true, px: 14 }, { geo: flagGeo(1), mat: flagMat, px: P3 }, { geo: flagGeo(2), mat: flagMat, px: 0 }], FG.length + 8, 1);
   function flags() { FS.begin(); FG.forEach((f, i) => { const px = seen(f[0], f[1] + 2, f[2], 9), h = f[5] === 1 ? 1 - oldK(f[0], f[2]) : f[5] === 2 ? oldK(f[0], f[2]) : 1; if (!px || h < .02) return; const l = FS.pick(px); if (!l) return; const n = l.n++; setM(l.M, n * 16, f[0], f[1], f[2], 0); sink(l.M, n * 16, h); /* 여섯째 값 1 = 지금만, 2 = 1796년만 */ l.a[0][n * 4] = f[4] % 5; l.a[0][n * 4 + 1] = h1(i, 11); }); FS.end(); }
   // 화성어차: 자리 넷(견인차 + 객차 셋)과 앉은 손님
   const TR = sim.trolley || [], TS = [engineGeo, wagonGeo].map((f, i) => { const g = f(); return new Swarm(group, [{ geo: g, mat: vehMat, cast: true, px: P2 }, { geo: thin(g), mat: vehMat, px: 3.4 }, { geo: trolleyFar(i), mat: vehMat, px: 0 }], 4, 2); }), tRoll = [0, 0, 0, 0], tMat = [0, 1, 2, 3].map(() => new Float32Array(16)), SEAT = [], tRy = [0, 0];
