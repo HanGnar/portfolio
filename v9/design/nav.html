@@ -7836,7 +7836,7 @@ ChatGPT(리서치 · 아이디어 정리) · Claude(바이브 코딩 · 논리 �
       P.map(function (p) { return '<li><button type="button" data-open="' + p.id + '">' + esc(p.name) + '</button></li>'; }).join('') + '</ul></details></li>';
     h += '<li class="mi"><button class="mrow" type="button" data-scroll="about"><span class="no">' + pad() + '</span><span>헝그리한정민</span></button></li>';
     h += '<li class="mi"><button class="mrow" type="button" data-scroll="contact"><span class="no">' + pad() + '</span><span>연락하기</span></button></li>';   /* 12-02 사용자 "여기서 연락 연락하기로 바꿔주고 클릭하면 해당 페이지로 이동시켜줘"(HPP4): 전엔 누를 수 없는 줄 → 헝그리한정민 줄과 같은 길(data-scroll)로 연락 구역 */
-    h += '<li class="mi"><a class="mrow" href="/stats/" target="_blank" rel="noopener"><span class="no">' + pad() + '</span><span>방문기록</span></a></li>';   /* 12-09 HG-STATSLINK 사용자 "설정창에 방문기록 링크": 비밀번호 화면(/stats/)을 새 탭으로 */
+    h += '<li class="mi"><a class="mrow" href="https://hungry-hanjungmin.vercel.app/stats/" target="_blank" rel="noopener"><span class="no">' + pad() + '</span><span>방문기록</span></a></li>';   /* 12-09 HG-STATSLINK 사용자 "설정창에 방문기록 링크": 비밀번호 화면(/stats/)을 새 탭으로 · 12-29 주소를 통째로 적음(/stats/만 적으면 GitHub 주소로 연 사이트에서 404) */
     $('#side-pj').innerHTML = h;
     var mis = Array.prototype.slice.call(document.querySelectorAll('#side .mi')); mis.forEach(function (el, i) { el.style.setProperty('--i', i); el.style.setProperty('--n', mis.length); });
   })();
