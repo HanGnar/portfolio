@@ -156,7 +156,7 @@ export async function buildGreen({ THREE: _, PAL }, city, fort) {
     for (let i = 0; i < 6; i++) { const r = i >> 1, g = i & 1 ? -1 : 1, x = e[3] + g * e[r], y = e[7] + g * e[4 + r], z = e[11] + g * e[8 + r], w = e[15] + g * e[12 + r], l = Math.hypot(x, y, z); pl[i * 4] = x / l; pl[i * 4 + 1] = y / l; pl[i * 4 + 2] = z / l; pl[i * 4 + 3] = w / l; }
     for (const b of B) b.n = 0;
     if (!wide) {
-      const d = cam.now.d, sh = d < 1060, sr = (window.app?.light?.r || d * .67) + 3, T = cam.target; Up.set(0, 1, 0); if (Math.abs(D.y) > .99) Up.set(1, 0, 0); Lx.copy(Up).cross(D).normalize(); Ly.copy(D).cross(Lx);
+      const d = cam.now.d, sh = d < 1060, sr = (window.app?.light?.r || d * .67) * 1.07 + 3, T = cam.target; Up.set(0, 1, 0); if (Math.abs(D.y) > .99) Up.set(1, 0, 0); Lx.copy(Up).cross(D).normalize(); Ly.copy(D).cross(Lx);
       for (const q of cells) {
         let v = 2; for (let i = 0; i < 24; i += 4) { const s = pl[i] * q.x + pl[i + 1] * q.y + pl[i + 2] * q.z + pl[i + 3]; if (s < -q.r) { v = 0; break; } if (s < q.r) v = 1; }
         const rx = q.x - T.x, ry = q.y - T.y, rz = q.z - T.z, si = sh && Math.abs(rx * Lx.x + ry * Lx.y + rz * Lx.z) < sr + q.r && Math.abs(rx * Ly.x + ry * Ly.y + rz * Ly.z) < sr + q.r; if (!v && !si) continue;

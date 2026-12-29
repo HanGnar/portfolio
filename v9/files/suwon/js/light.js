@@ -11,10 +11,10 @@ const K = [
   [-16, '#9db6ee', 1.05, '#4766a8', 1.42, '#2b3048', '#0a1430', '#2b3c6c', '#0a0f20'],
   [-7, '#98aae2', .8, '#5470b0', 1.42, '#33344a', '#1a2c5e', '#776d98', '#171f40'],
   [-1.5, '#e8a290', .75, '#8488b6', 1.4, '#544c5a', '#56669a', '#efb39c', '#7b6d84'],
-  [3, '#ffb888', 2.5, '#a9b0d6', 1.42, '#867060', '#93a3c6', '#ffd8b4', '#e0c4b2'],
-  [10, '#ffd9ae', 3.7, '#b9c9e6', 1.36, '#a48e74', '#aec4dc', '#fbe9d2', '#efdfcc'],
-  [22, '#ffe7c6', 4.45, '#b8d0f0', 1.3, '#b1a288', '#93c3ea', '#eef0ec', '#efe9dd'],
-  [50, '#fff0d9', 4.65, '#b9d3f4', 1.36, '#b5a990', '#8ec2ec', '#ebf1f1', '#f1ede4']
+  [3, '#ffb888', 2.5, '#adb2d2', 1.44, '#867060', '#93a3c6', '#ffd8b4', '#e0c4b2'],
+  [10, '#ffd9ae', 3.7, '#c2cce0', 1.4, '#a48e74', '#aec4dc', '#fbe9d2', '#efdfcc'],
+  [22, '#ffe7c6', 4.45, '#c6d3e6', 1.36, '#b1a288', '#93c3ea', '#eef0ec', '#efe9dd'],
+  [50, '#fff0d9', 4.65, '#c8d6ea', 1.41, '#b5a990', '#8ec2ec', '#ebf1f1', '#f1ede4']
 ].map(k => ({ el: k[0], sun: C(k[1]), si: k[2], sky: C(k[3]), ki: k[4], gnd: C(k[5]), top: C(k[6]), hor: C(k[7]), bot: C(k[8]) }));
 const TINT = [ // 계절마다 살짝 다른 공기
   { sun: C('#fffaf3'), sky: C('#f6f7ff'), si: 1 }, { sun: C('#fffbf2'), sky: C('#f1f9ff'), si: 1.04 }, { sun: C('#fff3e2'), sky: C('#fcf7f2'), si: 1.02 }, { sun: C('#f5f6ff'), sky: C('#eaf2ff'), si: .9 }
@@ -50,7 +50,7 @@ export function buildLight(scene, SN = 4096) { // SN = 그림자 그림 한 변�
       }`
   }));
   sky.frustumCulled = false; sky.renderOrder = 90; scene.add(sky);
-  let lastDir = new THREE.Vector3(), farAge = 9;
+  let lastDir = new THREE.Vector3(), farAge = 9, drawn = -9; const at = new THREE.Vector3(1e9, 0, 0); // drawn · at 가까운 그림자를 마지막으로 그린 장면과 그때 보던 곳
   const T = new THREE.Vector3(), dir = new THREE.Vector3();
   const api = {
     K, TINT, C, near, far, hemi, sky, state: { season: 0, hour: 15.5 },
@@ -82,8 +82,9 @@ export function buildLight(scene, SN = 4096) { // SN = 그림자 그림 한 변�
       const place = (l, x, y, z, D) => { l.target.position.set(x, y, z); l.position.set(x, y, z).addScaledVector(U.sunDir.value, D); l.target.updateMatrixWorld(); l.updateMatrixWorld(); };
       const mix = sm(640, 980, dist), wide = mix >= 1; U.shN.value = mix + sm(1900, 1901, dist); // 멀어지면 전체 그림자로 서서히 넘어감. 해의 방향은 늘 같음
       near.position.copy(near.target.position).addScaledVector(U.sunDir.value, 1800); near.updateMatrixWorld(); // 그림자를 새로 그리지 않는 장면에서도 햇빛의 방향은 늘 지금 해를 따름
-      if (!wide && (dist < 130 || frame % 2 === 0) || !api.r) { // 조금 멀리서는 두 장에 한 번만 다시 그림(자리 · 폭 · 그림을 늘 같이 바꾸므로 어긋나지 않음)
-        const need = Math.min(1150, Math.max(46, dist * .56)); if (!api.r || need > api.r || need < api.r / 1.42) api.r = need * 1.19; const r = api.r, q = 2 * r / SN * 4; // 확대하는 동안 그림자 칸이 계속 바뀌면 가장자리가 떨리므로 2할씩 띄엄띄엄 바꿈
+      const need = Math.min(1150, Math.max(46, dist * .56)), calm = dist > 400 && farAge <= 0 && api.r && need <= api.r && need >= api.r / 1.42 && at.distanceTo(target) < api.r * .06; if (dist <= 400) at.set(1e9, 0, 0);
+      if (!wide && (calm ? frame - drawn > 5 : dist < 130 || frame % 2 === 0) || !api.r) { // 조금 멀리서는 두 장에 한 번, 더 멀리서는 움직이는 것이 그림자를 만들지 않으므로 보는 곳이 옮겨 가지 않는 동안 여섯 장에 한 번만 다시 그림(자리 · 폭 · 그림을 늘 같이 바꾸므로 어긋나지 않음)
+        drawn = frame; at.copy(target); if (!api.r || need > api.r || need < api.r / 1.42) api.r = need * 1.19; const r = api.r, q = 2 * r / SN * 4; // 확대하는 동안 그림자 칸이 계속 바뀌면 가장자리가 떨리므로 2할씩 띄엄띄엄 바꿈
         // 그림자 격자가 떨리지 않게 빛 방향 기준으로 칸 맞춤
         const up = Math.abs(U.sunDir.value.y) > .99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), X = up.clone().cross(U.sunDir.value).normalize(), Y = U.sunDir.value.clone().cross(X);
         T.copy(target); const a = T.dot(X), b = T.dot(Y); T.addScaledVector(X, Math.round(a / q) * q - a).addScaledVector(Y, Math.round(b / q) * q - b); place(near, T.x, T.y, T.z, 1800);

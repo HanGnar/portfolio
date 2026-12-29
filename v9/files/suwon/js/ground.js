@@ -5,7 +5,7 @@ export const GU = { // 계절에 따라 바뀌는 땅 색
   g1: { value: null }, g2: { value: null }, g3: { value: null }, g4: { value: null }, g5: { value: null }, o1: { value: null }, o2: { value: null },
   uGa: U.lawnA, uGb: U.lawnB, uWd: { value: C('#7d8a52') }, uSim: { value: 0 }
 };
-const SEASON = { uGa: ['#abba78', '#93aa6c', '#c4b078', '#c3b68f'], uGb: ['#8ea267', '#76935a', '#a7945c', '#a99c78'], uWd: ['#848c5a', '#627a44', '#a08257', '#8d8268'] };
+const SEASON = { uGa: ['#a5b57c', '#8fa56d', '#c1ad79', '#c0b492'], uGb: ['#879c69', '#718d5a', '#a3915e', '#a69a7a'], uWd: ['#848c5a', '#627a44', '#a08257', '#8d8268'] };
 const SC = Object.fromEntries(Object.entries(SEASON).map(([k, v]) => [k, v.map(C)]));
 export function groundSeason(w) { for (const k in SC) { const c = GU[k].value.setRGB(0, 0, 0); SC[k].forEach((q, i) => { c.r += q.r * w[i]; c.g += q.g * w[i]; c.b += q.b * w[i]; }); } }
 
@@ -25,26 +25,27 @@ const GROUND = `
 	#endif
 	float n5 = .5, n6 = .5; vec2 bp = vec2( 0. ); if ( near > 0. ) { vec4 q1 = texture2D( uNoise, p / 5.3 ), q2 = texture2D( uNoise, mat2( .8, .6, -.6, .8 ) * p / 1.31 ); n5 = q1.b; n6 = q2.b; bp = ( vec2( q1.b, q2.b ) - .5 ) * near; } // 가까이서 보이는 알갱이와 요철
 	vec2 nw = nzw( p ); float n1 = texture2D( uNoise, p / 140. + nw * .2 ).r, n2 = nz2( p, nw, f ), n3 = .5, n4 = .5; if ( near > 0. ) { n3 = texture2D( uNoise, p / 2.7 ).b; n4 = texture2D( uNoise, p * 1.7 ).g; }
+	float al = A( a.g ), dl = D( a.g ), rd = A( a.r ), dr = D( a.r ), sw = A( a.b ), pz = A( b.g ), hard = max( max( rd, al ), max( sw, pz ) ), pk = A( o.g ); bool open = max( hard, pk ) < .998; // 덮이지 않은 땅
 	// 집 사이 마당
 	vec3 c = lin( mix( vec3( .715, .695, .645 ), vec3( .765, .735, .67 ), smoothstep( .35, .65, n1 ) ) ) * ( .9 + .2 * n2 ) * mix( 1., .93 + .14 * n3, near );
+	if ( open ) { vec2 yq = p / 9.5 + nw * .7, yi = floor( yq ), yf = abs( fract( yq ) - .5 ); float yk = 1. - smoothstep( .25, 1.2, f ); c *= 1. + ( h21( yi ) - .5 ) * .2 * yk; c *= 1. - .16 * ( 1. - smoothstep( .012, .02 + f * .12, .5 - max( yf.x, yf.y ) ) ) * near; if ( near > 0. ) c *= 1. - .13 * near * smoothstep( .54, .7, textureLod( uNoise, p / 8.7 + .6, max( 0., log2( f * 29.4 ) ) ).b ); } // 터마다 다른 톤 · 시멘트 이음 · 때
 	c = mix( c, uGb * 1.02, smoothstep( .6, .68, n2 ) * smoothstep( .45, .6, n1 ) * .55 );
-	c = mix( c, lin( vec3( .79, .755, .685 ) ) * ( .94 + .12 * n2 ), A( o.b ) );
+	{ vec2 lf = abs( fract( p / 4.6 ) - .5 ); c = mix( c, lin( vec3( .765, .735, .675 ) ) * ( .92 + .16 * n2 ) * ( 1. - .1 * near * ( 1. - smoothstep( .012, .022 + f * .25, .5 - max( lf.x, lf.y ) ) ) ), A( o.b ) ); }
 	float ty = A( b.b ); c = mix( c, lin( vec3( .85, .785, .675 ) ) * ( .9 + .2 * n2 ) * mix( 1., .86 + .2 * n5 + .1 * n4, near ), ty );
 	float ej = ( n5 - .5 ) * .5 + ( n6 - .5 ) * .34, gr = An( e.r, ej * near ), wd = A( e.g );
-	float ok = oldK( p ); vec3 lw = c; if ( gr > .002 || ok > .002 ) { lw = lawn0( p, nw, f ); c = mix( c, lw, gr ); }
+	float ok = oldK( p ); vec3 lw = c; if ( gr > .002 && open || ok > .002 ) { lw = lawn0( p, nw, f ); c = mix( c, lw, gr ); }
 	c = mix( c, uWd * ( .78 + .44 * n2 ) * mix( 1., .8 + .4 * n3, near ), smoothstep( -1.2, 1.2, D( e.g ) + ( n3 - .5 ) * 2.4 ) );
-	c = mix( c, lin( vec3( .62, .625, .62 ) ) * ( .94 + .1 * n2 ), A( o.g ) );
+	if ( pk > .002 ) c = mix( c, lin( vec3( .555, .56, .565 ) ) * ( .88 + .22 * n2 ) * mix( 1., .92 + .16 * n5, near ) * ( 1. - .1 * smoothstep( .5, .66, textureLod( uNoise, p / 29. + .1, max( 0., log2( f * 8.8 ) ) ).b ) ), pk );
 	// 광장 · 보행로
-	float pz = A( b.g ); if ( pz > .002 ) { vec2 t = p / 3.; vec2 g = abs( fract( t ) - .5 ); float j = 1. - smoothstep( .0, .03 + f * .4, .5 - max( g.x, g.y ) ); vec2 s = p / .75, sg = abs( fract( s ) - .5 ); float js = 1. - smoothstep( .0, .05 + f * 1.4, .5 - max( sg.x, sg.y ) );
+	if ( pz > .002 ) { vec2 t = p / 3.; vec2 g = abs( fract( t ) - .5 ); float j = 1. - smoothstep( .0, .03 + f * .4, .5 - max( g.x, g.y ) ); vec2 s = p / .75, sg = abs( fract( s ) - .5 ); float js = 1. - smoothstep( .0, .05 + f * 1.4, .5 - max( sg.x, sg.y ) );
 		vec3 z = lin( vec3( .85, .825, .775 ) ) * ( .9 + .16 * h21( floor( t ) ) * ( 1. - smoothstep( .3, 1.4, f ) ) + .06 * n2 + ( .1 * h21( floor( s ) + 7. ) + .1 * ( n5 - .5 ) ) * near ); z *= 1. - .2 * j * ( 1. - smoothstep( .2, .9, f ) ) - .12 * js * near; c = mix( c, z, pz ); }
-	float sw = A( a.b ); if ( sw > .002 ) { float r = floor( p.y / .42 ); vec2 s = vec2( p.x / .84 + .5 * mod( r, 2. ), p.y / .42 ), sg = abs( fract( s ) - .5 ); float js = 1. - smoothstep( 0., .06 + f * 2., .5 - max( sg.x * 1., sg.y ) );
+	if ( sw > .002 ) { float r = floor( p.y / .42 ); vec2 s = vec2( p.x / .84 + .5 * mod( r, 2. ), p.y / .42 ), sg = abs( fract( s ) - .5 ); float js = 1. - smoothstep( 0., .06 + f * 2., .5 - max( sg.x * 1., sg.y ) );
 		vec3 z = lin( mix( vec3( .765, .735, .69 ), vec3( .83, .785, .73 ), h21( floor( s ) ) * near + .5 * ( 1. - near ) ) ) * ( .9 + .18 * n2 ) * mix( 1., .92 + .16 * n5, near ); z *= 1. - .22 * js * near; c = mix( c, z, sw ); }
 	float pt = An( b.r, ej * near * .8 ); c = mix( c, mix( lin( vec3( .83, .765, .645 ) ), lin( vec3( .765, .7, .585 ) ), smoothstep( .42, .66, n2 + ( n5 - .5 ) * .3 ) * .6 ) * ( .92 + .16 * n2 ) * mix( 1., .82 + .24 * n5 + .14 * n4, near ), pt ); // 흙길: 다져진 자리와 모래
 	// 골목 · 큰 길
-	float al = A( a.g ), dl = D( a.g ); if ( al > .002 ) { vec3 z = lin( mix( vec3( .66, .648, .625 ), vec3( .73, .71, .675 ), smoothstep( .4, .6, n1 ) ) ) * ( .9 + .2 * n2 ) * mix( 1., .9 + .12 * n5 + .1 * n4, near ); z *= 1. - .2 * smoothstep( .5, .08, dl ); { float pc = h21( floor( p / 6.3 + nw * .4 ) ); vec2 pq = abs( fract( p / 6.3 + nw * .4 ) - .5 ); z *= mix( 1., pc > .5 ? .9 : 1.05, step( .72, abs( pc * 2. - 1. ) ) * step( max( pq.x, pq.y * 1.4 ), .36 ) * ( 1. - smoothstep( .15, .9, f ) ) ); } /* 덧씌운 자리 */ c = mix( c, z, al ); }
-	float rd = A( a.r ), dr = D( a.r ); if ( rd > .002 ) { vec3 z = lin( vec3( .512, .516, .524 ) ) * ( .88 + .24 * n2 ) * mix( 1., .9 + .1 * n5 + .12 * n4, near ); float pn = texture2D( uNoise, p / 47. + 3. ).b; z *= 1. - .12 * smoothstep( .46, .62, pn ) + .1 * smoothstep( .44, .3, pn ); { float a1 = abs( texture2D( uNoise, p / 37. + .2 ).r - .5 ), nk = 1. - smoothstep( .03, .16, f ); z *= 1. - .34 * nk * ( 1. - smoothstep( .0012, .005, a1 ) ) * smoothstep( .5, .6, pn ); } z = mix( z, lin( vec3( .66, .65, .63 ) ) * ( .92 + .16 * n5 ), smoothstep( .46, .4, dr ) * smoothstep( .1, .16, f < .5 ? .2 : 0. ) ); z *= 1. - .25 * smoothstep( .05, .0, abs( dr - .44 ) ) * near; /* 아스팔트: 얼룩 · 잔금 · 길가 물홈 */ c = mix( c, z, rd ); }
+	if ( al > .002 && rd < .998 ) { vec3 z = lin( mix( vec3( .575, .575, .572 ), vec3( .69, .675, .645 ), smoothstep( .47, .53, n1 + ( n2 - .5 ) * .05 ) ) ) * ( .9 + .2 * n2 ) * mix( 1., .9 + .12 * n5 + .1 * n4, near ); z *= 1. - .1 * smoothstep( 1.3, .5, dl ); { float pc = h21( floor( p / 6.3 + nw * .4 ) ); vec2 pq = abs( fract( p / 6.3 + nw * .4 ) - .5 ); z *= mix( 1., pc > .5 ? .9 : 1.05, step( .72, abs( pc * 2. - 1. ) ) * step( max( pq.x, pq.y * 1.4 ), .36 ) * ( 1. - smoothstep( .15, .9, f ) ) ); } /* 덧씌운 자리 */ { float gt = smoothstep( .52, .46, dl ), gk = 1. - smoothstep( .12, .7, f ), gj = 1. - smoothstep( .0, .03 + f * .6, abs( fract( ( p.x + p.y ) / 1.6 ) - .5 ) * 1.6 ); vec3 gz = lin( vec3( .755, .74, .7 ) ) * ( .9 + .18 * n5 ) * ( 1. - .28 * gj * near ); z = mix( z, gz, gt * mix( .35, .9, gk ) ); z *= 1. - .34 * gk * ( 1. - smoothstep( .0, .05 + f * .5, abs( dl - .5 ) ) ); } /* 양옆 배수로 */ c = mix( c, z, al ); }
+	if ( rd > .002 ) { vec3 z = lin( vec3( .512, .516, .524 ) ) * ( .88 + .24 * n2 ) * mix( 1., .9 + .1 * n5 + .12 * n4, near ); float pn = texture2D( uNoise, p / 47. + 3. ).b; z *= 1. - .12 * smoothstep( .46, .62, pn ) + .1 * smoothstep( .44, .3, pn ); { float a1 = abs( texture2D( uNoise, p / 37. + .2 ).r - .5 ), nk = 1. - smoothstep( .03, .16, f ); z *= 1. - .34 * nk * ( 1. - smoothstep( .0012, .005, a1 ) ) * smoothstep( .5, .6, pn ); } z = mix( z, lin( vec3( .66, .65, .63 ) ) * ( .92 + .16 * n5 ), smoothstep( .46, .4, dr ) * smoothstep( .1, .16, f < .5 ? .2 : 0. ) ); z *= 1. - .25 * smoothstep( .05, .0, abs( dr - .44 ) ) * near; /* 아스팔트: 얼룩 · 잔금 · 길가 물홈 */ c = mix( c, z, rd ); }
 	float curb = smoothstep( -.34, -.28, dr ) * ( 1. - smoothstep( -.05, .02, dr ) ) * max( sw, .0 ); c = mix( c, lin( vec3( .86, .85, .815 ) ) * mix( 1., .78 + .22 * step( .03, abs( fract( ( p.x + p.y ) / 1.1 ) - .5 ) ), near ), curb * .92 ); c *= 1. - .3 * smoothstep( .3, .02, dr ) * rd * max( .4, near );
-	float hard = max( max( rd, al ), max( sw, pz ) );
 	c *= mix( .5, 1., pow( o.r, .9 ) ); { float sf = max( gr, wd ) * ( 1. - hard ); vec2 g = bp * mix( .22, .85, sf ) + ( vec2( n2, n1 ) - .5 ) * .25 * sf; g.x -= curb * 0.; wN = normalize( wN + vec3( g.x, 0., g.y ) ); normal = normalize( ( viewMatrix * vec4( wN, 0. ) ).xyz ); hjGloss = rd * .25; hjRough = .62; }
 	snowAmt *= mix( 1., .14 + .5 * smoothstep( .55, .7, n2 ), max( rd, max( al * .85, max( sw, pt ) * .8 ) ) );
 	if ( ok > .002 ) { // 1796년: 풀밭 · 논밭 · 집터 · 흙길
@@ -204,7 +205,7 @@ export function buildMarks(R) {
   const m = new THREE.Mesh(g.build(), MARK); m.receiveShadow = true; m.renderOrder = 61; m.name = 'marks';
   return m;
 }
-const MARK = patch(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, transparent: true, depthWrite: false }), { key: 'mark', fBase: 'diffuseColor.rgb *= lin( vColor.rgb );', fColor: 'float wr = texture2D( uNoise, vWP.xz / 1.9 ).b; diffuseColor.rgb *= .86 + .14 * wr; diffuseColor.a = ( .9 - .25 * smoothstep( .55, .8, wr ) ) * ( 1. - .8 * uSnow ) * ( 1. - oldK( vWP.xz ) ); snowAmt = 0.;' });
+export const MARK = patch(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, transparent: true, depthWrite: false }), { key: 'mark', fBase: 'diffuseColor.rgb *= lin( vColor.rgb );', fColor: 'float wr = texture2D( uNoise, vWP.xz / 1.9 ).b; diffuseColor.rgb *= .86 + .14 * wr; diffuseColor.a = ( .9 - .25 * smoothstep( .55, .8, wr ) ) * ( 1. - .8 * uSnow ) * ( 1. - oldK( vWP.xz ) ); snowAmt = 0.;' });
 
 // ───────── 밤에 바닥과 벽 아래에 퍼지는 불빛: R 가로등, G 성벽 조명, B 가게 앞 ─────────
 export function buildLampMap(city, fort, alley, pal = []) {

@@ -81,23 +81,25 @@ export function H(x, z) {
 // ───────── 그림자: 가까운 곳은 촘촘한 그림자, 먼 곳은 전체 그림자 ─────────
 // 방향빛 0번 = 해(가까운 그림자), 1번 = 빛 없이 그림자만 주는 전체용. 닿은 곳은 또렷하고 가린 물건이 멀수록 가장자리가 흐려짐
 // 읽는 자리를 배열로 두면 그래픽 장치가 점마다 배열을 새로 만들어 느려지므로, 자리마다 한 줄씩 풀어 씀
-const TAPS = (L, f) => L.map(([x, y]) => f(`R * vec2( ${x.toFixed(4)}, ${y.toFixed(4)} )`)).join(' '), HB = [ [ 0.0036, 0.0092 ], [ -0.0568, 0.0935 ], [ -0.2761, 0.03 ], [ -0.3557, -0.3725 ], [ -0.5555, 0.4444 ], [ 0.52, 0.7812 ], [ -0.0317, -0.0157 ], [ 0.0658, -0.0192 ], [ -0.0307, -0.1548 ], [ 0.1725, 0.1266 ], [ 0.2305, -0.2623 ], [ 0.0089, 0.4282 ], [ 0.608, 0.0407 ], [ 0.1263, -0.8113 ] ], HP = [ [ 0.2041, 0 ], [ -0.2607, 0.2388 ], [ 0.0399, -0.4547 ], [ 0.3286, 0.4286 ], [ -0.603, -0.1067 ], [ 0.5712, -0.3634 ], [ -0.191, 0.7108 ], [ -0.3644, -0.7016 ], [ 0.7906, 0.2887 ], [ -0.8224, 0.3395 ], [ 0.3964, -0.8472 ], [ 0.293, 0.9341 ] ], HF = [ [ 0.2887, 0 ], [ -0.3687, 0.3378 ], [ 0.0564, -0.643 ], [ 0.4647, 0.6061 ], [ -0.8528, -0.1509 ], [ 0.8078, -0.5139 ] ];
+const TAPS = (L, f) => L.map(([x, y]) => f(`R * vec2( ${x.toFixed(4)}, ${y.toFixed(4)} )`)).join(' '), HB = [ [ 0.0036, 0.0092 ], [ -0.0568, 0.0935 ], [ -0.2761, 0.03 ], [ -0.3557, -0.3725 ], [ -0.5555, 0.4444 ], [ 0.52, 0.7812 ], [ -0.0317, -0.0157 ], [ 0.0658, -0.0192 ], [ -0.0307, -0.1548 ], [ 0.1725, 0.1266 ], [ 0.2305, -0.2623 ], [ 0.0089, 0.4282 ], [ 0.608, 0.0407 ], [ 0.1263, -0.8113 ] ], HP = [ [0.25, 0.0], [-0.3193, 0.2925], [0.0489, -0.5569], [0.4024, 0.5249], [-0.7385, -0.1306], [0.6996, -0.445], [-0.234, 0.8705], [-0.4463, -0.8593] ], HF = [ [ 0.2887, 0 ], [ -0.3687, 0.3378 ], [ 0.0564, -0.643 ], [ 0.4647, 0.6061 ], [ -0.8528, -0.1509 ], [ 0.8078, -0.5139 ] ];
 THREE.ShaderChunk.shadowmap_pars_fragment += `
 #if defined( HJ ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
 uniform sampler2D uShZ; uniform float uShN; uniform vec4 uShK; // 1/칸 수, 그림자 폭(m), 깊이 범위(m), 해의 번짐
 vec2 hjPlane( vec3 c, float lim ) { vec3 a = dFdx( c ), b = dFdy( c ); float d = a.x * b.y - a.y * b.x; return abs( d ) < 1e-16 ? vec2( 0. ) : clamp( vec2( b.y * a.z - a.y * b.z, a.x * b.z - b.x * a.z ) / d, - lim, lim ); }
+float hjWide = 0.; // 그림자 가장자리가 화면 점 몇 개에 걸쳐 번지는지
+float hjQuad( float v, float w ) { vec2 q = .5 - mod( floor( gl_FragCoord.xy ), 2. ); float a = v + q.x * dFdx( v ); a += q.y * dFdy( a ); return mix( v, clamp( a, 0., 1. ), w ); } // 붙어 있는 네 점의 값을 고르게 나눔
 mat2 hjRot( float ph ) { float c = cos( ph ), s = sin( ph ); return mat2( c, s, - s, c ); }
 // 잎: 네 번만 읽음
 float hjLeafSh( vec3 c, float ph ) { mat2 R = hjRot( ph ) * ( 2. * uShK.x ); float v = 0.; ${TAPS(HF.slice(0, 4), o => `v += texture( directionalShadowMap[ 0 ], vec3( c.xy + ${o}, c.z ) );`)} return v * .25; }
 float hjNear( vec4 co, float ph ) {
 	vec3 c = co.xyz / co.w; float W = uShK.y, D = uShK.z, tx = W * uShK.x; vec2 pl = hjPlane( c, 4. * W / D ), o; c.z -= ( .01 + tx * .5 ) / D; mat2 R = hjRot( ph ); float v = 0.;
 	if ( W > 560. ) { R *= 1.5 * uShK.x; ${TAPS(HF.slice(0, 5), o => `o = ${o}; v += texture( directionalShadowMap[ 0 ], vec3( c.xy + o, c.z + dot( o, pl ) ) );`)} return v * .2; } // 멀리 볼 때는 번지는 폭이 한두 칸이라 다섯 번으로 충분
-	float sr = min( 1.5, W * .02 ) / W, s = 0., n = 0., z, zl = c.z - .04 / D; mat2 Q = R * sr;
+	float pm = W * length( vec2( length( dFdx( co.xy ) ), length( dFdy( co.xy ) ) ) ) * .7071, sr = min( 1.5, W * .02 ) / W, s = 0., n = 0., z, zl = c.z - .04 / D; mat2 Q = R * sr;
 	${TAPS(HB.slice(0, 6), o => `o = ${o.replace('R', 'Q')}; z = textureLod( uShZ, c.xy + o, 0. ).r - dot( o, pl ); if ( z < zl ) { s += z; n += 1.; }`)} // 여섯 곳이 모두 같으면 거기서 끝
-	if ( n < .5 ) return texture( directionalShadowMap[ 0 ], c );
+	hjWide = smoothstep( 1.4, 3.4, sr * W / pm ); if ( n < .5 ) return texture( directionalShadowMap[ 0 ], c );
 	if ( n > 5.5 ) return 0.;
-	${TAPS(HB.slice(6, 12), o => `o = ${o.replace('R', 'Q')}; z = textureLod( uShZ, c.xy + o, 0. ).r - dot( o, pl ); if ( z < zl ) { s += z; n += 1.; }`)}
-	R *= clamp( ( c.z - s / n ) * D * uShK.w, tx * 1.2, sr * W ) / W;
+	${TAPS(HB.slice(6, 11), o => `o = ${o.replace('R', 'Q')}; z = textureLod( uShZ, c.xy + o, 0. ).r - dot( o, pl ); if ( z < zl ) { s += z; n += 1.; }`)}
+	float rr = clamp( ( c.z - s / n ) * D * uShK.w, tx * 1.2, sr * W ); hjWide = smoothstep( 1.4, 3.4, rr / pm ); R *= rr / W;
 	${TAPS(HP, o => `o = ${o}; v += texture( directionalShadowMap[ 0 ], vec3( c.xy + o, c.z + dot( o, pl ) ) );`)}
 	return v / ${HP.length}.;
 }
@@ -118,13 +120,15 @@ float hjFar( vec4 co, float ph ) {
 	#ifdef HJ
 	hjSun = hjSelf;
 	#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+	float hjS = 1.;
 	if ( receiveShadow && hjSun > 0. && ( hjLeaf > 0. || dot( geometryNormal, directLight.direction ) > 0. ) ) {
-		vec3 nc = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; float ph = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+		vec3 nc = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; vec2 pq = mod( floor( gl_FragCoord.xy ), 2. ); float ph = ( interleavedGradientNoise( floor( gl_FragCoord.xy * .5 ) ) + ( pq.x + 2. * pq.y ) * .25 ) * PI2;
 		float rim = max( min( uShN, 1. ), smoothstep( .8, .97, max( abs( nc.x - .5 ), abs( nc.y - .5 ) ) * 2. ) ), s0 = 1., s1 = 1.;
 		if ( rim < 1. ) s0 = hjLeaf > 0. ? hjLeafSh( vec3( nc.xy, nc.z - ( .02 + uShK.y * uShK.x ) / uShK.z ), ph ) : hjNear( vDirectionalShadowCoord[ 0 ], ph );
 		if ( rim > 0. ) s1 = hjFar( vDirectionalShadowCoord[ 1 ], ph );
-		hjSun *= mix( s0, s1, rim );
+		hjS = mix( s0, s1, rim ); hjWide *= 1. - rim;
 	}
+	hjSun *= hjQuad( hjS, hjWide );
 	#endif
 	if ( hjSun > .001 && uCloud > .001 ) hjSun *= 1. - uCloud * cloudAt( vWP.xz ); directLight.color *= hjSun;
 	#elif defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -313,6 +317,8 @@ const SOLID_COLOR = `
 		float g = max( fwidth( vWP.x ), fwidth( vWP.z ) ), k = 1. - smoothstep( .08, .7, g ), a = texture2D( uNoise, vWP.xz / 43. + vWP.y * .13 ).r, b = texture2D( uNoise, vWP.xz / 9.7 + vWP.y * .31 ).b, d = texture2D( uNoise, vWP.xz / 3.1 + vWP.y * .7 ).b;
 		c *= .84 + .32 * a; c = mix( c, c * vec3( .8, .8, .78 ), smoothstep( .4, .72, b + ( d - .5 ) * .3 ) * .5 * k ); c = mix( c, mix( vec3( dot( c, vec3( .33 ) ) ), c, .5 ) * 1.1, smoothstep( .5, .8, a + ( d - .5 ) * .24 ) * .55 * k );
 		vec2 s = abs( fract( vUv2 / 3.1 ) - .5 ); c *= 1. - .16 * k * smoothstep( .484, .497, max( s.x, s.y ) ); c *= 1. + .16 * k * ( texture2D( uNoise, vWP.xz * 1.3 ).a - .5 );
+		float e = texture2D( uNoise, vWP.xz / 17. + vWP.y * .53 ).b, hv = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) ); c = mix( c, lin( vec3( .7, .685, .645 ) ) * ( .85 + .3 * d ), smoothstep( .6, .74, e + ( d - .5 ) * .22 ) * min( .6, hv * 7. ) * mix( .4, 1., k ) ); // 칠이 벗겨진 자리
+		vec2 pc = vUv2 / vec2( 5.3, 4.1 ) + vWP.y * .7; float ph = h21( floor( pc ) ); vec2 pf = abs( fract( pc ) - .5 ); c *= mix( 1., ph > .5 ? .88 : 1.09, step( .8, abs( ph * 2. - 1. ) ) * step( max( pf.x, pf.y ), .36 ) * k ); // 덧칠한 조각
 	} else if ( m == 16 ) { float a = texture2D( uNoise, vec2( uv.x / 1.1, uv.y / 7. ) ).b; c *= .9 + .2 * a; hjGloss = 1.5; hjRough = .38; } // 칠한 철판
 	else if ( m == 17 ) { float a = texture2D( uNoise, uv / 3.7 ).r, st = texture2D( uNoise, vec2( uv.x / 1.3, uv.y / 11. ) ).b, d = texture2D( uNoise, uv * 1.1 ).b; c *= .84 + .26 * a + .1 * ( d - .5 ); c *= 1. - .22 * smoothstep( .5, .72, st ); tl = vec2( d - .5, a - .5 ) * .2 * ( 1. - smoothstep( .02, .1, f ) ); } // 콘크리트
 	else if ( m == 18 ) { float a = texture2D( uNoise, uv * vec2( .9, .16 ) ).b, b = texture2D( uNoise, uv * vec2( 2.1, .5 ) ).b; c *= .62 + .55 * a + .2 * ( b - .5 ); tl.x = ( a - .5 ) * 1.6 + ( b - .5 ) * .6; } // 나무껍질

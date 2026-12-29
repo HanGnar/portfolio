@@ -26,8 +26,8 @@ void main() {
 	for ( int s = 0; s < 2; s ++ ) {
 		float ph = ( float( s ) + n1 ) * PI * .5; vec2 d = vec2( cos( ph ), sin( ph ) ); vec3 D = vec3( d, 0. ), oD = D - dot( D, v ) * v, ax = normalize( cross( oD, v ) ), pn = n - ax * dot( n, ax );
 		float ln = length( pn ), cn = clamp( dot( pn, v ) / max( ln, 1e-4 ), 0., 1. ), N = sign( dot( oD, pn ) ) * acos( cn ), l0 = cos( N + PI * .5 ), l1 = cos( N - PI * .5 ), h0 = l0, h1 = l1;
-		for ( int i = 0; i < 5; i ++ ) {
-			float t = ( float( i ) + n2 ) / 5.; vec2 q = d * ( t * t * rp + 1.3 ) * px, ua = uv + q, ub = uv - q;
+		for ( int i = 0; i < 4; i ++ ) {
+			float t = ( float( i ) + n2 ) / 4.; vec2 q = d * ( t * t * rp + 1.3 ) * px, ua = uv + q, ub = uv - q;
 			vec3 a = P( ua, Z( ua ) ) - p, b = P( ub, Z( ub ) ) - p; float la = length( a ), lb = length( b );
 			h0 = max( h0, mix( l0, dot( a, v ) / la, clamp( la * fm + fa, 0., 1. ) ) ); h1 = max( h1, mix( l1, dot( b, v ) / lb, clamp( lb * fm + fa, 0., 1. ) ) );
 		}
